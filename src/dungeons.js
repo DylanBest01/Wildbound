@@ -28,7 +28,8 @@ Object.assign(BG_EXTRA, {
 const CAVE_PAL = {
   glow: { floor: '#2a3440', speck: '#36424e', wall: '#141a22', face: '#202a34', hi: '#34424e', glow: '#9affe8', light: '#4a6a70' },
   lava: { floor: '#64503f', speck: '#74604c', wall: '#2a1e1c', face: '#3a2a26', hi: '#5a4238', glow: '#ff9a40', light: '#8a5a40' },
-  ice: { floor: '#c8dcea', speck: '#b4ccdc', wall: '#5a7a98', face: '#7a9ab8', hi: '#b8d8f0', glow: '#9ae8ff', light: '#eef8ff' }
+  ice: { floor: '#c8dcea', speck: '#b4ccdc', wall: '#5a7a98', face: '#7a9ab8', hi: '#b8d8f0', glow: '#9ae8ff', light: '#eef8ff' },
+  out: { floor: '#a89c88', speck: '#988c78', wall: '#5a5448', face: '#9a9282', hi: '#d0c8b4', glow: '#ffffff', light: '#e8e0d0' }
 };
 // ':' floor  '^' rock  'I' stalagmite  '%' lava  'Y' glowing rock  'U' ladder up  'N' ladder down  'e' cave mouth
 Object.assign(TILE, { ':': { walk: 1 }, '^': {}, 'I': {}, '%': {}, 'Y': {}, 'U': { walk: 1 }, 'N': { walk: 1 }, 'e': { walk: 1 } });
@@ -63,7 +64,8 @@ tileImg = function (ch, theme, frame = 0, variant = 0) {
 /* --- boulders ---------------------------------------------------------------- */
 const BOULDER_IMG = {};
 function boulderImg(theme) {
-  const k = CAVE_PAL[theme] ? theme : 'glow';
+  // outdoors (the trails) boulders are a sun-bleached grey-brown
+  const k = CAVE_PAL[theme] ? theme : World.def && !World.def.cave ? 'out' : 'glow';
   if (BOULDER_IMG[k]) return BOULDER_IMG[k];
   const P = CAVE_PAL[k], p = new Painter(16);
   p.e(8, 13, 7, 2.5, 'rgba(0,0,0,0.3)'); p.b(8, 8, 7, 6.5, shade(P.face, 0.25)); p.e(6, 6, 3, 2, shade(P.hi, 0.3)); p.ln([4, 11, 9, 9, 12, 11], 1, shade(P.wall, 0.1));
@@ -83,7 +85,7 @@ World.tryMove = function (e, d, spd) {
       const free = (fill || (this.walkTile(bx, by) && t !== 'U' && t !== 'N' && t !== 'e')) && !this.entAt(bx, by, b) && !this.warps.some(w => w.x === bx && w.y === by);
       if (free) {
         e.dir = d; sfx('bump'); startMove(b, d, 1, false, true);
-        if (fill) b.onArrive = () => { this.grid[by][bx] = ':'; this.removeEnt(b.id); sfx(t === '%' ? 'status' : 'throw'); Game.shake = 6; };
+        if (fill) b.onArrive = () => { this.grid[by][bx] = this.def.cave ? ':' : '='; this.removeEnt(b.id); sfx(t === '%' ? 'status' : 'throw'); Game.shake = 6; };
         startMove(e, d, 1); e.walking = true;
         return true;
       }
@@ -211,7 +213,7 @@ const caveMap = (o) => Object.assign({ music: 'cave', cave: true, border: '^', c
    LAVA TUBES (Mangrove Hollow > Cinder Plains)
    ========================================================= */
 {
-  const enc = encFor([['beardlet', 37, 40, 30], ['thornit', 37, 40, 12], ['goanlet', 37, 40, 12], ['spikidna', 37, 40, 10], ['rosekin', 38, 40, 8], ['geckopal', 37, 39, 10], ['dangleglow', 37, 39, 10], ['relicub', 37, 39, 8]]);
+  const enc = encFor([['beardlet', 37, 40, 30], ['thornit', 37, 40, 12], ['goanlet', 37, 40, 12], ['spikidna', 37, 40, 10], ['kindlet', 38, 40, 8], ['geckopal', 37, 39, 10], ['dangleglow', 37, 39, 10], ['relicub', 37, 39, 8]]);
   MAPS.lava1 = caveMap({
     name: 'Lava Tubes', theme: 'lava', bg: 'lava', encounters: enc,
     rows: [
@@ -244,7 +246,7 @@ const caveMap = (o) => Object.assign({ music: 'cave', cave: true, border: '^', c
     warps: [ladder(3, 2, 'lava1', 3, 15), ladder(19, 13, 'lava1', 19, 4)],
     items: [{ id: 'a', x: 5, y: 8, item: 'super', n: 2 }, { id: 'b', x: 20, y: 10, item: 'tea', n: 1 }],
     npcs: caveTrainers('lv2', [
-      [15, 2, 'down', 1, 'Caver', 'Duncan', 'hiker', [['beardlet', 39], ['rosekin', 39]], 'Duncan: Hot enough for ya? Let\'s turn it up!', 'Duncan: I\'m cooked.', 'Duncan: That narrow tube to the east has lava running across it. A boulder would plug it nicely.'],
+      [15, 2, 'down', 1, 'Caver', 'Duncan', 'hiker', [['beardlet', 39], ['kindlet', 39]], 'Duncan: Hot enough for ya? Let\'s turn it up!', 'Duncan: I\'m cooked.', 'Duncan: That narrow tube to the east has lava running across it. A boulder would plug it nicely.'],
       [13, 12, 'right', 5, 'Fire Spotter', 'Jess', 'chaser', [['dangleglow', 39], ['beardlet', 40], ['thornit', 40]], 'Jess: Nobody gets through my tube without a battle!', 'Jess: Fire\'s out.', 'Jess: The ladder up comes out on the far side of the big lava lake.']
     ])
   });

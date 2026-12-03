@@ -240,7 +240,7 @@ const MAPS = {
     warps: [{ x: 5, y: 8, to: 'billabong', tx: 15, ty: 8, dir: 'down' }],
     npcs: [
       { id: 'nurse', x: 3, y: 1, dir: 'down', look: 'ranger', talk: () => nurseTalk() },
-      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'tonic', 'balm', 'tea']) },
+      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'tonic', 'balm', 'tea', 'biscuit']) },
       { id: 'visitor', x: 3, y: 5, dir: 'right', look: 'hiker2', text: ['Each Wildling only knows four moves. When it learns a fifth, it has to forget one.'] }
     ]
   },
@@ -352,7 +352,7 @@ const MAPS = {
     warps: [{ x: 5, y: 8, to: 'galah', tx: 5, ty: 7, dir: 'down' }],
     npcs: [
       { id: 'nurse', x: 3, y: 1, dir: 'down', look: 'ranger', talk: () => nurseTalk() },
-      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'swift', 'tonic', 'super', 'balm', 'tea']) },
+      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper']) },
       { id: 'gvis', x: 8, y: 5, dir: 'left', look: 'birder', text: ['Swift Charms bond more easily than Bond Charms. Worth the extra coin!'] }
     ]
   },
@@ -617,7 +617,7 @@ function giftTalk(flag, intro, item, n, after) {
     } else await say(after);
   };
 }
-const FULL_STOCK = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea'];
+const FULL_STOCK = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper'];
 
 Object.assign(MAPS, {
   /* ---------------- Saltbush Trail (Route 3) ---------------- */

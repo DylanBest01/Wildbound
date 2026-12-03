@@ -123,6 +123,11 @@ MAPS.gorge = {
    Cavernlume was folded into the firefly line. Old saves swap each one for a
    Wildling of the same stage, keeping its level, moves and nickname. */
 const RETIRED = {
+  // batch 1 roster overhaul: small-marsupial lines cut, spiders merged
+  nectip: 'larvel', honeyglow: 'azurelle', snufflo: 'numbling', delvicoot: 'stripestral', hopplet: 'bilbit', sunhopper: 'lunabil',
+  possip: 'sugaspark', lumitail: 'voltglider', canopeep: 'coilet', arborroo: 'tapestrix', wetwhisk: 'flipup', tidewhisker: 'tidemane',
+  rosekin: 'kindlet', crimsoar: 'firebrand',
+  quollet: 'tazzle', quollstar: 'devilash', weblurk: 'redbit',
   // fourth roster update: spare Reef lines cut for new Spirit and Frost Wildlings
   codling: 'floelet', murraydon: 'bergalith', mudgill: 'floelet', paleofin: 'bergalith',
   wadelet: 'peglet', stiltlance: 'hoistergeist', halberdill: 'hoistergeist',

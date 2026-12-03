@@ -21,7 +21,7 @@ async function openFieldMenu() {
     const items = [];
     if (G.flags.journal) items.push('JOURNAL');
     if (G.party.length) items.push('WILDLINGS');
-    items.push('MAP', 'BAG', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
+    items.push('MAP', 'BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
     const r = await choose(items, { x: W - 110, y: 2, w: 108, cancel: items.length - 1, start });
     start = r;
     const c = items[r];
@@ -29,6 +29,7 @@ async function openFieldMenu() {
     if (c === 'JOURNAL') await journalScreen();
     else if (c === 'WILDLINGS') await partyScreen('field');
     else if (c === 'BAG') await bagScreen('field');
+    else if (c === 'GUIDE') await guideScreen();
     else if (c === 'RANGER') await rangerCard();
     else if (c === 'MAP') await regionMap();
     else if (c === 'SAVE') {
@@ -140,7 +141,7 @@ class SummaryUI {
       const s = m.moves[this.mi], mv = MOVES[s.id];
       drawText(mv.name, x, 25, C.ink, C.shadow);
       typePill(mv.type, x, 37, 44);
-      drawText(mv.pow ? 'ATTACK' : 'STATUS', x + 50, 40, C.soft, null, FONT_SM);
+      drawText({ phys: 'PHYSICAL', mag: 'MAGIC', status: 'STATUS' }[moveCat(mv)], x + 50, 40, C.soft, null, FONT_SM);
       [['POWER', mv.pow ? String(mv.pow) : '--'], ['ACCURACY', mv.acc ? mv.acc + '%' : '--'], [GRIT.toUpperCase(), String(moveCostPts(s.id))]].forEach(([l, v], j) => {
         const cx = x + [0, 48, 112][j];
         drawText(l, cx, 54, C.soft, null, FONT_SM); drawText(v, cx, 63, C.ink, C.shadow);
@@ -152,13 +153,19 @@ class SummaryUI {
       drawText('HP', x, 26, C.soft, null, FONT_SM);
       drawTextR(m.hp + '/' + maxHP(m), 250, 25, C.ink);
       drawBar(x, 36, 152, fr, hpColor(fr));
-      [['ATTACK', 'atk'], ['DEFENSE', 'def'], ['SPEED', 'spd']].forEach(([l, k], j) => { drawText(l, x, 46 + j * 11, C.soft, null, FONT_SM); drawTextR(String(stat(m, k)), 250, 45 + j * 11, C.ink); });
+      // two columns: physical stats on the left, Magic and Warding on the right, Speed below
+      [['ATTACK', 'atk'], ['MAGIC', 'mag'], ['DEFENCE', 'def'], ['WARDING', 'wrd'], ['SPEED', 'spd']].forEach(([l, k], j) => {
+        const cx = x + (j % 2) * 80, cy = 46 + (j >> 1) * 11;
+        drawText(l, cx, cy, C.soft, null, FONT_SM); drawTextR(String(stat(m, k)), cx + 74, cy - 1, C.ink);
+      });
       const need = m.lvl >= 100 ? 0 : xpFor(m.lvl + 1) - m.xp;
       drawText('EXP TO NEXT LV', x, 80, C.soft, null, FONT_SM); drawTextR(String(need), 250, 79, C.ink);
       drawBar(x, 90, 152, xpFrac(m), '#5aa8e8');
       const gs = GRIT_STATE[gritState(m)]; drawText(GRIT.toUpperCase() + (gs[0] ? '  ' + gs[0] : ''), x, 99, gs[0] ? gs[2] : C.soft, null, FONT_SM); drawTextR(gritOf(m) + '/' + gritMax(m), 250, 98, gs[2]);
-      drawText('A: move details', x + 2, 111, C.sel, null, FONT_SM);
-      drawText('UP/DOWN: other Wildlings', x + 2, 120, C.soft, null, FONT_SM);
+      // its ability: the name and a vague hint (the battle messages tell the rest)
+      const ab = ABILITIES[abilityOf(m)];
+      if (ab) { drawText(ab.name.toUpperCase(), x, 109, C.sel, null, FONT_SM); drawText(ab.hint, x, 117, C.ink, null, FONT_SM); }
+      drawText('A: moves  UP/DOWN: others', x, 126, C.soft, null, FONT_SM);
     }
     m.moves.forEach((s, k) => {
       const mv = MOVES[s.id], y = 134 + k * 14;
@@ -294,10 +301,13 @@ class ListUI {
   draw() { this.o.draw(this); }
 }
 function bagItems() { return ITEM_ORDER.filter(id => G.bag[id] > 0); }
+// ranger tools sit at the bottom of the Bag once you have them (not in battle, where they're no use)
+const TOOL_FLAGS = { hook: 'toolHook', rope: 'toolRope' };
+function bagTools() { return Object.keys(TOOL_FLAGS).filter(id => G.flags && G.flags[TOOL_FLAGS[id]]); }
 async function bagScreen(mode, battle) {
   const ui = new ListUI({
     rows: 7,
-    items: () => bagItems().concat(['close']),
+    items: () => bagItems().concat(mode === 'battle' ? [] : bagTools(), ['close']),
     draw: (u) => {
       paperBg('BAG');
       drawTextR('$' + G.money, W - 8, 5, '#fbf6ea', '#2b4f36');
@@ -306,7 +316,7 @@ async function bagScreen(mode, battle) {
       list.slice(u.top, u.top + 7).forEach((id, k) => {
         const y = 30 + k * 16, idx = u.top + k;
         if (id === 'close') drawText('Close bag', 30, y + 3, C.ink, C.shadow);
-        else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('x' + G.bag[id], 244, y + 4, C.ink); }
+        else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR(ITEMS[id].kind === 'tool' ? 'TOOL' : 'x' + G.bag[id], 244, y + 4, C.ink); }
         if (idx === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
       });
       drawBox(2, 146, 252, 44);
@@ -332,6 +342,7 @@ async function bagScreen(mode, battle) {
       removeUI(ui); return { item: id, target: t };
     }
     // field use
+    if (it.kind === 'tool') { await say(it.use); continue; }
     if (it.kind === 'charm') { await say('Throw this at a wild Wildling during a battle.'); continue; }
     if (!G.party.length) { await say('You don\'t have any Wildlings yet.'); continue; }
     const t = await partyScreen('item');
@@ -344,7 +355,7 @@ async function bagScreen(mode, battle) {
     } else if (it.kind === 'grit') {
       if (m.hp <= 0 || gritOf(m) >= gritMax(m)) { await say('It won\'t have any effect.'); continue; }
       const g = gainGrit(m, it.grit); useItem(id); sfx('heal');
-      await say(`${monName(m)} sipped the tea and got its ${GRIT} back! (+${g})`);
+      await say(`${monName(m)} ${id === 'tea' ? 'sipped the tea' : 'wolfed it down'} and got its ${GRIT} back! (+${g})`);
     } else {
       if (!m.status) { await say('It won\'t have any effect.'); continue; }
       m.status = null; useItem(id); sfx('heal');
@@ -363,12 +374,16 @@ async function shopScreen(stock) {
       paperBg('RANGER SUPPLIES');
       drawTextR('$' + G.money, W - 8, 5, '#fbf6ea', '#2b4f36');
       drawBox(2, 20, 252, 124);
-      u.items.forEach((id, k) => {
+      // seven rows fit; a longer stock list scrolls, with arrows showing there's more
+      u.items.slice(u.top, u.top + 7).forEach((id, k) => {
         const y = 30 + k * 16;
         if (id === 'close') drawText('Done', 30, y + 3, C.ink, C.shadow);
         else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('$' + ITEMS[id].price, 244, y + 4, C.ink); }
-        if (k === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
+        if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
       });
+      const tri = (x, y, up) => { ctx.fillStyle = C.soft; for (let r = 0; r < 3; r++) ctx.fillRect(x - r, up ? y + r : y + 2 - r, 1 + 2 * r, 1); };
+      if (u.top > 0) tri(128, 23, true);
+      if (u.top + 7 < u.items.length) tri(128, 139, false);
       drawBox(2, 146, 252, 44);
       const cur = u.items[u.i];
       const txt = cur === 'close' ? 'Finish shopping.' : ITEMS[cur].desc;
@@ -433,7 +448,14 @@ async function journalScreen() {
         ctx.drawImage(monSprite(sp), 154, 16);
         drawTextC(SPECIES[sp].name, 194, 96, C.ink, C.shadow);
         SPECIES[sp].types.forEach((t, k, a) => typePill(t, 194 - a.length * 20 + k * 40 + 1, 110, 38));
-        drawTextC(G.caught[sp] ? 'BONDED' : 'SEEN', 194, 128, G.caught[sp] ? '#3d6b4a' : C.soft, null, FONT_SM);
+        drawTextC(G.caught[sp] ? 'BONDED' : 'SEEN', 194, 126, G.caught[sp] ? '#3d6b4a' : C.soft, null, FONT_SM);
+        // base stats in two columns (bond with it to fill them in): Attack/Magic, Defence/Warding, HP/Speed
+        const b = SPECIES[sp].base;
+        [['ATK', 'atk'], ['MAG', 'mag'], ['DEF', 'def'], ['WRD', 'wrd'], ['HP', 'hp'], ['SPD', 'spd']].forEach(([l, k], j) => {
+          const cx = 142 + (j % 2) * 56, cy = 138 + (j >> 1) * 9;
+          drawText(l, cx, cy, C.soft, null, FONT_SM);
+          drawTextR(G.caught[sp] && b[k] != null ? String(b[k]) : '?', cx + 48, cy, C.ink, null, FONT_SM);
+        });
         drawTextC('A: read entry', 194, 172, C.soft, null, FONT_SM);
       } else {
         ctx.globalAlpha = 0.9; ctx.drawImage(monShadow(sp), 154, 16); ctx.globalAlpha = 1;
@@ -450,6 +472,45 @@ async function journalScreen() {
     if (!G.seen[sp]) { sfx('deny'); continue; }
     cry(sp);
     await say(`${SPECIES[sp].name}: ${SPECIES[sp].dex}`);
+  }
+}
+
+/* ---------------- field guide ----------------
+   A short how-to from the field menu: pick a topic on the left, read it on the right. */
+const GUIDE = [
+  ['Grit', 'Moves cost Grit, not PP. FIRED UP (3/4 or more): hits harder, more critical hits. WINDED (under 1/4): hits softer, aims worse, no critical hits. REST: a BREATHER wins back half, or BRACE for less Grit and half damage that turn. Out of Grit? DIG DEEP and pay HP to use a move anyway. Wildlings waiting in your party slowly get Grit back.'],
+  ['Grit tricks', 'A super-effective or critical hit gives the target a SECOND WIND. A knockout ROUSES the winner. Some attacks sap the foe\'s Grit. ALL-IN moves (offered from Lv. 30) spend every point and hit harder the more they spend. Winded wild Wildlings bond more easily. Bosses come fired up. Anzac Biscuits and Damper help too.'],
+  ['Magic', 'Physical moves pit Attack against Defence. Magic moves (beams, songs, glows and elemental blasts) pit Magic against Warding. A burn only weakens physical moves. A move\'s details say PHYSICAL, MAGIC or STATUS.'],
+  ['Types', 'There are 11 types. A move that matches its user\'s type hits 1.5x as hard. Against the right type a move is super effective (2x), against the wrong one it\'s not very effective (half), and a few do nothing at all.'],
+  ['Abilities', 'Every Wildling has an ability that works by itself in battle. Some soften blows, some hit back, some heal or strike first. A Wildling\'s summary gives a hint; watch the battle messages to learn the rest.'],
+  ['Status', 'POISON and BURNS hurt at the end of every turn. PARALYSIS halves Speed and can stop a move. SLEEP lasts a few turns. Tea Tree Balm cures them all. Venom types can\'t be poisoned, Blaze types can\'t be burned and Volt types can\'t be paralysed.'],
+  ['Bonding', 'Wear a wild Wildling down, then throw a Bond Charm from your Bag. The more worn out it is, the better your chances. Swift Charms work even better. Bonding earns Exp. Points too. Trainers\' Wildlings can\'t be bonded with.'],
+  ['Levels', 'Wildlings earn Exp. Points from battles. Each level raises their stats, and at set levels they learn new moves or evolve. Wildlings further from home are tougher, so train up as you go.'],
+  ['Tools', 'Ranger tools stay in your Bag. The Lantana Hook clears lantana thickets, and the Ranger\'s Rope climbs cliffs at a ranger\'s stake. Face the spot and press A.'],
+  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.']
+];
+async function guideScreen() {
+  const ui = new ListUI({
+    rows: 11,
+    items: () => GUIDE.map((g, i) => i).concat(['close']),
+    draw: (u) => {
+      paperBg('FIELD GUIDE');
+      drawBox(2, 20, 100, 170);
+      u.items.slice(u.top, u.top + 11).forEach((id, k) => {
+        const y = 30 + k * 15, idx = u.top + k;
+        drawText(id === 'close' ? 'Close' : GUIDE[id][0], 16, y, id === 'close' ? C.soft : C.ink, id === 'close' ? null : C.shadow);
+        if (idx === u.i) drawCursor(6, y);
+      });
+      drawBox(104, 20, 150, 170, { fill: '#e4f0d8' });
+      const cur = u.items[u.i];
+      wrapText(cur === 'close' ? 'Put the guide away.' : GUIDE[cur][1], 134, FONT_SM).slice(0, 17).forEach((l, k) => drawText(l, 112, 30 + k * 9, C.ink, null, FONT_SM));
+    }
+  });
+  let pending = openUI(ui);
+  for (;;) {
+    const i = await pending;
+    pending = new Promise(res => ui._res = res);
+    if (i < 0 || ui.items[i] === 'close') { removeUI(ui); return; }
   }
 }
 

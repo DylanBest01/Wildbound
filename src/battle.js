@@ -3,9 +3,11 @@
    WILDBOUND — battle.js
    Turn-based battles, catching, experience, evolution.
    ========================================================= */
-const STAT_NAME = { atk: 'Attack', def: 'Defence', spd: 'Speed', acc: 'accuracy' };
+const STAT_NAME = { atk: 'Attack', def: 'Defence', spd: 'Speed', acc: 'accuracy', mag: 'Magic', wrd: 'Warding' };
 const STATUS_TAG = { psn: ['PSN', '#9a58c0'], brn: ['BRN', '#e86a30'], par: ['PAR', '#d8b020'], slp: ['SLP', '#6a7ab8'] };
-const freshStages = () => ({ atk: 0, def: 0, spd: 0, acc: 0 });
+const freshStages = () => ({ atk: 0, def: 0, spd: 0, acc: 0, mag: 0, wrd: 0 });
+// the stats the level-up panel lists, with what each one gained
+const LV_STATS = [['HP', 'hp'], ['ATTACK', 'atk'], ['DEFENCE', 'def'], ['MAGIC', 'mag'], ['WARDING', 'wrd'], ['SPEED', 'spd']];
 const stageMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 const accMul = s => s >= 0 ? (3 + s) / 3 : 3 / (3 - s);
 function xpFrac(m) { const a = xpFor(m.lvl), b = xpFor(m.lvl + 1); return clamp((m.xp - a) / (b - a), 0, 1); }
@@ -74,8 +76,8 @@ async function startBattle(o) {
   try { res = await b.run(); } catch (e) { console.error(e); res = 'run'; }
   await fadeOut(18);
   if (res !== 'lose') for (const m of G.party) if (canEvolve(m)) await evolveScene(m);
-  // after the dust settles, everyone gets a little Grit back (a tenth, at least 1)
-  for (const m of G.party) if (m.hp > 0) gainGrit(m, 10);
+  // after the dust settles, everyone gets a little Grit back (a tenth, at least 1), and Damper wears off
+  for (const m of G.party) { delete m.settle; if (m.hp > 0) gainGrit(m, 10); }
   Game.scene = prevScene;
   const whiteout = !o.noWhiteout && (res === 'lose' || !hasHealthy());
   if (whiteout) { const h = G.lastHeal; healParty(); World.load(h.map, h.x, h.y, h.dir); }
@@ -133,7 +135,9 @@ class MoveUI {
     const s = this.m.moves[this.i], mv = MOVES[s.id], cost = moveCost(this.m, s.id);
     drawText('GRIT', 202, 151, C.soft, null, FONT_SM);
     drawTextR(String(cost), 248, 151, cost > gritOf(this.m) ? C.hpR : '#c07a18', null, FONT_SM);
-    drawText('POW', 202, 159, C.soft, null, FONT_SM); drawTextR(mv.pow ? String(mv.pow) : '--', 248, 159, C.ink, null, FONT_SM);
+    // an All-In move shows the power it would have right now
+    const pow = mv.allin ? allinPow(gritOf(this.m), gritMax(this.m)) : mv.pow;
+    drawText('POW', 202, 159, C.soft, null, FONT_SM); drawTextR(pow ? String(pow) : '--', 248, 159, C.ink, null, FONT_SM);
     drawText('ACC', 202, 167, C.soft, null, FONT_SM); drawTextR(mv.acc ? String(mv.acc) : '--', 248, 167, C.ink, null, FONT_SM);
     typePill(mv.type, 202, 176, 46, 10);
   }
@@ -150,7 +154,7 @@ function drawMoveInfo(id, label, x = 2, y = 2, w = 252, h = 56) {
   drawText(label, x + 10, y + 8, C.sel, null, FONT_SM);
   drawText(mv.name, x + 10, y + 16, C.ink, C.shadow);
   typePill(mv.type, x + w - 58, y + 8, 48);
-  drawTextR(`POW ${mv.pow || '--'}  ACC ${mv.acc || '--'}  GRIT ${moveCostPts(id)}`, x + w - 10, y + 21, C.soft, null, FONT_SM);
+  drawTextR(`POW ${mv.pow || '--'}  ACC ${mv.acc || '--'}  GRIT ${mv.allin ? 'ALL' : moveCostPts(id)}`, x + w - 10, y + 21, C.soft, null, FONT_SM);
   wrapText(moveDesc(id), w - 20, FONT_SM).slice(0, 3).forEach((l, k) => drawText(l, x + 10, y + 29 + k * 8, C.ink, null, FONT_SM));
 }
 function statusPill(st, x, y) {
@@ -166,7 +170,10 @@ class Battle {
     this.T = o.trainer ? TRAINERS[o.trainer] : null;
     this.foeParty = this.wild ? [o.wild] : trainerTeam(o.trainer).map(([sp, l, mv]) => makeMon(sp, l, mv));
     this.foeItems = this.T && this.T.items ? this.T.items.slice() : [];
-    this.bgImg = battleBg(o.bg || MAPS[World.id].bg || 'grass');
+    // bosses come fired up (and their ace may go All-In); other trainers' Wildlings start a bit tired
+    this.boss = bossNerves(this.T, this.foeParty);
+    this.brace = {}; // sides that braced this turn take half damage
+    this.bgKind = o.bg || MAPS[World.id].bg || 'grass'; this.bgImg = battleBg(this.bgKind);
     this.foeI = 0; this.meI = Math.max(0, firstHealthy());
     this.st = { me: freshStages(), foe: freshStages() };
     this.part = new Set([this.meI]);
@@ -188,8 +195,9 @@ class Battle {
       const v = this.vis[side], m = side === 'me' ? this.me : this.foe;
       if (!m || !v.show || v.sc < 1 || v.clip) continue;
       const my = SPECIES[m.sp].mystic; if (!my) continue;
+      const ty = SPECIES[m.sp].types.find(t => AURA_FX[t]);
       const ax = side === 'me' ? 70 : 184, ay = side === 'me' ? 144 : 80;
-      this.fx.push({ x: ax - 28 + rnd(56) + v.ox, y: ay - 58 + rnd(50), vx: 0, vy: -0.3, life: 30 + rnd(20), col: chance(0.4) ? '#ffffff' : my, s: 1 + rnd(2) });
+      this.fx.push({ x: ax - 28 + rnd(56) + v.ox, y: ay - 58 + rnd(50), vx: 0, vy: ty === 'Frost' ? 0.2 : ty === 'Blaze' ? -0.55 : -0.3, life: 30 + rnd(20), col: chance(0.4) ? (ty ? AURA_FX[ty][0] : '#ffffff') : my, s: 1 + rnd(2) });
     }
   }
   draw() {
@@ -208,6 +216,7 @@ class Battle {
     if (v.infoFoe) this.drawFoeBox();
     if (v.infoMe) this.drawMeBox();
     if (!this.wild && this.T && v.foeTr.show && this.showBalls) this.drawBalls();
+    if (this.lvUp) this.drawLvUp();
     if (!UIs.length) drawBox(2, 146, 252, 44);
   }
   drawMon(side) {
@@ -278,6 +287,17 @@ class Battle {
     drawBox(130, 40, 16 + n * 12, 20);
     this.foeParty.forEach((m, i) => { const img = itemIcon('ball'); ctx.globalAlpha = m.hp > 0 ? 1 : 0.35; ctx.drawImage(img, 0, 0, 16, 16, 138 + i * 12, 45, 10, 10); ctx.globalAlpha = 1; });
   }
+  // shown while "grew to Lv." is on screen: each stat's new value and what it gained
+  drawLvUp() {
+    const { m, before } = this.lvUp, x = 134, y = 28;
+    drawBox(x, y, 120, 66);
+    LV_STATS.forEach(([l, k], j) => {
+      const yy = y + 9 + j * 9, now = stat(m, k);
+      drawText(l, x + 9, yy + 1, C.soft, null, FONT_SM);
+      drawTextR(String(now), x + 86, yy, C.ink);
+      drawText('+' + (now - before[j]), x + 90, yy + 1, '#3d8a4a', null, FONT_SM);
+    });
+  }
 
   /* ----- effects ----- */
   burst(side, col, n = 10) { const c = this.center(side); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 0.8 + Math.random() * 1.8; this.fx.push({ x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 16 + rnd(10), col, s: 2 + rnd(2) }); } }
@@ -322,6 +342,7 @@ class Battle {
     v.infoMe = true;
     await wait(12); removeUI(tb);
     if (gritState(m) === 'winded') await this.say(`${monName(m)} is winded. It needs to catch its breath!`, 50);
+    await this.onEnter('me');
   }
   async foeSendOut() {
     const v = this.vis, m = this.foe;
@@ -336,6 +357,8 @@ class Battle {
     await tween(12, t => v.foe.white = 1 - t);
     v.infoFoe = true;
     await wait(12); removeUI(tb);
+    // at the very start your Wildling isn't out yet, so run() calls this once it is
+    if (this.vis.infoMe) await this.onEnter('foe');
   }
   async recall() {
     const v = this.vis.me;
@@ -364,9 +387,11 @@ class Battle {
     } else {
       this.showBalls = true;
       await this.say(`${this.T.cls} ${this.T.name} wants to battle!`);
+      if (this.boss) await this.say(`${this.T.name}'s Wildlings are fired up for this one!`);
       await this.foeSendOut();
     }
     await this.meSendOut(true);
+    await this.onEnter('foe');
     for (;;) {
       const act = await this.chooseAction();
       const r = await this.turn(act);
@@ -377,20 +402,27 @@ class Battle {
     for (;;) {
       this.cmdI = await openUI(new CmdUI(this, this.cmdI));
       const c = ['FIGHT', 'BAG', 'PARTY', 'RUN'].indexOf(CMDS[this.cmdI]);
+      // REST: a Breather wins back half the Grit, a Brace wins back less but halves the damage taken that turn
       if (CMDS[this.cmdI] === 'REST') {
-        if (gritOf(this.me) >= gritMax(this.me)) { await this.say(`${monName(this.me)} is already full of ${GRIT}!`); continue; }
-        return { kind: 'rest' };
+        const k = await ask(`Breather: +half ${GRIT}. Brace: +less, half damage.`, ['Breather', 'Brace', 'Cancel']);
+        if (k < 0 || k > 1) continue;
+        if (k === 0 && gritOf(this.me) >= gritMax(this.me)) { await this.say(`${monName(this.me)} is already full of ${GRIT}!`); continue; }
+        return { kind: 'rest', brace: k === 1 };
       }
       if (c === 0) {
-        if (this.me.moves.every(s => !canAfford(this.me, s.id))) { await this.say(`${monName(this.me)} is out of ${GRIT}! It has to catch its breath.`); return { kind: 'rest' }; }
+        if (this.me.moves.every(s => !canAfford(this.me, s.id))) await this.say(`${monName(this.me)} is out of ${GRIT}! Catch a breath, or pick a move to dig deep.`);
         const mi = await openUI(new MoveUI(this.me, this.moveI));
         if (mi < 0) continue;
         this.moveI = mi;
         const slot = this.me.moves[mi];
         if (!slot) continue;
+        // Dig Deep: short of Grit, it can pay an eighth of its HP to use the move anyway
         if (!canAfford(this.me, slot.id)) {
-          if (await ask(`Not enough ${GRIT} for ${MOVES[slot.id].name}! Catch a breath instead?`) === 0) return { kind: 'rest' };
-          continue;
+          const k = await ask(`Not enough ${GRIT}! Dig deep and pay HP, or catch a breath?`, ['Dig deep', 'Breather', 'Cancel']);
+          if (k === 1) return { kind: 'rest' };
+          if (k !== 0) continue;
+          if (this.me.hp <= digCost(this.me)) { await this.say(`${monName(this.me)} is too worn out to dig deep!`); continue; }
+          return { kind: 'move', slot, dig: true };
         }
         return { kind: 'move', slot };
       }
@@ -410,6 +442,7 @@ class Battle {
       }
       if (c === 3) {
         if (!this.wild) { await this.say('There\'s no running from a trainer battle!'); continue; }
+        if (this.ab('foe') === 'minmin') { await this.say(`The glow of ${this.nm('foe')} keeps drawing you back. You can't get away!`); continue; }
         return { kind: 'run' };
       }
     }
@@ -424,7 +457,9 @@ class Battle {
     let best = usable[0], bs = -1;
     for (const s of usable) {
       const mv = MOVES[s.id]; let sc;
-      if (mv.pow) sc = mv.pow * typeEff(mv.type, this.typesOf('me')) * (SPECIES[f.sp].opalShift || this.typesOf('foe').includes(mv.type) ? 1.5 : 1) * (mv.acc || 100) / 100 * (mv.rang ? 1.8 : 1);
+      // an All-In move is scored at the power it has now, and kept for finishing off a hurt foe
+      if (mv.allin) sc = allinPow(gritOf(f), gritMax(f)) * (this.me.hp < maxHP(this.me) / 2 ? 1 : 0.5) * typeEff(mv.type, this.typesOf('me')) * (this.typesOf('foe').includes(mv.type) ? 1.5 : 1);
+      else if (mv.pow) sc = mv.pow * typeEff(mv.type, this.typesOf('me')) * (SPECIES[f.sp].opalShift || this.typesOf('foe').includes(mv.type) ? 1.5 : 1) * (mv.acc || 100) / 100 * (mv.rang ? 1.8 : 1);
       else { sc = this.turnN <= 1 ? 50 : 18; if (mv.eff.status && this.me.status) sc = 0; if (mv.eff.stat && !mv.eff.self && this.st.me[mv.eff.stat] <= -2) sc = 5; }
       sc *= 0.7 + Math.random() * 0.6;
       if (sc > bs) { bs = sc; best = s; }
@@ -435,18 +470,42 @@ class Battle {
     const f = this.foe;
     if (this.foeItems.length && f.hp > 0 && f.hp < maxHP(f) * 0.3 && chance(0.75)) return { kind: 'item', item: this.foeItems.shift() };
     const s = this.foeChoose();
-    return s === 'rest' ? { kind: 'rest' } : { kind: 'move', slot: s };
+    if (s !== 'rest') return { kind: 'move', slot: s };
+    // out of Grit: a trainer's Wildling with HP to spare may dig deep, and a badly hurt one braces
+    if (!this.wild && f.hp > maxHP(f) / 2 && chance(0.4)) return { kind: 'move', slot: f.moves[rnd(f.moves.length)], dig: true };
+    return { kind: 'rest', brace: !this.wild && f.hp < maxHP(f) * 0.4 };
   }
-  // skip a turn to win back half of its Grit
-  async rest(side) {
+  // skip a turn to win back half of its Grit, or brace: a third of it back and half damage for the rest of the turn
+  async rest(side, brace) {
     const m = side === 'me' ? this.me : this.foe;
     if (!m || m.hp <= 0) return;
-    const g = gainGrit(m, 50);
+    const g = gritOf(m) < gritMax(m) ? gainGrit(m, brace ? 30 : 50) : 0;
+    if (brace) this.brace[side] = true;
     sfx('heal'); this.burst(side, '#f0a830', 10);
-    await this.say(`${this.nm(side)} caught its breath! (+${g} ${GRIT})${gritState(m) === 'fired' ? ' It\'s fired up!' : ''}`, 50);
+    const got = g ? ` (+${g} ${GRIT})` : '';
+    await this.say(brace ? `${this.nm(side)} braced itself!${got}` : `${this.nm(side)} caught its breath!${got}${gritState(m) === 'fired' ? ' It\'s fired up!' : ''}`, 50);
+  }
+  // Grit won back in the middle of a fight: a Second Wind, or being roused by a knockout
+  async gritBoost(side, pts, what) {
+    const m = side === 'me' ? this.me : this.foe;
+    if (!m || m.hp <= 0) return;
+    const g = Math.min(gritMax(m) - gritOf(m), pts);
+    if (g <= 0) return;
+    m.grit += g; this.burst(side, '#f8c838', 8);
+    await this.say(`${this.nm(side)} ${what}! (+${g} ${GRIT})`, 45);
+  }
+  // a sapping attack knocks a tenth of the target's Grit out of it
+  async gritSap(side) {
+    const m = side === 'me' ? this.me : this.foe;
+    if (!m || m.hp <= 0) return;
+    const g = Math.min(gritOf(m), Math.max(1, Math.round(gritMax(m) * 0.1)));
+    if (!g) return;
+    const was = gritState(m); m.grit -= g;
+    await this.say(`${this.nm(side)} lost ${g} ${GRIT}!`, 45);
+    if (was !== 'winded' && gritState(m) === 'winded') await this.say(`${this.nm(side)} is getting winded!`, 45);
   }
   async turn(act) {
-    this.turnN++; this.broke = false;
+    this.turnN++; this.broke = false; this.brace = {};
     const fa = this.foeAction();
     const steps = [];
     if (act.kind !== 'move') { steps.push(['me', act], ['foe', fa]); }
@@ -458,6 +517,8 @@ class Battle {
         const pf = fa.slot === 'struggle' ? 0 : (MOVES[fa.slot.id].prio || 0);
         if (pf > pm) first = 'foe';
         else if (pf === pm) { const a = this.speed('me'), b = this.speed('foe'); if (b > a || (b === a && chance(0.5))) first = 'foe'; }
+        // Swooper: on the battle's first turn it goes first, unless both sides swoop
+        if (this.turnN === 1) { const sm = this.ab('me') === 'swooper', sf = this.ab('foe') === 'swooper'; if (sm !== sf) { first = sm ? 'me' : 'foe'; this.swoop = first; } }
       }
       if (first === 'me') steps.push(['me', act], ['foe', fa]); else steps.push(['foe', fa], ['me', act]);
     }
@@ -469,12 +530,12 @@ class Battle {
         } else if (a.kind === 'catch') { if (await this.catchSeq(a.item)) return 'caught'; }
         else if (a.kind === 'heal') await this.useHeal(a.item, a.target);
         else if (a.kind === 'switch') { await this.recall(); this.meI = a.idx; await this.meSendOut(false); }
-        else if (a.kind === 'rest') await this.rest('me');
-        else if (a.kind === 'move') await this.doMove('me', a.slot);
+        else if (a.kind === 'rest') await this.rest('me', a.brace);
+        else if (a.kind === 'move') await this.doMove('me', a.slot, a.dig);
       } else {
         if (a.kind === 'item') await this.foeUseItem(a.item);
-        else if (a.kind === 'rest') await this.rest('foe');
-        else await this.doMove('foe', a.slot);
+        else if (a.kind === 'rest') await this.rest('foe', a.brace);
+        else await this.doMove('foe', a.slot, a.dig);
       }
       const r = await this.checkFaint();
       if (r) return r;
@@ -489,25 +550,35 @@ class Battle {
     return rnd(256) < Math.floor(a * 128 / Math.max(1, b)) + 30 * this.runs;
   }
   // gs is the attacker's Grit state when it made the move: a Winded Wildling aims worse
-  hits(side, mv, gs) { if (!mv.acc) return true; return rnd(100) < mv.acc * accMul(this.st[side].acc) * (gs === 'winded' ? 0.9 : 1); }
-  calc(att, def, mv, as, ds, gs = 'steady') {
-    let A = stat(att, 'atk') * stageMul(as.atk), D = stat(def, 'def') * stageMul(ds.def);
-    if (att.status === 'brn') A *= 0.5;
+  // abilities can make a move unable to miss (Night Eyes, Burrower) or aim worse (Camouflage)
+  hits(side, mv, gs) {
+    if (!mv.acc) return true;
+    const k = this.abAim(side, mv); if (k === Infinity) return true;
+    return rnd(100) < mv.acc * k * accMul(this.st[side].acc) * (gs === 'winded' ? 0.9 : 1);
+  }
+  // mul and forceCrit come from abilities (abMul in abilities.js)
+  calc(att, def, mv, as, ds, gs = 'steady', mul = 1, forceCrit = false) {
+    // magic moves pit the attacker's Magic against the target's Warding; a burn only weakens physical moves
+    const magic = moveCat(mv) === 'mag';
+    let A = magic ? stat(att, 'mag') * stageMul(as.mag || 0) : stat(att, 'atk') * stageMul(as.atk);
+    const D = magic ? stat(def, 'wrd') * stageMul(ds.wrd || 0) : stat(def, 'def') * stageMul(ds.def);
+    if (att.status === 'brn' && !magic) A *= 0.5;
     const base = Math.floor(Math.floor(Math.floor(2 * att.lvl / 5 + 2) * mv.pow * A / Math.max(1, D)) / 50) + 2;
     const stab = (as.types || SPECIES[att.sp].types).includes(mv.type) && mv !== MOVES.thrash ? 1.5 : 1;
     const eff = typeEff(mv.type, ds.types || SPECIES[def.sp].types);
     // Fired up: 10% harder and twice as many critical hits. Winded: 25% softer and no critical hits
-    const crit = gs !== 'winded' && rnd(gs === 'fired' ? 8 : 16) === 0, gm = gs === 'fired' ? 1.1 : gs === 'winded' ? 0.75 : 1;
-    const dmg = eff === 0 ? 0 : Math.max(1, Math.floor(base * stab * eff * gm * (crit ? 1.5 : 1) * (85 + rnd(16)) / 100));
+    const crit = forceCrit || (gs !== 'winded' && rnd(gs === 'fired' ? 8 : 16) === 0), gm = gs === 'fired' ? 1.1 : gs === 'winded' ? 0.75 : 1;
+    const dmg = eff === 0 ? 0 : Math.max(1, Math.floor(base * stab * eff * gm * mul * (crit ? 1.5 : 1) * (85 + rnd(16)) / 100));
     return { dmg, eff, crit };
   }
   // a move, then a warning the moment its Grit cost tips the attacker into being Winded
-  async doMove(side, slot) {
+  async doMove(side, slot, dig) {
     const att = side === 'me' ? this.me : this.foe, before = att && gritState(att);
-    await this.moveBody(side, slot);
+    if (this.swoop === side) { this.swoop = null; if (att && att.hp > 0) await this.say(`${this.nm(side)} swooped in first!`, 40); }
+    await this.moveBody(side, slot, dig);
     if (att && att.hp > 0 && before !== 'winded' && gritState(att) === 'winded') await this.say(`${this.nm(side)} is getting winded! Its attacks are losing power.`, 50);
   }
-  async moveBody(side, slot) {
+  async moveBody(side, slot, dig) {
     const att = side === 'me' ? this.me : this.foe, ds = side === 'me' ? 'foe' : 'me', def = ds === 'me' ? this.me : this.foe;
     if (!att || att.hp <= 0) return;
     if (att.status === 'slp') {
@@ -518,7 +589,17 @@ class Battle {
     const mv = slot === 'struggle' ? MOVES.thrash : MOVES[slot.id];
     // how much fight it has left when it launches the move decides how hard the move lands
     const gs = slot === 'struggle' ? 'steady' : gritState(att);
-    if (slot !== 'struggle') att.grit = Math.max(0, gritOf(att) - moveCost(att, slot.id));
+    // an All-In move hits as hard as the Grit it had; Dig Deep pays HP and empties the bar instead of spending Grit
+    let mvU = mv;
+    if (slot !== 'struggle') {
+      const had = gritOf(att);
+      if (dig) {
+        const c = digCost(att); att.grit = 0; att.hp = Math.max(1, att.hp - c);
+        sfx('hit'); await this.animHP(side, att.hp);
+        await this.say(`${this.nm(side)} dug deep and pushed through! (-${c} HP)`, 45);
+      } else att.grit = Math.max(0, had - moveCost(att, slot.id));
+      if (mv.allin) mvU = Object.assign({}, mv, { pow: allinPow(had, gritMax(att)) });
+    }
     // Opal Shift: the opal gecko line takes on the type of the move it is about to use
     if (slot !== 'struggle' && SPECIES[att.sp].opalShift) {
       const cur = this.typesOf(side);
@@ -528,13 +609,14 @@ class Battle {
         await this.say(`${this.nm(side)}'s opal back flashed! It became the ${mv.type} type!`, 50);
       }
     }
-    const tb = await holdText(`${this.nm(side)} used ${mv.name}!`);
+    const tb = await holdText(`${this.nm(side)} ${mv.allin ? 'went all in with' : 'used'} ${mv.name}!`);
     await wait(8);
     // Rangback: once thrown, it comes back at the end of the next turn whether or not it hit
-    if (mv.rang) this.rangs.push({ side, user: att, mv, turn: this.turnN + 1 });
+    if (mv.rang && abilityOf(att) === 'boomerang') this.rangs.push({ side, user: att, mv, turn: this.turnN + 1 });
     if (!this.hits(side, mv, gs)) { removeUI(tb); await this.say(`${this.nm(side)}'s attack missed!`, 50); return; }
     if (mv.pow) {
-      const r = this.calc(att, def, mv, this.st[side], this.st[ds], gs);
+      const am = this.abMul(side, ds, mv), bm = this.brace && this.brace[ds] ? 0.5 : 1;
+      const r = this.calc(att, def, mvU, this.st[side], this.st[ds], gs, am.mul * bm, am.crit);
       await this.animAttack(side, mv);
       removeUI(tb);
       if (r.eff === 0) { await this.say(`It doesn't affect ${this.nm(ds)}...`); return; }
@@ -543,24 +625,33 @@ class Battle {
       const dmg = Math.min(def.hp, r.dmg);
       this.blink(ds);
       def.hp -= dmg; await this.animHP(ds, def.hp);
-      if (r.crit) await this.say('A critical hit!', 45);
+      if (r.crit) await this.say(am.crit ? `${this.nm(side)} dropped from above! A critical hit!` : 'A critical hit!', 45);
+      if (am.burrow) await this.say(`${this.nm(ds)} dug in and took only half the hit!`, 45);
+      if (bm < 1) await this.say(`${this.nm(ds)} braced and took only half!`, 45);
       if (r.eff > 1) await this.say('It\'s super effective!', 45);
       else if (r.eff < 1) await this.say('It\'s not very effective...', 45);
       if (mv.drain && dmg > 0 && att.hp < maxHP(att)) {
         const h = Math.min(maxHP(att) - att.hp, Math.max(1, dmg >> 1)); att.hp += h; sfx('heal'); await this.animHP(side, att.hp);
         await this.say(`${this.nm(ds)} had its energy drained!`, 45);
       }
-      if (mv.recoil && att.hp > 0) { const rc = Math.min(att.hp, Math.max(1, dmg >> 2)); att.hp -= rc; await this.animHP(side, att.hp); await this.say(`${this.nm(side)} is hurt by recoil!`, 45); }
-      if (mv.sec && def.hp > 0 && chance(mv.sec.p)) await this.applyEffect(side, ds, mv.sec, true);
+      if (mv.recoil && att.hp > 0) { const rc = Math.min(att.hp, Math.max(1, dmg >> 2)); att.hp -= rc; await this.animHP(side, att.hp); await this.say(`${this.nm(side)} is hurt by recoil!`, 45); await this.lowHP(side); }
+      const sec = this.abSec(side, mv);
+      if (sec && def.hp > 0 && chance(sec.p)) await this.applyEffect(side, ds, sec, true, mv.type);
+      if (mv.sap) await this.gritSap(ds);
+      // Second Wind: a big hit that it survives gets the target's blood up
+      if (r.eff > 1 || r.crit) await this.gritBoost(ds, 2, 'got a second wind');
+      await this.afterHit(side, ds, mv, dmg);
     } else {
       removeUI(tb);
-      await this.applyEffect(side, ds, mv.eff, false);
+      await this.applyEffect(side, ds, mv.eff, false, mv.type);
     }
+    await this.afterMove(side, ds, mv);
   }
-  async applyEffect(src, tgt, e, secondary) {
+  // mvType is the type of the move causing it (Storm Rider only blocks paralysis from Volt moves)
+  async applyEffect(src, tgt, e, secondary, mvType) {
     const target = e.self ? src : tgt, mon = target === 'me' ? this.me : this.foe;
     if (e.stat) {
-      const st = this.st[target], old = st[e.stat], nw = clamp(old + e.n, -6, 6);
+      const st = this.st[target], old = st[e.stat] || 0, nw = clamp(old + e.n, -6, 6);
       if (nw === old) { if (!secondary) await this.say(`${this.nm(target)}'s ${STAT_NAME[e.stat]} won't go any ${e.n > 0 ? 'higher' : 'lower'}!`); return; }
       st[e.stat] = nw;
       await this.statFx(target, e.n > 0);
@@ -570,6 +661,8 @@ class Battle {
     if (e.status) {
       const types = this.typesOf(target);
       const immune = (e.status === 'psn' && types.includes('Venom')) || (e.status === 'brn' && types.includes('Blaze')) || (e.status === 'par' && types.includes('Volt'));
+      const a = abilityOf(mon), abBlock = (e.status === 'brn' && a === 'eskychill') || (e.status === 'par' && a === 'stormrider' && mvType === 'Volt');
+      if (abBlock && !mon.status && mon.hp > 0) { await this.say(`${this.nm(target)}'s ${ABILITIES[a].name} kept it from being ${e.status === 'brn' ? 'burned' : 'paralysed'}!`, 50); return; }
       if (mon.status || immune || mon.hp <= 0) { if (!secondary) await this.say('But it failed!'); return; }
       mon.status = e.status; sfx('status'); this.burst(target, STATUS_TAG[e.status][1], 14);
       if (e.status === 'slp') mon.slpT = 1 + rnd(3);
@@ -584,14 +677,17 @@ class Battle {
     const att = side === 'me' ? this.me : this.foe, def = ds === 'me' ? this.me : this.foe;
     if (att !== p.user || !att || att.hp <= 0 || !def || def.hp <= 0) return;
     await this.say(`${this.nm(side)}'s ${p.mv.name} came back around!`, 40);
-    const r = this.calc(att, def, p.mv, this.st[side], this.st[ds]);
+    const am = this.abMul(side, ds, p.mv), bm = this.brace && this.brace[ds] ? 0.5 : 1, r = this.calc(att, def, p.mv, this.st[side], this.st[ds], 'steady', am.mul * bm);
     if (r.eff === 0) { await this.say(`It doesn't affect ${this.nm(ds)}...`); return; }
     sfx(r.eff > 1 ? 'super' : r.eff < 1 ? 'weak' : 'hit');
     if (r.eff > 1) Game.shake = 12;
     this.blink(ds);
     def.hp -= Math.min(def.hp, r.dmg); await this.animHP(ds, def.hp);
+    if (am.burrow) await this.say(`${this.nm(ds)} dug in and took only half the hit!`, 45);
+    if (bm < 1) await this.say(`${this.nm(ds)} braced and took only half!`, 45);
     if (r.eff > 1) await this.say('It\'s super effective!', 45);
     else if (r.eff < 1) await this.say('It\'s not very effective...', 45);
+    await this.lowHP(ds);
   }
   async endTurn() {
     const due = this.rangs.filter(p => p.turn === this.turnN);
@@ -608,9 +704,14 @@ class Battle {
       sfx('status'); this.burst(side, STATUS_TAG[m.status][1], 8);
       m.hp -= d; await this.animHP(side, m.hp);
       await this.say(`${this.nm(side)} is hurt by its ${m.status === 'psn' ? 'poison' : 'burn'}!`, 50);
+      await this.lowHP(side);
       const r = await this.checkFaint(); if (r) return r;
       if (this.broke) return null;
     }
+    // Wildlings waiting in the party get their breath back a little every turn, and Damper wears off
+    for (const m of G.party) { if (m !== this.me && m.hp > 0) gainGrit(m, 10); if (m.settle > 0) m.settle--; }
+    for (const m of this.foeParty) if (m !== this.foe && m.hp > 0) gainGrit(m, 10);
+    await this.abEndTurn();
     return null;
   }
   async checkFaint() {
@@ -618,6 +719,8 @@ class Battle {
       this.broke = true;
       await this.faintAnim('foe');
       await this.say(`${this.nm('foe')} fainted!`);
+      // Roused: a knockout gives the winner a quarter of its Grit back
+      await this.gritBoost('me', Math.max(1, Math.round(gritMax(this.me) / 4)), 'is roused by the knockout');
       const more = this.foeParty.some(m => m.hp > 0);
       if (!more) Sound.play('victory');
       await this.giveXP();
@@ -632,6 +735,7 @@ class Battle {
       this.broke = true;
       await this.faintAnim('me');
       await this.say(`${monName(this.me)} fainted!`);
+      await this.gritBoost('foe', Math.max(1, Math.round(gritMax(this.foe) / 4)), 'is roused by the knockout');
       this.part.delete(this.meI);
       if (!hasHealthy()) return 'lose';
       const idx = await partyScreen('forced', this.meI);
@@ -653,12 +757,15 @@ class Battle {
         const f0 = xpFrac(m); m.xp += gain; left -= gain;
         if (i === this.meI) { const f1 = m.xp >= xpFor(m.lvl + 1) ? 1 : xpFrac(m); await tween(clamp(Math.round((f1 - f0) * 50), 4, 50), t => this.xpd = lerp(f0, f1, t)); }
         if (m.xp >= xpFor(m.lvl + 1)) {
-          const oldMax = maxHP(m), oldGrit = gritMax(m); m.lvl++; m.hp = Math.min(maxHP(m), m.hp + maxHP(m) - oldMax);
+          const oldMax = maxHP(m), oldGrit = gritMax(m), before = LV_STATS.map(([, k]) => stat(m, k)); m.lvl++; m.hp = Math.min(maxHP(m), m.hp + maxHP(m) - oldMax);
           m.grit = Math.min(gritMax(m), gritOf(m) + gritMax(m) - oldGrit);
           if (i === this.meI) { this.hpd.me = m.hp; this.xpd = 0; }
           sfx('level');
+          this.lvUp = { m, before };
           await this.say(`${monName(m)} grew to Lv. ${m.lvl}!`);
+          this.lvUp = null;
           await learnMovesAt(m, m.lvl);
+          await offerAllIn(m);
         }
       }
     }
@@ -679,11 +786,16 @@ class Battle {
       const amt = Math.min(it.heal, maxHP(m) - m.hp); m.hp += amt;
       if (ti === this.meI) await this.animHP('me', m.hp);
       await this.say(`${monName(m)} recovered ${amt} HP!`);
-    } else if (it.kind === 'grit') { const g = gainGrit(m, it.grit); await this.say(`${monName(m)} got its ${GRIT} back! (+${g})`); }
+    } else if (it.kind === 'grit') {
+      const g = gainGrit(m, it.grit); await this.say(`${monName(m)} got its ${GRIT} back! (+${g})`);
+      // Damper: settled for the next few turns (one extra, since this turn's end counts one off)
+      if (it.settle) { m.settle = it.settle + 1; await this.say(`${monName(m)} feels settled. It won't get winded for ${it.settle} turns!`); }
+    }
     else { m.status = null; await this.say(`${monName(m)} feels much better!`); }
   }
   shakeCount(bonus) {
-    const m = this.foe, mx = maxHP(m), rate = SPECIES[m.sp].catch, st = m.status ? 1.5 : 1;
+    // a status condition or being Winded each make a wild Wildling easier to bond with
+    const m = this.foe, mx = maxHP(m), rate = SPECIES[m.sp].catch, st = (m.status ? 1.5 : 1) * (gritState(m) === 'winded' ? 1.5 : 1);
     const a = Math.floor(((3 * mx - 2 * m.hp) * rate * bonus) / (3 * mx) * st);
     if (a >= 255) return 4;
     const b = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a)));

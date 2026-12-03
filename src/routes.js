@@ -187,7 +187,7 @@ const EXTRA_ROUTES = [
     } } },
 
   { id: 'foothills', name: 'Galah Foothills', theme: 'forest', bg: 'forest', music: 'forest', seed: 202, lv: [7, 9], from: 'woods', to: 'galah',
-    extras: ['sugaspark', 'possip'], items: [['tonic', 2], ['charm', 3], ['balm', 1]],
+    extras: ['sugaspark', 'numbling'], items: [['tonic', 2], ['charm', 3], ['balm', 1]],
     trainers: [
       { cls: 'Hiker', name: 'Bluey', look: 'hiker', before: 'Bluey: These hills are steep, but my Wildlings are steeper! ...That didn\'t come out right.', win: 'Bluey: All downhill from here.', post: 'Bluey: Galah Heights is just over the rise. Leader Corella trains Sky Wildlings.' },
       { cls: 'Lodge Trainee', name: 'Rosie', look: 'gymA', before: 'Rosie: I train at the Galah Lodge! Corella says I need more practice. You\'ll do!', win: 'Rosie: More practice it is...', post: 'Rosie: Tip for the Lodge: Volt moves zap Sky Wildlings right out of the air.' }

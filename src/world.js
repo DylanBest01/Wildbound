@@ -6,7 +6,7 @@
    ========================================================= */
 function makeEnt(o) {
   const e = Object.assign({ dir: 'down', moving: false, mp: 0, spd: 1, alt: 0, frame: 0, hop: 0 }, o);
-  e.px = e.x * 16; e.py = e.y * 16; e.hx = e.x; e.hy = e.y;
+  e.px = e.x * 16; e.py = e.y * 16; e.hx = e.x; e.hy = e.y; e.hdir = e.dir;
   return e;
 }
 function startMove(e, dir, spd, jump, scripted) {
@@ -28,6 +28,13 @@ function stepEnt(e) {
   return false;
 }
 
+// trainer patrols (see planPatrol): nobody paces on Bushwalk Track, only Jo in the middle of Ironbark Woods
+// paces there (to show you what pacing looks like), and everywhere else a third to two thirds of each map's trainers do
+const CALM_MAPS = ['route1'];
+const PACE_ONLY = { woods: { w2: 'line' } };
+const PACE_STYLES = ['square', 'line', 'lookout'];
+function paceHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; }
+
 const World = {
   id: null, def: null, w: 0, h: 0, grid: null, ents: [], player: null, warps: [], t: 0, bannerT: 0, camX: 0, camY: 0,
   load(id, x, y, dir) {
@@ -44,7 +51,7 @@ const World = {
         this.warps.push({ x: tx, y: ty, to: b.to[0], tx: b.to[1], ty: b.to[2], dir: 'up', door: true });
       }
     }
-    this.ents = [];
+    this.ents = []; this.pacers = null;
     for (const n of d.npcs || []) if (!n.cond || n.cond()) this.ents.push(makeEnt(Object.assign({}, n)));
     for (const it of d.items || []) {
       const key = id + ':' + it.id;
@@ -110,7 +117,10 @@ const World = {
     return false;
   },
   updateNPC(e, canWander) {
-    if (!e.wander || !canWander) return;
+    if (!canWander) return;
+    if (e.trainer && e.patrol === undefined) e.patrol = this.planPatrol(e);
+    if (e.patrol) { this.patrolNPC(e, e.patrol); return; }
+    if (!e.wander) return;
     if (e.wt === undefined) e.wt = 60 + rnd(120);
     if (--e.wt > 0) return;
     e.wt = 80 + rnd(160);
@@ -118,6 +128,138 @@ const World = {
     const ok = Math.abs(nx - e.hx) <= 2 && Math.abs(ny - e.hy) <= 2 && this.passable(nx, ny, e) && this.tile(nx, ny) !== ',' &&
       !this.warps.some(w => w.x === nx && w.y === ny) && !(this.def.triggers || []).some(t => nx >= t.x && nx < t.x + t.w && ny >= t.y && ny < t.y + t.h);
     if (ok && chance(0.6)) startMove(e, d, 1); else e.dir = d;
+  },
+
+  /* ----- trainer patrols -----
+     Out on the routes and in caves, a third to two thirds of each map's trainers keep on the move so
+     they're harder to sneak past. How many and which ones is fixed by the map's and trainers' names, so
+     it's the same every visit, beaten or not. Each one has one of three patterns (picked by name, falling
+     back to the next one when there's no room):
+       square   walks a loop round a little block (3x3, or 2x2 where it's tight), pausing at the corners
+       line     paces up to two tiles each way across its line of sight, stopping after every step to
+                look out the way it was first facing; with no room for that it paces along its line of
+                sight, turning round at each end
+       lookout  stays put and turns to look around every couple of seconds
+     Nobody moves on Bushwalk Track, and only Jo does in Ironbark Woods (pacing in a line, to show you
+     what it looks like). Leaders and other bosses, the rival, the Snare Gang, anyone indoors and anyone
+     set `still` never move. Once beaten, a trainer walks back to where it started and stays there. */
+  canPace(e) {
+    const T = TRAINERS[e.trainer];
+    return !!T && !e.still && !this.def.indoor && !T.leader && T.cls !== 'Rival' && !/^(Snare|Ex-Boss)/.test(T.cls || '');
+  },
+  // which of this map's trainers move, worked out once per visit
+  pickPacers() {
+    if (CALM_MAPS.includes(this.id)) return new Set();
+    if (PACE_ONLY[this.id]) return new Set(Object.keys(PACE_ONLY[this.id]));
+    const c = this.ents.filter(e => e.trainer && this.canPace(e)).map(e => e.trainer).sort((a, b) => paceHash(a) - paceHash(b));
+    const n = c.length, lo = Math.ceil(n / 3), hi = Math.floor(n * 2 / 3);
+    const k = n === 1 ? paceHash(this.id) % 2 : lo + paceHash(this.id) % (hi - lo + 1);
+    return new Set(c.slice(0, k));
+  },
+  patrolOK(e, x, y) {
+    const t = this.tile(x, y);
+    return this.walkTile(x, y) && t !== ',' && t !== 'L' && !this.warps.some(w => w.x === x && w.y === y) &&
+      !(this.def.triggers || []).some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) &&
+      !this.ents.some(o => o !== e && !o.isPlayer && o.hx === x && o.hy === y);
+  },
+  planPatrol(e) {
+    if (!this.canPace(e) || G.trainers[e.trainer]) return null;
+    if (!this.pacers) this.pacers = this.pickPacers();
+    return this.pacers.has(e.trainer) ? this.beatFor(e, this.paceStyle(e)) : null;
+  },
+  paceStyle(e) { return (PACE_ONLY[this.id] || {})[e.trainer] || PACE_STYLES[paceHash(e.trainer + '#') % PACE_STYLES.length]; },
+  // the pattern a trainer walks from where it starts: the one it wants, or the next one there's room for
+  beatFor(e, want) {
+    for (const s of [want].concat(PACE_STYLES.filter(s => s !== want))) {
+      const b = s === 'square' ? this.squareBeat(e) : s === 'line' ? this.lineBeat(e) : { kind: 'lookout', watch: e.hdir || e.dir };
+      if (b) return b;
+    }
+    return null;
+  },
+  lineBeat(e) {
+    const reach = d => { const [dx, dy] = DIRS[d]; let n = 0; while (n < 2 && this.patrolOK(e, e.hx + dx * (n + 1), e.hy + dy * (n + 1))) n++; return n; };
+    const w = e.hdir || e.dir, side = w === 'up' || w === 'down' ? ['right', 'left'] : ['down', 'up'];
+    for (const [plus, minus, across] of [[side[0], side[1], true], [w, OPP[w], false]]) {
+      const hi = reach(plus), lo = reach(minus);
+      if (hi + lo >= 2) return { kind: 'line', plus, minus, hi, lo, across, watch: w, sgn: chance(0.5) ? 1 : -1, walked: false };
+    }
+    return null;
+  },
+  // a loop round a 3x3 block (or a 2x2 one where it's tight) that starts and ends where the trainer stands;
+  // each trainer tries the eight ways round in its own order, so they don't all turn the same way
+  squareBeat(e) {
+    const h = paceHash(e.trainer + 'sq'), turns = [['right', 'down'], ['down', 'left'], ['left', 'up'], ['up', 'right'], ['left', 'down'], ['down', 'right'], ['right', 'up'], ['up', 'left']];
+    for (const n of [2, 1]) for (let j = 0; j < 8; j++) {
+      const [a, b] = turns[(j + h) % 8], dirs = [];
+      for (const d of [a, b, OPP[a], OPP[b]]) for (let i = 0; i < n; i++) dirs.push(d);
+      let x = e.hx, y = e.hy, ok = true;
+      for (const d of dirs.slice(0, -1)) { x += DIRS[d][0]; y += DIRS[d][1]; if (!this.patrolOK(e, x, y)) { ok = false; break; } }
+      if (ok) return { kind: 'square', dirs, i: 0, watch: e.hdir || e.dir, walked: false };
+    }
+    return null;
+  },
+  patrolNPC(e, P) {
+    if (P.kind === 'square') return this.squareStep(e, P);
+    if (P.kind === 'lookout') return this.lookoutStep(e, P);
+    const [ux, uy] = DIRS[P.plus], k = (e.x - e.hx) * ux + (e.y - e.hy) * uy;
+    // moved off its beat by a script, or by walking up to the player: it stays where it is
+    if (e.x - e.hx !== k * ux || e.y - e.hy !== k * uy) { e.patrol = null; return; }
+    const beaten = G.trainers[e.trainer];
+    if (P.walked) {
+      // just finished a step: stop and look out
+      P.walked = false; e.pt = beaten ? 4 : 24 + rnd(36);
+      if (P.across && !beaten) e.dir = P.watch;
+      this.watchFor(e);
+      return;
+    }
+    if (e.pt === undefined) e.pt = 10 + rnd(40);
+    if (--e.pt > 0) return;
+    if (beaten && k === 0) { e.dir = P.watch; e.patrol = null; return; }
+    let s = beaten ? -Math.sign(k) : P.sgn;
+    if (!beaten && (k + s > P.hi || k + s < -P.lo)) s = P.sgn = -P.sgn;
+    const d = s > 0 ? P.plus : P.minus, [dx, dy] = DIRS[d];
+    if (this.passable(e.x + dx, e.y + dy, e)) { startMove(e, d, 1); P.walked = true; }
+    else { e.dir = d; e.pt = 30; this.watchFor(e); }
+  },
+  squareStep(e, P) {
+    // where it should be: home plus the steps taken so far round the loop (a script may have moved it off)
+    let x = e.hx, y = e.hy;
+    for (let j = 0; j < P.i; j++) { x += DIRS[P.dirs[j]][0]; y += DIRS[P.dirs[j]][1]; }
+    if (e.x !== x || e.y !== y) { e.patrol = null; return; }
+    const beaten = G.trainers[e.trainer], L = P.dirs.length;
+    if (P.walked) {
+      // a short pause after each step, and a longer one at a corner, turning to look down the next side
+      P.walked = false;
+      const next = P.dirs[P.i], corner = next !== P.dirs[(P.i + L - 1) % L];
+      if (beaten) e.pt = 4; else { e.pt = corner ? 26 + rnd(30) : 6 + rnd(12); if (corner) e.dir = next; }
+      this.watchFor(e);
+      return;
+    }
+    if (e.pt === undefined) e.pt = 10 + rnd(40);
+    if (--e.pt > 0) return;
+    // beaten: it finishes the loop back to where it started, then stays there
+    if (beaten && P.i === 0) { e.dir = P.watch; e.patrol = null; return; }
+    const d = P.dirs[P.i], [dx, dy] = DIRS[d];
+    if (this.passable(e.x + dx, e.y + dy, e)) { startMove(e, d, 1); P.i = (P.i + 1) % L; P.walked = true; }
+    else { e.dir = d; e.pt = 30; this.watchFor(e); }
+  },
+  // stays put and looks around every second or so, turning back to its own direction about half the time
+  lookoutStep(e, P) {
+    if (e.x !== e.hx || e.y !== e.hy) { e.patrol = null; return; }
+    if (G.trainers[e.trainer]) { e.dir = P.watch; e.patrol = null; return; }
+    if (e.pt === undefined) e.pt = 20 + rnd(50);
+    if (--e.pt > 0) return;
+    const others = ['up', 'down', 'left', 'right'].filter(d => d !== e.dir && d !== P.watch);
+    e.dir = e.dir !== P.watch && chance(0.5) ? P.watch : others[rnd(others.length)];
+    e.pt = 40 + rnd(60);
+    this.watchFor(e);
+  },
+  // a pacing trainer that turns and catches sight of the player comes over for a battle
+  watchFor(e) {
+    const p = this.player;
+    if (Game.lock || p.moving || !e.trainer || G.trainers[e.trainer] || !this.canSee(e, p)) return false;
+    runScript(() => trainerSpotted(e));
+    return true;
   },
   afterStep() {
     const p = this.player;
@@ -127,7 +269,8 @@ const World = {
     for (const tr of this.def.triggers || []) {
       if (p.x >= tr.x && p.x < tr.x + tr.w && p.y >= tr.y && p.y < tr.y + tr.h && (!tr.cond || tr.cond())) { runScript(tr.run); return; }
     }
-    for (const e of this.ents) if (e.trainer && !G.trainers[e.trainer] && this.canSee(e, p)) { runScript(() => trainerSpotted(e)); return; }
+    // a trainer that's mid-step checks for the player when it arrives (watchFor)
+    for (const e of this.ents) if (e.trainer && !G.trainers[e.trainer] && !e.moving && this.canSee(e, p)) { runScript(() => trainerSpotted(e)); return; }
     if (this.tile(p.x, p.y) === ',' && this.def.encounters && hasHealthy() && chance(0.09)) runScript(wildEncounter);
   },
   canSee(e, p) {

@@ -280,7 +280,7 @@ const COUNCIL = [
     won: ['Pearl: You\'re the real deal. Only Ridge stands between you and the Champion now!'],
     after: 'Pearl: Ridge is next. Don\'t let the gruff act fool you. ...Actually, it\'s not an act.' },
   { id: 'ridge', name: 'Ridge', look: 'ridge', floor: 'u', pillar: 'k', bg: 'dry', title: 'Councillor of the Outback',
-    team: b => [mv('emurge', 56 + b), mv('cathedrite', 56 + b), mv('boomeroo', 57 + b), mv('aeonox', 58 + b)],
+    team: b => [mv('dromornox', 56 + b), mv('cathedrite', 56 + b), mv('boomeroo', 57 + b), mv('aeonox', 58 + b)],
     intro: ['Ridge: Hmph. So you\'re the one carving through my Council.', 'Ridge: Name\'s Ridge. I run cattle on a station the size of a small country, and my Wildlings are as tough as the land.', 'Ridge: Nobody gets past me without earning it. Come on, then!'],
     rematch: ['Ridge: You again. Good. I\'ve been training.'],
     win: 'Ridge: ...Well, I\'ll be.',
@@ -291,7 +291,7 @@ COUNCIL.forEach(C => {
   TRAINERS[C.id] = { cls: 'Councillor', name: C.name, look: C.look, money: 160, leader: true, music: 'elite', items: ['super', 'super'], team: () => C.team(rematch()), win: C.win };
 });
 TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 250, leader: true, music: 'champion', items: ['super', 'super', 'super'],
-  team: () => { const b = rematch(); return [mv('crimsoar', 58 + b), mv('opalisk', 58 + b), mv('starmaw', 59 + b), mv('goannox', 59 + b), mv('thylaspectre', 60 + b), mv('aquilarch', 62 + b)]; },
+  team: () => { const b = rematch(); return [mv('firebrand', 58 + b), mv('opalisk', 58 + b), mv('starmaw', 59 + b), mv('megalanox', 59 + b), mv('thylaspectre', 60 + b), mv('aquilarch', 62 + b)]; },
   win: 'Kestrel: ...That\'s it. That\'s the one.' };
 TRAINERS.rival5 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 90, items: ['super'],
   team: () => [['grinokka', 50], ['voltglider', 50], ['cassowrath', 51], ['crocodread', 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],

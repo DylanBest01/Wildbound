@@ -8,7 +8,7 @@ $src = Join-Path $root 'src'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $html = [IO.File]::ReadAllText((Join-Path $src 'index.html'), $utf8)
 
-$order = 'engine', 'gfx', 'data', 'mon', 'maps', 'world', 'battle', 'menus', 'chapter2', 'roster', 'legend', 'routes', 'events', 'league', 'dungeons', 'city', 'hdart', 'main'
+$order = 'engine', 'gfx', 'data', 'mon', 'maps', 'world', 'battle', 'menus', 'chapter2', 'roster', 'roster3', 'legend', 'routes', 'events', 'league', 'dungeons', 'city', 'magic', 'abilities', 'grit', 'encounters', 'trails', 'hdart', 'hdart3', 'finals', 'main'
 $js = ($order | ForEach-Object {
     "/* ---- $_.js ---- */`n" + [IO.File]::ReadAllText((Join-Path $src "$_.js"), $utf8)
   }) -join "`n"

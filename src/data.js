@@ -107,6 +107,8 @@ function moveDesc(id) {
   if (mv.rang) bits.push('It comes back to hit again at the end of the next turn.');
   if (mv.drain) bits.push('Heals the user by half the damage dealt.');
   if (mv.recoil) bits.push('The user is hurt by recoil.');
+  if (mv.allin) bits.push('Spends ALL of the user\'s Grit. The more it spends, the harder it hits.');
+  if (mv.sap) bits.push('Saps 10% of the foe\'s Grit.');
   if (mv.sec) {
     const p = Math.round(mv.sec.p * 100);
     if (mv.sec.status) bits.push(`${p}% chance to ${EFFECT_STATUS[mv.sec.status]} the foe.`);
@@ -192,11 +194,11 @@ const SPECIES = {
   voltglider: { name: 'Voltglider', types: ['Volt', 'Sky'], base: { hp: 58, atk: 70, def: 54, spd: 98 }, art: ['glider', 1], catch: 60, xp: 165,
     learn: [[1, 'zap'], [1, 'grin'], [5, 'staticsnap'], [9, 'quickhop'], [14, 'glidespark'], [22, 'winggust']],
     dex: 'Spreads its gliding membrane and rides the wind, sparking like a summer storm.' },
-  redbit: { name: 'Redbit', types: ['Venom'], base: { hp: 34, atk: 50, def: 34, spd: 54 }, evo: [14, 'redfang'], art: ['spider', 0], catch: 200, xp: 52,
-    learn: [[1, 'venomnip'], [1, 'websnare'], [8, 'fangjab'], [13, 'quickhop'], [19, 'toxicooze']],
+  redbit: { name: 'Redbit', types: ['Venom'], base: { hp: 34, atk: 50, def: 34, spd: 54 }, evo: [16, 'redfang'], art: ['spider', 0], catch: 200, xp: 52,
+    learn: [[1, 'venomnip'], [1, 'websnare'], [8, 'fangjab'], [13, 'quickhop'], [19, 'toxicooze'], [24, 'digclaw'], [30, 'coilstrike'], [36, 'burrowbash'], [42, 'deathbite']],
     dex: 'Hides under logs and ledges. The red stripe on its back warns everyone else to keep away.' },
-  redfang: { name: 'Redfang', types: ['Venom'], base: { hp: 54, atk: 76, def: 52, spd: 74 }, art: ['spider', 1], catch: 90, xp: 140,
-    learn: [[1, 'venomnip'], [1, 'websnare'], [8, 'fangjab'], [13, 'quickhop'], [19, 'toxicooze']],
+  redfang: { name: 'Redfang', types: ['Venom'], base: { hp: 54, atk: 76, def: 52, spd: 74 }, evo: [34, 'funnelord'], art: ['spider', 1], catch: 90, xp: 140,
+    learn: [[1, 'venomnip'], [1, 'websnare'], [8, 'fangjab'], [13, 'quickhop'], [19, 'toxicooze'], [24, 'digclaw'], [30, 'coilstrike'], [36, 'burrowbash'], [42, 'deathbite']],
     dex: 'Spins strong webs across bush tracks. Its bite leaves a nasty, lingering sting.' },
   toxoad: { name: 'Toxoad', types: ['Venom', 'Reef'], base: { hp: 50, atk: 46, def: 46, spd: 36 }, evo: [22, 'canebrute'], art: ['toad', 0], catch: 150, xp: 60,
     learn: [[1, 'bump'], [1, 'bubblejet'], [6, 'venomnip'], [11, 'mudsplash'], [16, 'toxicooze'], [24, 'stompdance']],
@@ -227,7 +229,7 @@ const SPECIES = {
 const MYSTIC = {
   eucalorn: '#a8d8ff', pyrofrill: '#ffe0a0', torrentypus: '#a8f0ff', grinokka: '#ffd0ea', magswoop: '#d4c8ff',
   cackaburra: '#ffe6a0', boomeroo: '#ffc8a8', wombolith: '#b8fff0', echidrill: '#ffe0b8', voltglider: '#b8f4ff',
-  redfang: '#ffb0c4', canebrute: '#d8ff9a', faerguin: '#a8dcff', thornmoloch: '#ffe08a', lunabil: '#e0d0ff'
+  canebrute: '#d8ff9a', faerguin: '#a8dcff', thornmoloch: '#ffe08a', lunabil: '#e0d0ff'
 };
 for (const k in MYSTIC) SPECIES[k].mystic = MYSTIC[k];
 const DEX_ORDER = Object.keys(SPECIES);
@@ -240,9 +242,14 @@ const ITEMS = {
   tonic: { name: 'Gum Tonic', price: 300, kind: 'heal', heal: 20, desc: 'A eucalyptus tonic that restores 20 HP to one Wildling.' },
   super: { name: 'Super Tonic', price: 700, kind: 'heal', heal: 50, desc: 'A strong gum tonic that restores 50 HP to one Wildling.' },
   balm: { name: 'Tea Tree Balm', price: 150, kind: 'cure', desc: 'Cures poison, burns and paralysis, and wakes a sleeping Wildling.' },
-  tea: { name: 'Billy Tea', price: 400, kind: 'grit', grit: 50, desc: 'A hot brew from the billy. Restores half of a Wildling\'s Grit.' }
+  tea: { name: 'Billy Tea', price: 400, kind: 'grit', grit: 50, desc: 'A hot brew from the billy. Restores half of a Wildling\'s Grit.' },
+  biscuit: { name: 'Anzac Biscuit', price: 150, kind: 'grit', grit: 25, desc: 'A chewy oat and golden syrup biscuit. Restores a quarter of a Wildling\'s Grit.' },
+  damper: { name: 'Damper', price: 350, kind: 'grit', grit: 20, settle: 3, desc: 'Campfire bread. Restores some Grit, and it can\'t get winded for 3 turns.' },
+  // ranger tools: never sold or used up; they show in the Bag once their flag is set (TOOL_FLAGS in menus.js)
+  hook: { name: 'Lantana Hook', kind: 'tool', desc: 'Ranger Wren\'s spare. Face a lantana thicket and press A to hook it out by the roots.', use: 'Face a lantana thicket and press A to clear it.' },
+  rope: { name: 'Ranger\'s Rope', kind: 'tool', desc: 'A gift from Jarrah. Face a ranger\'s stake at the top or bottom of a cliff and press A to climb.', use: 'Face a ranger\'s stake at a cliff edge and press A to climb.' }
 };
-const ITEM_ORDER = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea'];
+const ITEM_ORDER = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper'];
 
 /* trainers. team entries: [species, level, optional fixed moves] */
 const TRAINERS = {

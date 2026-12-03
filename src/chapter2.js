@@ -349,23 +349,59 @@ ART.frog = (p, s) => {
   }
 };
 ART.croc = (p, s) => {
+  if (s === 2) return crocDread(p);
   const ol = s === 0 ? '#889a50' : '#6a7a4a', od = '#4a5a34', be = '#d8d0a0', th = '#f8f8f0', ey = '#e8c040';
-  const sc = [0.72, 0.9, 1][s], g = p.g;
+  const sc = [0.72, 0.95][s], g = p.g;
   g.save(); g.translate(32 * (1 - sc), 60 * (1 - sc)); g.scale(sc, sc);
-  if (s === 2) { p.ln([4, 60, 20, 56, 40, 60, 60, 56], 2, '#7ad8f0'); p.star(8, 20, 2.4, '#e0fcff'); p.star(58, 18, 2.2, '#e0fcff'); }
   p.p([42, 46, 62, 38, 63, 42, 46, 56], od);
   p.b(46, 56, 5, 4, od); p.b(22, 56, 4.5, 4, od);
-  p.b(34, 48, 15, 8, s === 2 ? '#5a6a48' : ol); p.e(32, 53, 13, 3, be);
+  p.b(34, 48, 15 + s, 8 + s, ol); p.e(32, 53, 13, 3, be);
   for (let x = 24; x <= 46; x += 4) {
-    if (s === 2) { p.p([x - 2.2, 42, x, 34, x + 2.2, 42], '#7af0e0'); p.r(x - 0.5, 37, 1, 2, '#e0fffa'); }
-    else p.p([x - 2, 42, x, 38 - s * 2, x + 2, 42], od);
+    p.p([x - 2, 42, x, 38 - s * 2, x + 2, 42], od);
+    // Saltjaw: a second row of armour keels
+    if (s === 1) p.p([x - 1.4, 44.5, x + 2, 40.5, x + 3.6, 44.5], '#3a4a28');
   }
-  p.b(16, 46, 8, 6, ol); p.p([10, 42, 0, 45, 0, 50, 10, 51], ol); p.ln([1, 48, 14, 49], 1, od);
+  p.b(16, 46, 8 + s, 6 + s * 0.6, ol); p.p([10, 42, 0, 45, 0, 50, 10, 51], ol); p.ln([1, 48, 14, 49], 1, od);
   for (const x of [3, 6, 9]) p.p([x, 48, x + 1, 50.5, x + 2, 48], th);
+  if (s === 1) for (const x of [1.6, 4.6, 7.6, 10.6]) p.p([x, 49, x + 1, 46.4, x + 2, 49], th);
   p.b(14, 41, 3, 2.5, ol);
-  if (s === 2) p.glowEye(14, 41, 1.9, '#7af0ff'); else { p.ci(14, 41, 1.6, ey); p.r(13, 41, 3, 1, '#1a1410'); }
+  p.ci(14, 41, 1.6, ey); p.r(13, 41, 3, 1, '#1a1410');
   g.restore();
 };
+/* Crocodread: a giant saltie rearing up out of the water, jaws wide, with bone spikes, old scars and a club tail */
+function crocDread(p) {
+  const hide = '#4e5e3c', dk = '#2c3824', pl = '#3a4a2e', bone = '#e4dcc0', bl = '#c8c09a', th = '#f8f8f0', scar = '#a8a080';
+  const cx = 34, cy = 40, ax = -0.479, ay = -0.878, nx = 0.878, ny = -0.479;
+  p.p([40, 50, 52, 50, 59, 47, 62, 52, 58, 58, 46, 60, 38, 58], dk);
+  for (const [a, b, c, d, e, f] of [[55, 47, 57, 41, 59, 47], [60, 48, 64, 45, 62, 51], [56, 56, 58, 62, 60, 56]]) p.p([a, b, c, d, e, f], bone);
+  p.b(59, 51, 5, 5, pl);
+  for (const t of [13, 7, 1, -5, -11]) {
+    const bx = cx + t * ax + 8.5 * nx, by = cy + t * ay + 8.5 * ny, L = t > 10 ? 5 : 7.5;
+    p.p([bx - 2.6 * ax, by - 2.6 * ay, bx + L * nx, by + L * ny, bx + 2.6 * ax, by + 2.6 * ay], bone);
+  }
+  p.ln([38, 32, 46, 30, 49, 26], 3, pl);
+  for (const [x, y] of [[49, 25], [51, 27], [50, 23]]) p.p([x - 1, y, x + 2.4, y - 1.6, x + 0.6, y + 1], bone);
+  p.b(43, 53, 7, 6, hide); p.e(39, 60, 7, 2.4, dk);
+  for (const x of [33, 36, 39]) p.p([x, 59, x - 2.4, 61.5, x + 0.6, 61.5], bone);
+  p.e(cx, cy, 10, 17, hide, -0.5);
+  p.e(cx - 4, cy + 1, 5.5, 14, bl, -0.5);
+  for (const t of [-9, -4, 1, 6, 11]) { const bx = cx - 4 + t * ax, by = cy + 1 + t * ay; p.ln([bx - 5 * nx, by - 5 * ny, bx + 5 * nx, by + 5 * ny], 0.8, '#a8a07a'); }
+  for (const [t, o] of [[10, 4], [4, 5], [-2, 5.5], [-8, 5]]) p.e(cx + t * ax + o * nx, cy + t * ay + o * ny, 2.4, 1.8, pl, -0.5);
+  p.ln([36, 30, 40, 36], 1, scar); p.ln([38, 44, 43, 47], 1, scar); p.ln([37, 46, 41, 43], 1, scar);
+  p.ln([28, 34, 20, 38, 15, 35], 3.6, hide);
+  for (const [a, b, c, d, e, f] of [[15, 34, 11, 32, 14, 36], [15, 35, 11, 36, 14, 37.5], [16, 36, 13, 39, 16, 38]]) p.p([a, b, c, d, e, f], bone);
+  p.b(24, 24, 8, 7, hide);
+  p.p([24, 18, 14, 13, 4, 6, 2, 9, 5, 12, 16, 20, 22, 24], hide);
+  p.p([16, 20, 5, 12, 4, 27, 20, 27], '#9a2a2a');
+  p.p([22, 26, 5, 27, 3, 30, 7, 32, 24, 31], hide);
+  for (let i = 1; i <= 5; i++) { const t = i / 6, x = 5 + 11 * t, y = 12 + 8 * t; p.p([x - 1.1, y - 0.3, x + 0.2, y + 2.8, x + 1.1, y + 0.7], th); }
+  for (let i = 1; i <= 5; i++) { const x = 5 + 15 * i / 6; p.p([x - 1, 27.2, x, 24.4, x + 1, 27.2], th); }
+  p.ci(4, 8, 1, dk); p.ci(7, 6.5, 0.8, dk);
+  p.p([20, 15, 26, 11, 27, 17], bone);
+  p.b(23, 17, 3.2, 2.6, hide);
+  p.ci(23, 17, 1.7, '#ffb020'); p.r(22.7, 15.8, 0.6, 2.4, '#1a1410');
+  p.ln([9, 8, 14, 15], 1, scar);
+}
 ART.jelly = (p, s) => {
   const bell = '#9ad0ee', bi = '#d8f0fa', tn = '#b8a0ee', tl = '#e8d8ff';
   if (s === 0) {
@@ -616,7 +652,7 @@ REGIONS.push(
       closed: 'Ranger: The road beyond Harbour Heights leads off the edge of the map. Who knows what\'s out there? Maybe one day...' },
     gym: { id: 'ironlodge', name: 'Iron Lodge', floor: '_', block: 'X', decor: 'G', bg: 'dojo', mirror: true,
       trainers: [
-        { id: 'g8a', name: 'Tank', look: 'gymA', team: [['boomeroo', 43], ['emurge', 43]], before: 'Tank: No pain, no gain! Let\'s go!', win: 'Tank: I felt that one.', post: 'Tank: Sky and Spirit moves are the only things Rocco\'s scared of.' },
+        { id: 'g8a', name: 'Tank', look: 'gymA', team: [['boomeroo', 43], ['dromornox', 43]], before: 'Tank: No pain, no gain! Let\'s go!', win: 'Tank: I felt that one.', post: 'Tank: Sky and Spirit moves are the only things Rocco\'s scared of.' },
         { id: 'g8b', name: 'Kit', look: 'gymB', team: [['cassowrath', 44], ['devilash', 44]], before: 'Kit: Last stop before Rocco. Make it count!', win: 'Kit: You\'re ready. Go on.', post: 'Kit: Rocco\'s Devilash knows Rampage. Don\'t let it get going.' }
       ],
       tips: ['Guide: Rocco\'s Brawl Wildlings hit harder than anything in the Reach.', 'Guide: Sky moves knock them flat. Venom and Sky types resist their punches!'] },
@@ -686,12 +722,6 @@ addSpecies([
   ['goannox', { name: 'Goannox', types: ['Earth', 'Venom'], base: { hp: 80, atk: 98, def: 80, spd: 84 }, art: ['goanna', 1], catch: 40, xp: 205, mystic: '#e0c0ff',
     learn: L(1, 'swipe', 1, 'stare', 8, 'digclaw', 14, 'venomnip', 20, 'sandblast', 28, 'fangjab', 38, 'deathbite', 44, 'monolith'),
     dex: 'Violet venom glows along its spine. Legends say it has guarded the same desert waterhole for centuries.' }],
-  ['quollet', { name: 'Quollet', types: ['Venom'], base: { hp: 44, atk: 56, def: 40, spd: 62 }, evo: [38, 'quollstar'], art: ['quoll', 0], catch: 120, xp: 70,
-    learn: L(1, 'swipe', 1, 'grin', 8, 'venomnip', 14, 'quickhop', 20, 'fangjab', 28, 'toxicooze', 38, 'deathbite'),
-    dex: 'A spotted hunter that prowls the mangroves at night. Its bite is small but sharp.' }],
-  ['quollstar', { name: 'Quollstar', types: ['Venom', 'Plain'], base: { hp: 72, atk: 96, def: 66, spd: 100 }, art: ['quoll', 1], catch: 40, xp: 200, mystic: '#c8f0ff',
-    learn: L(1, 'swipe', 1, 'grin', 8, 'venomnip', 14, 'quickhop', 20, 'fangjab', 28, 'toxicooze', 38, 'deathbite'),
-    dex: 'Its spots have turned into twinkling stars. On dark nights it looks like a piece of the sky is running through the trees.' }],
   ['dugling', { name: 'Dugling', types: ['Reef'], base: { hp: 60, atk: 42, def: 56, spd: 36 }, evo: [44, 'dugaia'], art: ['dugong', 0], catch: 110, xp: 72,
     learn: L(1, 'bump', 1, 'hunker', 8, 'bubblejet', 14, 'sapdrain', 20, 'billsplash', 28, 'gumleaf', 36, 'riptide', 44, 'vinelash'),
     dex: 'A gentle sea calf that grazes on seagrass all day. It hums happily while it eats.' }],
@@ -775,27 +805,6 @@ ART.goanna = (p, s) => {
     p.glowEye(14, 42, 1.9, '#d8a0ff');
     p.b(19, 58, 4, 5, sk); p.b(38, 58, 4, 5, sk);
     p.star(8, 28, 2, '#f0e0ff'); p.star(56, 30, 2, '#f0e0ff');
-  }
-};
-ART.quoll = (p, s) => {
-  const fu = '#8a5a3a', fd = '#64402a', wh = '#f2f2f2', pk = '#e8a0a0';
-  if (s === 0) {
-    p.p([42, 50, 58, 44, 60, 48, 44, 55], fd);
-    p.b(28, 57, 3.5, 4, fd); p.b(40, 57, 3.5, 4, fd);
-    p.b(34, 50, 11, 8, fu); for (const [x, y] of [[28, 47], [34, 46], [40, 49], [31, 52], [38, 53]]) p.ci(x, y, 1.4, wh);
-    p.b(25, 38, 2.5, 3, fu); p.b(31, 38, 2.5, 3, fu);
-    p.b(23, 45, 8, 7, fu); p.b(15, 48, 5, 3.5, fu); p.e(11, 47, 1.6, 1.3, pk);
-    p.ci(25, 47, 1.2, wh); p.eye(20, 43, 1.6);
-  } else {
-    // Quollstar: fur gone the deep blue of a night sky, every spot now a star
-    const st = '#fff4c0', nf = '#46467e', nd = '#2e2e5a';
-    p.p([42, 48, 60, 38, 62, 43, 46, 54], '#22224a'); for (const [x, y] of [[50, 44], [56, 41], [58, 39]]) p.star(x, y, 1.6, st);
-    p.b(26, 57, 4.5, 5, nd); p.b(42, 57, 4.5, 5, nd);
-    p.b(34, 47, 14, 10, nf); for (const [x, y] of [[26, 43], [33, 41], [40, 44], [29, 49], [37, 50], [44, 48]]) p.star(x, y, 2, st);
-    p.b(23, 32, 3, 3.5, nf); p.b(30, 31, 3, 3.5, nf);
-    p.b(21, 40, 9.5, 8.5, nf); p.b(12, 44, 6, 4, nf); p.e(7, 43, 1.8, 1.5, pk);
-    p.glowEye(18, 37, 2, '#7ae0ff');
-    p.star(8, 24, 2, st); p.star(54, 22, 2, st);
   }
 };
 ART.dugong = (p, s) => {
@@ -917,7 +926,6 @@ addEnc('route9', [{ sp: 'seadrift', min: 39, max: 42, p: 8 }]);
 addEnc('route3', [{ sp: 'turtleaf', min: 12, max: 15, p: 12 }]);
 addEnc('route4', [{ sp: 'emulet', min: 18, max: 21, p: 12 }, { sp: 'dinglet', min: 19, max: 21, p: 10 }, { sp: 'goanlet', min: 19, max: 21, p: 8 }]);
 addEnc('route5', [{ sp: 'dinglet', min: 24, max: 27, p: 8 }]);
-addEnc('route7', [{ sp: 'quollet', min: 32, max: 34, p: 12 }]);
 addEnc('route8', [{ sp: 'goanlet', min: 36, max: 38, p: 10 }, { sp: 'emurge', min: 37, max: 39, p: 6 }]);
 addEnc('route9', [{ sp: 'dugling', min: 39, max: 42, p: 12 }, { sp: 'coralback', min: 40, max: 42, p: 6 }]);
 
@@ -934,12 +942,6 @@ Object.assign(MOVE_INFO, {
   scoopdive: 'Plunges in and scoops the foe up.'
 });
 addSpecies([
-  ['possip', { name: 'Possip', types: ['Plain'], base: { hp: 44, atk: 44, def: 40, spd: 56 }, evo: [22, 'lumitail'], art: ['possum', 0], catch: 190, xp: 56,
-    learn: L(1, 'bump', 1, 'stare', 6, 'quickhop', 10, 'zap', 15, 'swipe', 20, 'staticsnap', 26, 'glidespark', 32, 'bowlover', 40, 'thunderclap'),
-    dex: 'It sneaks into roofs at night and raids the fruit bowl. Its huge eyes see perfectly in the dark.' }],
-  ['lumitail', { name: 'Lumitail', types: ['Plain', 'Volt'], base: { hp: 72, atk: 84, def: 66, spd: 98 }, art: ['possum', 1], catch: 60, xp: 168, mystic: '#fff080',
-    learn: L(1, 'bump', 1, 'stare', 6, 'quickhop', 10, 'zap', 15, 'swipe', 20, 'staticsnap', 26, 'glidespark', 32, 'bowlover', 40, 'thunderclap'),
-    dex: 'It runs along power lines and soaks up their charge. Its tail glows like a lantern over sleeping towns.' }],
   ['numbling', { name: 'Numbling', types: ['Earth'], base: { hp: 44, atk: 50, def: 44, spd: 58 }, evo: [27, 'stripestral'], art: ['numbat', 0], catch: 150, xp: 62,
     learn: L(1, 'swipe', 1, 'grin', 7, 'digclaw', 12, 'quickhop', 18, 'mudsplash', 24, 'sandblast', 30, 'burrowbash', 36, 'moonbeam', 42, 'monolith'),
     dex: 'It licks up thousands of termites a day with a long sticky tongue. The stripes help it vanish in dappled light.' }],
@@ -974,28 +976,6 @@ addSpecies([
     learn: L(1, 'peck', 1, 'stare', 8, 'winggust', 14, 'jab', 20, 'swoop', 27, 'tailkick', 33, 'divebomb', 39, 'skystrike', 45, 'starpunch'),
     dex: 'It rides thermals so high it brushes the stars. Its golden talons can snatch lightning from a cloud.' }]
 ]);
-ART.possum = (p, s) => {
-  const fu = '#8a8a94', fl = '#9a9aa4', be = '#d8d0c8', tl = '#2a2a30', pk = '#e8b0b8';
-  if (s === 0) {
-    p.ln([42, 52, 52, 50, 58, 42, 56, 34], 5, tl);
-    p.b(36, 48, 11, 10, fu); p.e(32, 50, 6, 7, be);
-    p.e(28, 59, 4, 2, '#6a6a74'); p.e(42, 59, 4, 2, '#6a6a74');
-    p.e(19, 27, 3, 4.5, fl, -0.3); p.e(30, 27, 3, 4.5, fl, 0.3); p.e(19, 28, 1.5, 2.5, pk, -0.3); p.e(30, 28, 1.5, 2.5, pk, 0.3);
-    p.b(24, 36, 9, 8, fl); p.e(18, 40, 4.5, 3, be); p.ci(14, 39, 1.6, '#e88a9a');
-    p.eye(20, 35, 2.3); p.eye(27, 35, 2.1);
-  } else {
-    const gl = '#ffe860', g2 = '#fff8c0';
-    p.ln([42, 46, 56, 44, 62, 30, 58, 16], 7, '#2a2a38');
-    p.ln([50, 32, 55, 27, 52, 23, 58, 18], 1.2, gl);
-    p.ci(58, 15, 4.5, gl); p.ci(58, 15, 2, g2); p.wisp(58, 10, 8, -1.5, g2);
-    p.b(36, 46, 13, 12, '#8a8aa0'); p.e(31, 48, 7, 8, be);
-    p.e(27, 59, 5, 2.2, '#6a6a80'); p.e(43, 59, 5, 2.2, '#6a6a80');
-    p.e(16, 19, 3.5, 5.5, fl, -0.3); p.e(29, 19, 3.5, 5.5, fl, 0.3); p.e(16, 20, 1.8, 3, pk, -0.3); p.e(29, 20, 1.8, 3, pk, 0.3);
-    p.b(22, 30, 10, 9, '#9a9ab0'); p.e(15, 35, 5, 3.5, be); p.ci(11, 34, 1.8, '#e88a9a');
-    p.glowEye(18, 29, 2.4, gl); p.glowEye(26, 29, 2.2, gl);
-    for (const [x, y] of [[6, 14], [44, 8], [8, 50], [52, 56]]) p.star(x, y, 1.8, g2);
-  }
-};
 ART.numbat = (p, s) => {
   const rb = '#b8683a', hd = '#c87a48', dk = '#7a4a2a', st = '#f0e8d8', ln = '#3a2418';
   if (s === 0) {
@@ -1129,8 +1109,7 @@ ART.eagle = (p, s) => {
     p.star(32, 6, 2.2, '#ffffff');
   }
 };
-addEnc('woods', [{ sp: 'possip', min: 5, max: 7, p: 8 }]);
-addEnc('route4', [{ sp: 'possip', min: 18, max: 20, p: 5 }, { sp: 'numbling', min: 18, max: 21, p: 8 }, { sp: 'antick', min: 19, max: 21, p: 7 }]);
+addEnc('route4', [{ sp: 'numbling', min: 18, max: 21, p: 8 }, { sp: 'antick', min: 19, max: 21, p: 7 }]);
 addEnc('route3', [{ sp: 'scoopling', min: 12, max: 15, p: 8 }]);
 addEnc('route5', [{ sp: 'pteroo', min: 24, max: 27, p: 8 }]);
 addEnc('route6', [{ sp: 'pteroo', min: 28, max: 30, p: 7 }, { sp: 'wedgling', min: 28, max: 31, p: 6 }]);
@@ -1259,12 +1238,6 @@ Object.assign(MOVE_INFO, {
   sootstorm: 'Whips up a storm of hot soot. May lower accuracy.', aeoncrush: 'Crushes with the weight of ten thousand years.'
 });
 addSpecies([
-  ['snufflo', { name: 'Snufflo', types: ['Earth'], base: { hp: 44, atk: 50, def: 42, spd: 54 }, evo: [24, 'delvicoot'], art: ['bandicoot', 0], catch: 180, xp: 56,
-    learn: L(1, 'swipe', 1, 'stare', 6, 'digclaw', 11, 'quickhop', 16, 'zap', 20, 'tremor', 27, 'glidespark', 33, 'burrowbash', 40, 'thunderclap'),
-    dex: 'It digs little cone-shaped holes all over lawns hunting for grubs. Gardeners are not fond of it.' }],
-  ['delvicoot', { name: 'Delvicoot', types: ['Earth', 'Volt'], base: { hp: 72, atk: 88, def: 68, spd: 90 }, art: ['bandicoot', 1], catch: 55, xp: 175, mystic: '#ffe060',
-    learn: L(1, 'swipe', 1, 'stare', 6, 'digclaw', 11, 'quickhop', 16, 'zap', 20, 'tremor', 27, 'glidespark', 33, 'burrowbash', 40, 'thunderclap'),
-    dex: 'Its glowing whiskers feel the tiny sparks of every living thing underground. It never digs in the wrong place.' }],
   ['larvel', { name: 'Larvel', types: ['Bush'], base: { hp: 40, atk: 32, def: 38, spd: 40 }, evo: [8, 'chrysalim'], art: ['butterfly', 0], catch: 255, xp: 36,
     learn: L(1, 'bump', 1, 'leafflick', 5, 'hunker', 10, 'sapdrain', 14, 'shimmerdust', 18, 'winggust', 24, 'gumleaf', 30, 'swoop', 38, 'vinelash'),
     dex: 'It munches citrus leaves from dawn to dusk. When startled it pokes out two smelly orange horns.' }],
@@ -1287,32 +1260,6 @@ addSpecies([
     learn: L(1, 'bump', 1, 'stare', 8, 'digclaw', 14, 'mudsplash', 20, 'hunker', 26, 'tremor', 32, 'burrowbash', 38, 'bowlover', 44, 'aeoncrush'),
     dex: 'Its ancient bones glow with amber light. It remembers when inland seas covered the desert.' }]
 ]);
-ART.bandicoot = (p, s) => {
-  const fu = '#9a8a74', fh = '#a8987e', st = '#5a4a3a', be = '#d8c8b0', pk = '#e88a9a';
-  if (s === 0) {
-    p.ln([46, 52, 56, 55], 2, '#7a6a5a');
-    p.b(36, 48, 12, 9, fu); p.e(32, 53, 7, 3, be);
-    for (const x of [41, 44, 47]) p.ln([x, 42, x + 1, 50], 1.3, st);
-    p.e(28, 58, 3.5, 2, '#6a5a48'); p.e(42, 58, 3.5, 2, '#6a5a48');
-    p.e(27, 37, 2.2, 3.5, '#8a7a64', 0.2); p.e(27, 38, 1, 2, pk, 0.2);
-    p.b(24, 44, 7, 6, fh); p.p([18, 42, 6, 47, 18, 48], fh); p.ci(6, 47, 1.3, pk);
-    p.ln([10, 46, 5, 44], 0.8, st); p.ln([10, 47, 5, 49], 0.8, st);
-    p.eye(21, 42, 1.4);
-  } else {
-    const gl = '#ffe060', g2 = '#fff6b0';
-    p.ln([48, 48, 60, 50], 2.6, '#7a6a5a');
-    p.b(36, 44, 15, 12, fu); p.e(31, 51, 9, 4, be);
-    for (const x of [42, 46, 50]) p.ln([x, 36, x + 1, 46], 1.6, gl);
-    p.gem(32, 32, 2.6, gl); p.gem(38, 31, 2.2, '#ffb840');
-    p.e(26, 58, 4.5, 2.4, '#6a5a48'); p.e(44, 58, 4.5, 2.4, '#6a5a48');
-    p.e(25, 29, 2.6, 4.5, '#8a7a64', 0.2); p.e(25, 30, 1.2, 2.5, pk, 0.2);
-    p.b(21, 38, 8, 7, fh); p.p([14, 36, 1, 42, 14, 44], fh); p.ci(2, 42, 1.5, pk);
-    p.ln([7, 40, 0, 35], 1, gl); p.ln([7, 42, 0, 43], 1, gl); p.ln([7, 44, 1, 50], 1, gl);
-    p.glowEye(18, 36, 1.8, gl);
-    p.ln([6, 54, 10, 50, 8, 48, 12, 45], 1, g2);
-    for (const [x, y] of [[12, 16], [44, 14], [60, 34]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
 ART.butterfly = (p, s) => {
   if (s === 0) {
     const gr = '#7ac850', gl = '#8ad860';
@@ -1386,11 +1333,10 @@ ART.diprotodon = (p, s) => {
   }
 };
 addEnc('route1', [{ sp: 'larvel', min: 2, max: 4, p: 8 }]);
-addEnc('woods', [{ sp: 'larvel', min: 5, max: 7, p: 5 }, { sp: 'snufflo', min: 6, max: 8, p: 5 }]);
+addEnc('woods', [{ sp: 'larvel', min: 5, max: 7, p: 5 }]);
 addEnc('route3', [{ sp: 'azurelle', min: 14, max: 15, p: 3 }]);
-addEnc('route4', [{ sp: 'snufflo', min: 18, max: 20, p: 5 }]);
 addEnc('route7', [{ sp: 'speckling', min: 32, max: 35, p: 4 }]);
-addEnc('route8', [{ sp: 'delvicoot', min: 37, max: 39, p: 3 }, { sp: 'relicub', min: 36, max: 38, p: 3 }]);
+addEnc('route8', [{ sp: 'relicub', min: 36, max: 38, p: 3 }]);
 addEnc('route9', [{ sp: 'speckling', min: 39, max: 42, p: 4 }, { sp: 'relicub', min: 40, max: 42, p: 3 }]);
 
 /* =========================================================
@@ -1588,18 +1534,6 @@ addSpecies([
   ['scorchemist', { name: 'Scorchemist', types: ['Venom', 'Blaze'], base: { hp: 70, atk: 94, def: 84, spd: 68 }, art: ['bombardier', 1], catch: 45, xp: 185, mystic: '#ff9050',
     learn: L(1, 'bump', 1, 'hunker', 6, 'venomnip', 11, 'embersp', 16, 'toxicooze', 22, 'frillflare', 28, 'boilspray', 34, 'cinderrush', 40, 'deathbite'),
     dex: 'It mixes potions inside its shell. Its blasts are hot enough to melt sand into glass.' }],
-  ['hopplet', { name: 'Hopplet', types: ['Plain'], base: { hp: 38, atk: 44, def: 36, spd: 70 }, evo: [26, 'sunhopper'], art: ['hoppingmouse', 0], catch: 190, xp: 54,
-    learn: L(1, 'bump', 1, 'grin', 5, 'quickhop', 10, 'embersp', 15, 'flashhop', 20, 'tailkick', 26, 'frillflare', 32, 'bowlover', 38, 'cinderrush'),
-    dex: 'It bounds across the desert sand on huge back feet. It never needs to drink.' }],
-  ['sunhopper', { name: 'Sunhopper', types: ['Plain', 'Blaze'], base: { hp: 66, atk: 84, def: 60, spd: 112 }, art: ['hoppingmouse', 1], catch: 50, xp: 175, mystic: '#ffc040',
-    learn: L(1, 'bump', 1, 'grin', 5, 'quickhop', 10, 'embersp', 15, 'flashhop', 20, 'tailkick', 26, 'frillflare', 32, 'bowlover', 38, 'cinderrush'),
-    dex: 'Its ears glow like the setting sun. It hops so fast it leaves little flames in its footprints.' }],
-  ['canopeep', { name: 'Canopeep', types: ['Bush'], base: { hp: 52, atk: 54, def: 46, spd: 48 }, evo: [34, 'arborroo'], art: ['treekangaroo', 0], catch: 140, xp: 68,
-    learn: L(1, 'bump', 1, 'stare', 7, 'leafflick', 12, 'jab', 18, 'gumleaf', 24, 'tailkick', 30, 'canopydrop', 36, 'onetwo', 42, 'vinelash'),
-    dex: 'A kangaroo that climbs trees instead of hopping. It is clumsy on the ground but nimble up high.' }],
-  ['arborroo', { name: 'Arborroo', types: ['Bush', 'Brawl'], base: { hp: 86, atk: 102, def: 78, spd: 74 }, art: ['treekangaroo', 1], catch: 45, xp: 190, mystic: '#a0ffa0',
-    learn: L(1, 'bump', 1, 'stare', 7, 'leafflick', 12, 'jab', 18, 'gumleaf', 24, 'tailkick', 30, 'canopydrop', 36, 'onetwo', 42, 'vinelash'),
-    dex: 'Vines wrap its fists like a boxer\'s tape. It guards the oldest trees of the high rainforest.' }],
   ['raylet', { name: 'Raylet', types: ['Reef'], base: { hp: 50, atk: 42, def: 46, spd: 56 }, evo: [36, 'mantaurora'], art: ['manta', 0], catch: 140, xp: 66,
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'winggust', 18, 'finslap', 24, 'tideglide', 30, 'swoop', 36, 'riptide', 42, 'skystrike'),
     dex: 'It glides along the sea floor like a flat kite. Little fish ride in its shadow.' }],
@@ -1654,53 +1588,6 @@ ART.bombardier = (p, s) => {
     for (const [x, y] of [[10, 14], [26, 10], [60, 58]]) p.star(x, y, 1.8, '#ffffff');
   }
 };
-ART.hoppingmouse = (p, s) => {
-  const fu = '#d8b080', be = '#f0e0c8', pk = '#e8a0a8';
-  if (s === 0) {
-    p.ln([42, 52, 54, 48, 60, 40], 1.4, '#c8a070'); p.e(60, 38, 2, 3.5, '#f0e0c0');
-    p.b(36, 51, 9, 8, fu); p.e(32, 54, 5, 4, be);
-    p.e(35, 59, 7, 2, '#c89a68');
-    p.e(27, 31, 3, 6.5, fu, 0.1); p.e(27, 32, 1.6, 4.5, pk, 0.1);
-    p.b(26, 42, 7, 6, fu); p.ci(19, 44, 1.2, pk);
-    p.eye(24, 41, 2);
-    p.ln([21, 45, 15, 44], 0.6, '#8a6a4a');
-  } else {
-    const sun = '#ffc040', fl = '#ff7a30';
-    p.ring(28, 26, 13, 1.2, '#ffe0a0');
-    p.ln([42, 50, 56, 46, 62, 36], 1.8, '#c8a070'); p.wisp(62, 33, 8, -1.5, fl); p.ci(62, 35, 2.5, sun);
-    p.wisp(30, 62, 6, 3.0, fl); p.wisp(42, 62, 6, 0.1, fl);
-    p.b(36, 49, 11, 10, fu); p.e(31, 52, 6, 6, be);
-    p.e(35, 59, 8, 2.4, '#c89a68');
-    p.e(24, 21, 3.5, 8, '#ffb050', -0.1); p.e(24, 22, 2, 6, '#ffe080', -0.1); p.e(32, 21, 3.5, 8, '#ffb050', 0.25); p.e(32, 22, 2, 6, '#ffe080', 0.25);
-    p.b(26, 37, 8, 7, fu); p.ci(18, 39, 1.4, pk);
-    p.glowEye(24, 36, 2.1, sun);
-    for (const [x, y] of [[8, 12], [8, 44], [52, 14]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
-ART.treekangaroo = (p, s) => {
-  const fu = '#a85a34', be = '#e8c070', fc = '#d8a070', br = '#6a4a2a';
-  if (s === 0) {
-    p.r(10, 56, 46, 3, br);
-    p.ln([42, 54, 46, 62], 4, '#8a4a2a');
-    p.b(34, 46, 10, 10, fu); p.e(30, 48, 6, 7, be);
-    p.ln([28, 48, 24, 56], 3, fu); p.ln([38, 52, 40, 56], 3.5, fu);
-    p.e(28, 28, 2.6, 2.6, fu); p.e(21, 29, 2.4, 2.4, fu);
-    p.b(25, 34, 7, 6, fu); p.e(21, 37, 4, 3, fc); p.ci(18, 37, 1.2, '#2a1a14');
-    p.eye(23, 33, 1.5);
-  } else {
-    const vn = '#5aa040', gl = '#a0ffa0';
-    p.r(4, 58, 56, 3, br); p.e(50, 57, 5, 2, vn);
-    p.ln([44, 52, 50, 62, 48, 64], 5, '#8a4a2a');
-    p.b(34, 42, 13, 13, fu); p.e(29, 45, 8, 9, be);
-    p.ln([26, 44, 18, 38], 4, fu); p.b(16, 36, 4.5, 4.5, fu); p.ln([13, 34, 19, 38], 1.4, vn); p.ln([14, 38, 19, 35], 1.4, vn);
-    p.ln([40, 46, 46, 40], 4, fu); p.b(47, 38, 4.5, 4.5, fu); p.ln([44, 36, 50, 40], 1.4, vn);
-    p.e(28, 19, 3, 3, fu); p.e(20, 20, 2.8, 2.8, fu);
-    for (const [x, y, a] of [[18, 14, -0.6], [24, 12, -1.2], [30, 13, -1.8]]) p.e(x, y, 3.2, 1.6, gl, a);
-    p.b(24, 26, 8, 7, fu); p.e(20, 29, 4.5, 3.5, fc); p.ci(16, 29, 1.3, '#2a1a14');
-    p.glowEye(22, 25, 1.8, gl);
-    for (const [x, y] of [[6, 10], [56, 14], [60, 40]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
 ART.manta = (p, s) => {
   if (s === 0) {
     p.ln([32, 54, 36, 62], 1, '#2a3a5a');
@@ -1745,11 +1632,10 @@ ART.skink = (p, s) => {
 addEnc('route1', [{ sp: 'skinklet', min: 3, max: 5, p: 6 }]);
 addEnc('woods', [{ sp: 'skinklet', min: 6, max: 8, p: 4 }]);
 addEnc('route3', [{ sp: 'raylet', min: 12, max: 15, p: 4 }]);
-addEnc('route4', [{ sp: 'boomble', min: 18, max: 21, p: 5 }, { sp: 'hopplet', min: 18, max: 20, p: 6 }]);
+addEnc('route4', [{ sp: 'boomble', min: 18, max: 21, p: 5 }]);
 addEnc('route5', [{ sp: 'glimmet', min: 24, max: 26, p: 6 }, { sp: 'azurascale', min: 25, max: 27, p: 3 }]);
-addEnc('route6', [{ sp: 'canopeep', min: 28, max: 31, p: 6 }]);
 addEnc('route7', [{ sp: 'raylet', min: 32, max: 34, p: 5 }]);
-addEnc('route8', [{ sp: 'lumiflare', min: 37, max: 39, p: 3 }, { sp: 'scorchemist', min: 37, max: 39, p: 4 }, { sp: 'sunhopper', min: 36, max: 38, p: 4 }]);
+addEnc('route8', [{ sp: 'lumiflare', min: 37, max: 39, p: 3 }, { sp: 'scorchemist', min: 37, max: 39, p: 4 }]);
 addEnc('route9', [{ sp: 'mantaurora', min: 41, max: 43, p: 3 }]);
 
 /* =========================================================
@@ -1921,12 +1807,6 @@ addSpecies([
   ['thornacle', { name: 'Thornacle', types: ['Reef', 'Venom'], base: { hp: 76, atk: 86, def: 100, spd: 44 }, art: ['seastar', 1], catch: 45, xp: 180, mystic: '#ff80c0',
     learn: L(1, 'bump', 1, 'hunker', 7, 'venomnip', 12, 'bubblejet', 18, 'toxicooze', 24, 'billsplash', 30, 'crownspike', 36, 'riptide', 42, 'deathbite'),
     dex: 'Each of its many arms ends in a glowing crystal crown. It can grow back any arm it loses.' }],
-  ['nectip', { name: 'Nectip', types: ['Bush'], base: { hp: 36, atk: 38, def: 36, spd: 66 }, evo: [20, 'honeyglow'], art: ['honeypossum', 0], catch: 200, xp: 48,
-    learn: L(1, 'bump', 1, 'grin', 5, 'leafflick', 9, 'quickhop', 13, 'nectarsip', 18, 'swipe', 23, 'gumleaf', 28, 'moonbeam', 34, 'vinelash'),
-    dex: 'Smaller than a mouse, it pokes its long snout into flowers. It eats nothing but nectar and pollen.' }],
-  ['honeyglow', { name: 'Honeyglow', types: ['Bush', 'Plain'], base: { hp: 64, atk: 70, def: 62, spd: 106 }, art: ['honeypossum', 1], catch: 55, xp: 165, mystic: '#ffe080',
-    learn: L(1, 'bump', 1, 'grin', 5, 'leafflick', 9, 'quickhop', 13, 'nectarsip', 18, 'swipe', 23, 'gumleaf', 28, 'moonbeam', 34, 'vinelash'),
-    dex: 'Golden pollen drifts from its fur like glitter. Flowers open early just to greet it.' }]
 ]);
 ART.sealion = (p, s) => {
   if (s === 0) {
@@ -1991,32 +1871,9 @@ ART.seastar = (p, s) => {
     for (const [x, y] of [[6, 8], [58, 10], [60, 50]]) p.star(x, y, 1.8, '#ffffff');
   }
 };
-ART.honeypossum = (p, s) => {
-  if (s === 0) {
-    p.r(14, 57, 40, 2, '#6a4a2a');
-    p.ln([40, 52, 50, 50, 54, 56, 50, 60], 1.6, '#8a6a4a');
-    p.b(34, 50, 8, 6, '#9a7a5a'); p.ln([30, 45, 42, 47], 1.4, '#4a3020'); p.e(31, 53, 4, 3, '#e8d0b0');
-    p.e(28, 41, 2, 2.5, '#9a7a5a');
-    p.b(25, 47, 5, 4.5, '#a88a6a'); p.p([21, 46, 12, 48, 21, 50], '#a88a6a'); p.ci(12, 48, 0.9, '#2a1a14');
-    p.eye(23, 46, 1.3);
-    p.e(10, 44, 4, 2, '#f05a8a', 0.4); p.e(12, 41, 3, 1.6, '#f88ab0', -0.3);
-  } else {
-    const gd = '#ffe080';
-    for (const [x, y] of [[8, 38], [14, 30], [56, 24], [50, 14], [20, 14]]) p.ci(x, y, 1, gd);
-    p.r(8, 57, 50, 2, '#6a4a2a');
-    p.e(8, 50, 5, 2.5, '#f05a8a', 0.4); p.e(12, 46, 4, 2, '#f88ab0', -0.4); p.e(6, 46, 3, 2, '#ffb0d0', 0.9);
-    p.ln([42, 50, 54, 48, 60, 54, 56, 60], 2, '#8a6a4a'); p.ci(56, 60, 2, gd);
-    p.b(35, 47, 10, 8, '#a88050'); p.ln([28, 40, 44, 43], 1.6, '#6a4020'); p.e(31, 51, 5, 4, '#f8e0b8');
-    p.e(28, 34, 2.6, 3.4, '#a88050'); p.e(34, 34, 2.4, 3.2, '#a88050');
-    p.b(24, 42, 6.5, 6, '#b89060'); p.p([19, 41, 9, 44, 19, 46], '#b89060'); p.ci(9, 44, 1, '#2a1a14');
-    p.glowEye(22, 41, 1.6, gd);
-    for (const [x, y] of [[36, 20], [60, 36], [4, 22]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
-addEnc('route1', [{ sp: 'nectip', min: 3, max: 5, p: 4 }]);
 addEnc('route3', [{ sp: 'spinestar', min: 12, max: 15, p: 4 }]);
 addEnc('route5', [{ sp: 'coilet', min: 24, max: 27, p: 4 }]);
-addEnc('route6', [{ sp: 'coilet', min: 28, max: 31, p: 3 }, { sp: 'honeyglow', min: 28, max: 30, p: 3 }]);
+addEnc('route6', [{ sp: 'coilet', min: 28, max: 31, p: 3 }]);
 addEnc('route7', [{ sp: 'flipup', min: 32, max: 33, p: 4 }, { sp: 'thornacle', min: 33, max: 35, p: 3 }]);
 addEnc('route9', [{ sp: 'tidemane', min: 41, max: 43, p: 3 }, { sp: 'tapestrix', min: 41, max: 43, p: 3 }]);
 
@@ -2153,8 +2010,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
   const R10 = {
     route: { id: 'route10', name: 'Red Centre Track', theme: 'dry', block: 'R', music: 'desert', bg: 'dry',
       enc: [
-        { sp: 'stripestral', min: 46, max: 48, p: 8 }, { sp: 'millstorm', min: 46, max: 48, p: 7 }, { sp: 'delvicoot', min: 45, max: 47, p: 7 },
-        { sp: 'sunhopper', min: 45, max: 47, p: 8 }, { sp: 'fiercoil', min: 46, max: 48, p: 6 },
+        { sp: 'stripestral', min: 46, max: 48, p: 8 }, { sp: 'millstorm', min: 46, max: 48, p: 7 }, { sp: 'fiercoil', min: 46, max: 48, p: 6 },
         { sp: 'mandibull', min: 46, max: 48, p: 6 }, { sp: 'aquilarch', min: 47, max: 49, p: 4 },
         { sp: 'tapestrix', min: 46, max: 48, p: 6 }, { sp: 'aurumole', min: 45, max: 47, p: 6 }, { sp: 'dustling', min: 44, max: 46, p: 8 },
         { sp: 'cathedrite', min: 46, max: 48, p: 5 }, { sp: 'azurascale', min: 44, max: 46, p: 6 },
@@ -2165,7 +2021,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
           before: 'Dusty: Forty years I\'ve fossicked out here. Let\'s see what you\'re made of!', win: 'Dusty: Struck out!', post: 'Dusty: Some say a creature older than the hills still wanders this track. Aeonox, they call it.' },
         { id: 'r10b', cls: 'Bushwalker', name: 'Jo', look: 'hiker2', money: 60, team: [['millstorm', 47], ['fiercoil', 48], ['stripestral', 48]],
           before: 'Jo: Carry plenty of water out here. And plenty of tonics!', win: 'Jo: Phew, hot work.', post: 'Jo: I once saw a striped shadow at dusk. Could it really have been a Thylakit?' },
-        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['crimsoar', 48], ['aquilarch', 49], ['thylaspectre', 50]],
+        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['firebrand', 48], ['aquilarch', 49], ['thylaspectre', 50]],
           before: 'Kestrel: So you\'re the new Grand Ranger. I\'ve been waiting for a real challenge.', win: 'Kestrel: Now that was a battle worth the trip.', post: 'Kestrel: The Reach is bigger than any map. Keep exploring, Grand Ranger.' }
       ],
       items: [['super', 3], ['swift', 3], ['balm', 2]] },
@@ -2191,7 +2047,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
     run: () => gateBlock('harbourguard', 'Ranger: Sorry, the road north is closed while Crake is on the loose.', 'down') }]);
 
   // thin out the crowded late routes: these now live on the Red Centre Track
-  dropEnc('route8', ['stripestral', 'delvicoot', 'sunhopper', 'fiercoil', 'relicub', 'thylakit']);
+  dropEnc('route8', ['stripestral', 'fiercoil', 'relicub', 'thylakit']);
   dropEnc('route9', ['mandibull', 'aquilarch', 'tapestrix']);
 })();
 
@@ -2208,17 +2064,8 @@ Object.assign(MOVE_INFO, {
   dartdive: 'Darts in faster than the eye can follow.'
 });
 addSpecies([
-  ['rosekin', { name: 'Rosekin', types: ['Sky'], base: { hp: 44, atk: 48, def: 40, spd: 58 }, evo: [30, 'crimsoar'], art: ['rosella', 0], catch: 160, xp: 62,
-    learn: L(1, 'peck', 1, 'grin', 6, 'winggust', 11, 'embersp', 16, 'quickpeck', 22, 'swoop', 28, 'frillflare', 34, 'divebomb', 42, 'inferno'),
-    dex: 'It visits gardens in noisy pairs, cracking seeds with its strong beak. Its colours flash like a struck match.' }],
-  ['crimsoar', { name: 'Crimsoar', types: ['Sky', 'Blaze'], base: { hp: 72, atk: 90, def: 66, spd: 100 }, art: ['rosella', 1], catch: 45, xp: 180, mystic: '#ff6a5a',
-    learn: L(1, 'peck', 1, 'grin', 6, 'winggust', 11, 'embersp', 16, 'quickpeck', 22, 'swoop', 28, 'frillflare', 34, 'divebomb', 42, 'inferno'),
-    dex: 'Its crimson feathers glow like coals and its blue tail trails sparks. It roosts only in the tallest gums.' }],
-  ['weblurk', { name: 'Weblurk', types: ['Venom'], base: { hp: 44, atk: 60, def: 46, spd: 48 }, evo: [32, 'funnelord'], art: ['funnelweb', 0], catch: 130, xp: 66,
-    learn: L(1, 'venomnip', 1, 'stare', 7, 'digclaw', 12, 'websnare', 18, 'fangjab', 24, 'mudsplash', 30, 'coilstrike', 36, 'burrowbash', 42, 'deathbite'),
-    dex: 'It waits at the mouth of a silk-lined burrow. After summer rain it wanders and sometimes ends up in a shoe.' }],
   ['funnelord', { name: 'Funnelord', types: ['Venom', 'Earth'], base: { hp: 72, atk: 108, def: 78, spd: 70 }, art: ['funnelweb', 1], catch: 40, xp: 195, mystic: '#c0ff60',
-    learn: L(1, 'venomnip', 1, 'stare', 7, 'digclaw', 12, 'websnare', 18, 'fangjab', 24, 'mudsplash', 30, 'coilstrike', 36, 'burrowbash', 42, 'deathbite'),
+    learn: L(1, 'venomnip', 1, 'websnare', 8, 'fangjab', 13, 'quickhop', 19, 'toxicooze', 24, 'digclaw', 30, 'coilstrike', 34, 'mudsplash', 36, 'burrowbash', 42, 'deathbite'),
     dex: 'Its funnel of glowing silk stretches deep under the desert. It rears up and bares fangs that drip green light.' }],
   ['nymphlet', { name: 'Nymphlet', types: ['Reef'], base: { hp: 42, atk: 52, def: 44, spd: 50 }, evo: [28, 'zephyrdart'], art: ['dragonfly', 0], catch: 170, xp: 58,
     learn: L(1, 'bump', 1, 'stare', 6, 'bubblejet', 11, 'jab', 16, 'winggust', 21, 'billsplash', 26, 'swoop', 32, 'dartdive', 38, 'skystrike'),
@@ -2226,34 +2073,7 @@ addSpecies([
   ['zephyrdart', { name: 'Zephyrdart', types: ['Sky', 'Bush'], base: { hp: 66, atk: 90, def: 62, spd: 112 }, art: ['dragonfly', 1], catch: 45, xp: 180, mystic: '#80ffc0',
     learn: L(1, 'bump', 1, 'stare', 6, 'bubblejet', 11, 'jab', 16, 'winggust', 21, 'billsplash', 26, 'swoop', 32, 'dartdive', 38, 'skystrike'),
     dex: 'Its four glassy wings let it hover, reverse and dart sideways. It patrols the waterhole like a tiny emperor.' }],
-  ['wetwhisk', { name: 'Wetwhisk', types: ['Reef'], base: { hp: 46, atk: 54, def: 42, spd: 58 }, evo: [30, 'tidewhisker'], art: ['rakali', 0], catch: 160, xp: 60,
-    learn: L(1, 'bump', 1, 'grin', 6, 'bubblejet', 11, 'swipe', 16, 'finslap', 22, 'fangjab', 28, 'riptide', 34, 'bowlover', 40, 'kingtide'),
-    dex: 'A golden-bellied water rat that swims like an otter. It leaves neat piles of shells on riverbank logs.' }],
-  ['tidewhisker', { name: 'Tidewhisker', types: ['Reef', 'Plain'], base: { hp: 76, atk: 90, def: 68, spd: 96 }, art: ['rakali', 1], catch: 45, xp: 180, mystic: '#60e8ff',
-    learn: L(1, 'bump', 1, 'grin', 6, 'bubblejet', 11, 'swipe', 16, 'finslap', 22, 'fangjab', 28, 'riptide', 34, 'bowlover', 40, 'kingtide'),
-    dex: 'Its glowing whiskers sense the tiniest ripple. It can find its way home through any flood.' }]
 ]);
-ART.rosella = (p, s) => {
-  if (s === 0) {
-    p.ln([30, 54, 29, 60], 1.2, '#6a6a6a'); p.ln([34, 54, 35, 60], 1.2, '#6a6a6a');
-    p.p([42, 48, 58, 58, 54, 61, 40, 53], '#3a6ad8');
-    p.b(34, 46, 10, 10, '#d83a3a');
-    p.e(38, 44, 7, 8, '#2a2a2a', 0.3); for (const y of [40, 44, 48]) p.ln([34, y, 43, y + 1], 1, '#6ac860');
-    p.b(26, 34, 7, 6, '#e04a3a'); p.e(23, 38, 3, 2.5, '#4a8af0');
-    p.p([19, 33, 15, 35, 19, 37], '#e8e0c8'); p.eye(25, 32, 1.4);
-  } else {
-    const fl = '#ff8a40', bl = '#5ab0ff';
-    p.wisp(58, 58, 9, 0.4, bl); p.wisp(54, 61, 8, 1.0, '#a0d8ff');
-    p.ln([30, 54, 29, 61], 1.5, '#6a6a6a'); p.ln([35, 54, 36, 61], 1.5, '#6a6a6a');
-    p.p([42, 46, 60, 56, 56, 61, 40, 52], '#3a6ad8');
-    p.p([36, 38, 62, 20, 60, 32, 46, 46], '#2a2a2a'); for (const [a, b] of [[44, 36], [50, 31], [56, 26]]) p.ln([a, b, a + 4, b + 4], 1.2, '#6ac860');
-    p.b(34, 44, 12, 11, '#e03030');
-    p.wisp(28, 24, 8, -1.9, fl); p.wisp(31, 24, 7, -1.4, '#ffc060');
-    p.b(25, 31, 8, 7, '#f04040'); p.e(22, 36, 3.6, 3, bl);
-    p.p([17, 30, 12, 33, 17, 35], '#f0e8d0'); p.glowEye(23, 29, 1.8, '#ffd060');
-    for (const [x, y] of [[8, 12], [10, 48], [44, 10]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
 ART.funnelweb = (p, s) => {
   if (s === 0) {
     const lg = '#1e1e28';
@@ -2294,34 +2114,9 @@ ART.dragonfly = (p, s) => {
     for (const [x, y] of [[8, 12], [58, 10], [32, 14]]) p.star(x, y, 1.8, '#ffffff');
   }
 };
-ART.rakali = (p, s) => {
-  if (s === 0) {
-    p.e(34, 60, 24, 2, '#7ac8f0');
-    p.ln([44, 52, 54, 54], 2.2, '#4a3a2a'); p.ln([54, 54, 60, 54], 2.2, '#f0f0f0');
-    p.b(34, 48, 11, 8, '#5a4434'); p.e(32, 52, 7, 3, '#e0b070');
-    p.e(28, 57, 3, 1.6, '#4a3424'); p.e(40, 57, 3, 1.6, '#4a3424');
-    p.e(25, 40, 2, 2.2, '#4a3424');
-    p.b(22, 46, 6, 5, '#5a4434'); p.p([17, 45, 10, 47, 17, 49], '#5a4434'); p.ci(10, 47, 1, '#e88a9a');
-    p.ln([13, 46, 7, 44], 0.6, '#d8d0c0'); p.ln([13, 48, 7, 50], 0.6, '#d8d0c0');
-    p.eye(20, 44, 1.3);
-  } else {
-    const gl = '#60e8ff';
-    p.e(34, 61, 28, 2.5, '#7ac8f0'); p.wisp(8, 58, 8, -2.6, '#c0f4ff'); p.wisp(58, 50, 8, -0.4, '#c0f4ff');
-    p.ln([44, 50, 56, 52, 60, 46], 2.8, '#3a2a20'); p.ci(60, 45, 2.4, '#f0ffff'); p.ci(60, 45, 1, gl);
-    p.b(34, 46, 13, 10, '#4a3830'); p.e(31, 51, 8, 4, '#ffc870');
-    p.e(26, 57, 4, 2, '#3a2a20'); p.e(42, 57, 4, 2, '#3a2a20');
-    p.e(24, 35, 2.4, 2.6, '#3a2a20');
-    p.b(20, 42, 7, 6, '#4a3830'); p.p([14, 41, 6, 44, 14, 46], '#4a3830'); p.ci(6, 44, 1.2, '#f08aa0');
-    p.ln([10, 43, 0, 38], 1, gl); p.ln([10, 45, 0, 46], 1, gl); p.ln([10, 46, 1, 52], 1, gl);
-    p.glowEye(18, 40, 1.7, gl);
-    for (const [x, y] of [[10, 14], [36, 18], [60, 30]]) p.star(x, y, 1.8, '#ffffff');
-  }
-};
-addEnc('route3', [{ sp: 'wetwhisk', min: 12, max: 15, p: 3 }]);
-addEnc('route5', [{ sp: 'rosekin', min: 24, max: 27, p: 3 }, { sp: 'nymphlet', min: 24, max: 26, p: 3 }]);
-addEnc('route7', [{ sp: 'weblurk', min: 32, max: 34, p: 3 }]);
-addEnc('route10', [{ sp: 'crimsoar', min: 45, max: 47, p: 5 }, { sp: 'funnelord', min: 46, max: 48, p: 5 },
-  { sp: 'zephyrdart', min: 45, max: 47, p: 4 }, { sp: 'tidewhisker', min: 45, max: 47, p: 4 }]);
+addEnc('route5', [{ sp: 'nymphlet', min: 24, max: 26, p: 3 }]);
+addEnc('route10', [{ sp: 'funnelord', min: 46, max: 48, p: 5 },
+  { sp: 'zephyrdart', min: 45, max: 47, p: 4 }]);
 
 /* =========================================================
    BATCH: sawfish, mud crab, nudibranch, giant clam, sea krait, clownfish

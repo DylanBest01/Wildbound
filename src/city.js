@@ -215,7 +215,7 @@ const jcBlocked = () => !G.flags.jcHQ && !G.flags.badge4;
 
 /* --- trainers ------------------------------------------------------------------ */
 TRAINERS.jcDoorGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 60, team: [['redfang', 25], ['canebrute', 26]], win: 'Grunt: That\'s a wrap... for me.' };
-TRAINERS.shrike = { cls: 'Snare Admin', name: 'Shrike', look: 'shrike', money: 120, items: ['super'], team: [['weblurk', 28], ['canebrute', 28], ['quollet', 29], ['fiercoil', 30]],
+TRAINERS.shrike = { cls: 'Snare Admin', name: 'Shrike', look: 'shrike', money: 120, items: ['super'], team: [['redfang', 28], ['canebrute', 28], ['tazzle', 29], ['fiercoil', 30]],
   win: 'Shrike: Caught in my own trap. How embarrassing.' };
 
 /* --- Jacaranda City -------------------------------------------------------------- */
@@ -337,7 +337,7 @@ MAPS.jcMuseum = {
     npcs: hqTrainers('hqa', [
       [14, 13, 'left', 5, [['tazzle', 25], ['hisslet', 26]], 'Grunt: Popcorn? No popcorn. Only battles!', 'Grunt: Stale...', 'Grunt: The boss\'s office isn\'t up here. Not that I\'d tell YOU where it is.'],
       [18, 6, 'down', 3, [['boomble', 26], ['redfang', 26]], 'Grunt: Shh! The film\'s starting! It\'s about a ranger getting thrashed. Starring you!', 'Grunt: Worst ending ever.', 'Grunt: There\'s no trapdoor behind the screen. Definitely not in the corner. Oops.'],
-      [2, 3, 'right', 7, [['quollet', 26], ['canebrute', 27]], 'Grunt: I\'m the projectionist! And you\'re about to see stars!', 'Grunt: Reel-y sorry about that.', 'Grunt: This place shut after the big flood. Perfect hideout, Admin Shrike said. Nobody comes to a closed cinema.']
+      [2, 3, 'right', 7, [['hisslet', 26], ['canebrute', 27]], 'Grunt: I\'m the projectionist! And you\'re about to see stars!', 'Grunt: Reel-y sorry about that.', 'Grunt: This place shut after the big flood. Perfect hideout, Admin Shrike said. Nobody comes to a closed cinema.']
     ])
   });
   const cages = [[7, 1], [8, 1], [10, 1], [11, 1], [13, 1], [14, 1], [16, 1], [17, 1]];
@@ -357,9 +357,9 @@ MAPS.jcMuseum = {
       Object.fromEntries(cages.map(([x, y]) => [x + ',' + y, cageTalk]))),
     npcs: [
       ...hqTrainers('hqb', [
-        [6, 13, 'up', 2, [['weblurk', 27], ['tazzle', 27]], 'Grunt: How did you find the basement?! Stop right there!', 'Grunt: Boxed in.', 'Grunt: Jammed the crates? Climb back up the ladder and they\'ll be stacked the way they were.'],
+        [6, 13, 'up', 2, [['redfang', 27], ['tazzle', 27]], 'Grunt: How did you find the basement?! Stop right there!', 'Grunt: Boxed in.', 'Grunt: Jammed the crates? Climb back up the ladder and they\'ll be stacked the way they were.'],
         [19, 7, 'down', 4, [['canebrute', 27], ['redfang', 27], ['hisslet', 27]], 'Grunt: Nobody gets past the loading dock!', 'Grunt: Somebody else can load the dock.', 'Grunt: The cages are for the next shipment. The boss pays for his digs with every Wildling we sell.'],
-        [13, 3, 'right', 6, [['boomble', 27], ['quollet', 28]], 'Grunt: You\'re not allowed down here! Admin Shrike\'s office is strictly no visitors!', 'Grunt: Locked out of my own job.', 'Grunt: The office code? It\'s 1-2-3-4. Shrike says it\'s unguessable. Don\'t tell anyone I told you.']
+        [13, 3, 'right', 6, [['boomble', 27], ['hisslet', 28]], 'Grunt: You\'re not allowed down here! Admin Shrike\'s office is strictly no visitors!', 'Grunt: Locked out of my own job.', 'Grunt: The office code? It\'s 1-2-3-4. Shrike says it\'s unguessable. Don\'t tell anyone I told you.']
       ]),
       { id: 'shrike', x: 2, y: 3, dir: 'right', look: 'shrike', cond: () => !G.flags.jcHQ, talk: () => shrikeTalk() }
     ]
@@ -415,10 +415,10 @@ async function shrikeTalk() {
   G.flags.jcHQ = true;
   await say('{P} found a big red switch on Shrike\'s desk and pressed it.');
   sfx('door'); Game.shake = 8;
-  const pals = ['thylakit', 'quollet', 'thylakit', 'possip', 'bilbit', 'thylakit', 'numbling', 'thylakit'];
+  const pals = ['thylakit', 'dinglet', 'thylakit', 'spikidna', 'bilbit', 'thylakit', 'numbling', 'thylakit'];
   MAPS.hq2.cages.forEach(([x, y], i) => { World.grid[y][x] = ':'; World.addEnt({ id: 'freed' + i, x, y: y + 1, dir: 'down', mon: pals[i] }); });
   await wait(20); cry('thylakit'); await wait(30);
-  await say('Every cage in the basement swung open! Thylakits, Quollets and more scampered up the ladder and out into the city.');
+  await say('Every cage in the basement swung open! Thylakits, Dinglets and more scampered up the ladder and out into the city.');
   await vanish(...pals.map((_, i) => 'freed' + i));
   const ida = spawnNear('jcIda2', { look: 'ranger' }, [[1, 1], [2, 0], [1, -1]]);
   await emote(ida); await approach(ida);

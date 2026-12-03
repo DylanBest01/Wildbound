@@ -19,7 +19,7 @@ const xpFor = l => l <= 1 ? 0 : Math.floor(0.8 * l * l * l);
 function makeMon(sp, lvl, fixedMoves) {
   const m = {
     sp, lvl, xp: xpFor(lvl), status: null, moves: [],
-    dv: { hp: rnd(16), atk: rnd(16), def: rnd(16), spd: rnd(16) }
+    dv: { hp: rnd(16), atk: rnd(16), def: rnd(16), spd: rnd(16), mag: rnd(16), wrd: rnd(16) }
   };
   if (fixedMoves) m.moves = fixedMoves.map(id => ({ id, pp: MOVES[id].pp }));
   else {
@@ -35,9 +35,14 @@ function makeMon(sp, lvl, fixedMoves) {
    A Wildling's fighting spirit, used instead of per-move PP. It is a small pool
    (9 at level 5, 20 at level 50) and every move spends a set number of points:
    1 for the weakest attacks, up to 5 for the biggest, 2 for status moves.
-   Grit does not come back on its own during a fight. A Wildling has to stop and
-   catch its breath (half its Grit back, but it loses the turn), only a little
-   returns after each battle, and Billy Tea, levelling up and Ranger Stations top it up.
+   Grit does not come back on its own for the Wildling that is fighting. It has to
+   stop and rest: a Breather wins back half, a Brace wins back less but halves the
+   damage it takes that turn. Out of Grit, it can Dig Deep and pay HP for a move.
+   Wildlings waiting in the party win back a little every turn, a little returns
+   after each battle, and Billy Tea, Anzac Biscuits, Damper, levelling up and
+   Ranger Stations top it up. Grit swings in battle too (grit.js and battle.js):
+   a super-effective or critical hit gives the target a Second Wind, a knockout
+   rouses the winner, some attacks sap the foe's Grit, and All-In moves spend it all.
    How much is left changes how a Wildling fights:
      Fired up (3/4 or more)  hits 10% harder and lands critical hits twice as often
      Steady                  no change
@@ -51,14 +56,18 @@ function moveCostPts(id) {
   if (!mv.pow) return 2;
   return (mv.pow <= 40 ? 1 : mv.pow <= 60 ? 2 : mv.pow <= 80 ? 3 : mv.pow <= 95 ? 4 : 5) + (mv.rang ? 1 : 0);
 }
-const moveCost = (m, id) => moveCostPts(id);
+// an All-In move (grit.js) spends every point the Wildling has, but never less than its listed cost
+const moveCost = (m, id) => MOVES[id].allin ? Math.max(moveCostPts(id), gritOf(m)) : moveCostPts(id);
 const canAfford = (m, id) => moveCost(m, id) <= gritOf(m);
-function gritState(m) { const g = gritOf(m), mx = gritMax(m); return g >= mx * 0.75 ? 'fired' : g < mx * 0.25 ? 'winded' : 'steady'; }
+// a Wildling that ate Damper this battle (m.settle turns left) can't be Winded
+function gritState(m) { const g = gritOf(m), mx = gritMax(m), s = g >= mx * 0.75 ? 'fired' : g < mx * 0.25 ? 'winded' : 'steady'; return s === 'winded' && m.settle > 0 ? 'steady' : s; }
 // label, bar colour and text colour for each Grit state
 const GRIT_STATE = { fired: ['FIRED UP', '#f8c838', '#c08a00'], steady: ['', '#f0a830', '#c07a18'], winded: ['WINDED', '#e0483a', '#d0382a'] };
 function gainGrit(m, pct) { const g = Math.max(1, Math.round(gritMax(m) * pct / 100)), before = gritOf(m); m.grit = Math.min(gritMax(m), before + g); return m.grit - before; }
+// Wildlings from saves made before Magic and Warding existed work out those potentials from the ones they have
+const dvOf = (m, k) => m.dv[k] ?? (k === 'mag' ? (m.dv.atk + m.dv.spd) >> 1 : k === 'wrd' ? (m.dv.def + m.dv.hp) >> 1 : 0);
 function stat(m, k) {
-  const b = SPECIES[m.sp].base[k] + m.dv[k];
+  const b = SPECIES[m.sp].base[k] + dvOf(m, k);
   if (k === 'hp') return Math.floor(b * 2 * m.lvl / 100) + m.lvl + 10;
   return Math.floor(b * 2 * m.lvl / 100) + 5;
 }

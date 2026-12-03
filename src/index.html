@@ -103,6 +103,12 @@ body.touch.landscape #pad {
   box-sizing: border-box; pointer-events: none; align-items: flex-end;
 }
 body.touch.landscape #pad > * { pointer-events: auto; opacity: .85; }
+/* the MENU / RUN / SOUND buttons sit in the top-right corner, above A and B, so they never cover the screen */
+body.touch.landscape #mid {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: calc(max(12px, env(safe-area-inset-right, 0px)) + 30px);
+}
 @media (prefers-reduced-motion: reduce) { #pad button.on { transform: none; } }
 </style>
 </head>
@@ -127,13 +133,21 @@ body.touch.landscape #pad > * { pointer-events: auto; opacity: .85; }
 <script src="menus.js"></script>
 <script src="chapter2.js"></script>
 <script src="roster.js"></script>
+<script src="roster3.js"></script>
 <script src="legend.js"></script>
 <script src="routes.js"></script>
 <script src="events.js"></script>
 <script src="league.js"></script>
 <script src="dungeons.js"></script>
 <script src="city.js"></script>
+<script src="magic.js"></script>
+<script src="abilities.js"></script>
+<script src="grit.js"></script>
+<script src="encounters.js"></script>
+<script src="trails.js"></script>
 <script src="hdart.js"></script>
+<script src="hdart3.js"></script>
+<script src="finals.js"></script>
 <script src="main.js"></script>
 <!--/SCRIPTS-->
 </body>

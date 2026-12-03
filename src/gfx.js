@@ -119,7 +119,9 @@ class Painter {
 const OPAL = ['#8ae8ff', '#c0a8ff', '#ff9ad8', '#a8ffc8', '#fff0a0'];
 
 /* soft dithered glow around a mystical Wildling */
-function addAura(c, col, R) {
+// a touch of the Wildling's element over its glow: Blaze embers, Frost glints, Volt crackle, Spirit wisps
+const AURA_FX = { Blaze: ['#ffd060', '#ff7a28'], Frost: ['#f0fbff', '#9ad8ff'], Volt: ['#fff27a', '#ffb020'], Spirit: ['#e8dcff', '#a890f0'] };
+function addAura(c, col, R, kind) {
   const g = c.getContext('2d'), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, N = w * h;
   const dist = new Uint8Array(N).fill(255); let q = [];
   for (let i = 0; i < N; i++) if (d[i * 4 + 3]) { dist[i] = 0; q.push(i); }
@@ -142,6 +144,18 @@ function addAura(c, col, R) {
     if (!on) continue;
     const C2 = k === 1 ? A : B, o = i * 4;
     d[o] = C2[0]; d[o + 1] = C2[1]; d[o + 2] = C2[2]; d[o + 3] = 255;
+  }
+  if (kind && AURA_FX[kind] && R >= 3) {
+    const c1 = hex2rgb(AURA_FX[kind][0]), c2 = hex2rgb(AURA_FX[kind][1]);
+    const set = (x, y, C) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const j = y * w + x; if (!dist[j]) return; const o = j * 4; d[o] = C[0]; d[o + 1] = C[1]; d[o + 2] = C[2]; d[o + 3] = 255; };
+    for (let i = 0; i < N; i++) {
+      if (dist[i] !== R) continue;
+      const x = i % w, y = (i / w) | 0; if ((x * 7 + y * 13) % 29) continue;
+      if (kind === 'Blaze') { if (y > h * 0.7) continue; set(x, y - 2, c1); set(x + 1, y - 4, c2); }
+      else if (kind === 'Frost') { set(x, y, c1); set(x - 1, y, c2); set(x + 1, y, c2); set(x, y - 1, c2); set(x, y + 1, c2); }
+      else if (kind === 'Volt') { set(x, y, c1); set(x + 1, y - 1, c1); set(x + 2, y, c2); set(x + 3, y - 1, c1); }
+      else { set(x, y, c1); set(x, y - 1, c1); set(x + 1, y - 2, c2); set(x + 1, y - 3, c2); }
+    }
   }
   g.putImageData(id, 0, 0);
   return c;
@@ -909,11 +923,11 @@ ART.bilby = (p, s) => {
 // what each art family is covered in, for the texture pass (hand-detailed families draw their own)
 const COVER = {
   quokka: 'fur', roo: 'fur', wombat: 'fur', echidna: 'fur', glider: 'fur', devil: 'scales', bilby: 'fur', tasdevil: 'fur', dingo: 'fur',
-  quoll: 'fur', possum: 'fur', numbat: 'fur', flyingfox: 'fur', ghostbat: 'fur', bandicoot: 'fur', diprotodon: 'fur', thylacine: 'fur',
-  hoppingmouse: 'fur', treekangaroo: 'fur', marsupialmole: 'fur', honeypossum: 'fur', rakali: 'fur', pygmypossum: 'fur', boomerang: 'fur',
+  numbat: 'fur', flyingfox: 'fur', ghostbat: 'fur', diprotodon: 'fur', thylacine: 'fur',
+  marsupialmole: 'fur', pygmypossum: 'fur', boomerang: 'fur',
   magpie: 'feathers', kooka: 'feathers', penguin: 'feathers', cassowary: 'feathers', emu: 'feathers',
   pelican: 'feathers', eagle: 'feathers', frogmouth: 'feathers',
-  blackswan: 'feathers', rosella: 'feathers',
+  blackswan: 'feathers', firehawk: 'feathers',
   croc: 'scales', dragon: 'scales', goanna: 'scales', barramundi: 'scales', skink: 'scales', taipan: 'scales',
   python: 'scales', seakrait: 'scales', clownfish: 'scales', opalgecko: 'scales', seastar: 'scales',
   spider: 'shell', cicada: 'shell', turtle: 'shell', longneck: 'shell', bullant: 'shell', beetle: 'shell', peacockspider: 'shell', firefly: 'shell',
@@ -932,10 +946,10 @@ const SPRITE_CACHE = {};
    middle of the frame just above the ground line, so wings, tails and ears stay whole
    (measured from each design's painted bounds; the five protected originals are left as they are) */
 const ART_FIT = { grinokka: 0.93, magswoop: 0.91, cackaburra: 0.96, boxaroo: 0.92, boomeroo: 0.87, wombolith: 0.96, echidrill: 0.96, voltglider: 0.96,
-  redfang: 0.8, cicadrone: 0.93, cassowrath: 0.96, crocodread: 0.93, dingorra: 0.91, goannox: 0.89, dugaia: 0.96, ghostwing: 0.93, lumitail: 0.88,
-  stripestral: 0.93, mandibull: 0.86, pelagrand: 0.93, pterolune: 0.93, aquilarch: 0.86, delvicoot: 0.91, azurelle: 0.96, starmaw: 0.93,
-  thylaspectre: 0.96, barrascald: 0.96, lumiflare: 0.96, scorchemist: 0.93, sunhopper: 0.93, mantaurora: 0.93, azurascale: 0.93, swanoir: 0.96,
-  fiercoil: 0.89, mothalune: 0.96, gurgulon: 0.96, mirelong: 0.91, crimsoar: 0.89, funnelord: 0.96, zephyrdart: 0.86, tidewhisker: 0.91,
+  redfang: 0.8, cicadrone: 0.93, cassowrath: 0.96, crocodread: 0.93, dingorra: 0.91, goannox: 0.89, dugaia: 0.96, ghostwing: 0.93,
+  stripestral: 0.93, mandibull: 0.86, pelagrand: 0.93, pterolune: 0.93, aquilarch: 0.86, azurelle: 0.96, starmaw: 0.93,
+  thylaspectre: 0.96, barrascald: 0.96, lumiflare: 0.96, scorchemist: 0.93, mantaurora: 0.93, azurascale: 0.93, swanoir: 0.96,
+  fiercoil: 0.89, mothalune: 0.96, gurgulon: 0.96, mirelong: 0.91, funnelord: 0.96, zephyrdart: 0.86,
   citadclaw: 0.93, tidelash: 0.87, crescentail: 0.95, dronewood: 0.93, opalisk: 0.96, millstorm: 0.93, dropcub: 0.93, dreadrop: 0.96,
   frostpole: 0.96, bergalith: 0.96, hibernox: 0.94, tidemane: 0.95, pyrobeard: 0.96 };
 function renderMon(spId, size, flip) {
@@ -949,7 +963,7 @@ function renderMon(spId, size, flip) {
   // the common families hand-detailed later keep their fur, scale or shell texture under the hand detail
   const tex = p.det || (hd && size >= 64 && typeof HD_TEXTURED !== 'undefined' && HD_TEXTURED.has(sp.art[0]));
   const c = finishSprite(pixelize(p.c, p.pal, false), Math.max(2, size * 0.075), tex ? { cover: COVER[sp.art[0]], flip, keep: p.keep } : null);
-  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1);
+  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1, sp.types.find(t => AURA_FX[t]));
   return c;
 }
 function monSprite(spId, size = 80) {
@@ -1178,12 +1192,28 @@ function itemIcon(id) {
     // a blackened billy can with a wire handle and a wisp of steam
     p.ln([4, 6, 8, 1, 12, 6], 1, '#8a8a8a'); p.r(3, 6, 10, 9, '#3a3a3a'); p.r(3, 6, 10, 2, '#5a5a5a'); p.r(4, 8, 1, 6, '#6a6a6a');
     p.r(4, 6, 8, 1, '#c88a40'); p.r(7, 2, 1, 2, '#e8e8f0'); p.r(9, 1, 1, 2, '#e8e8f0');
+  } else if (id === 'biscuit') {
+    // a round golden oat biscuit with a darker baked rim and oat flecks
+    p.ci(8, 8.5, 6, '#a8682a'); p.ci(8, 8.5, 5, '#d8a050'); p.ci(7, 7.5, 2.5, '#e8bc6a');
+    p.r(5, 6, 1, 1, '#f4dca0'); p.r(10, 7, 1, 1, '#f4dca0'); p.r(7, 11, 1, 1, '#f4dca0'); p.r(11, 10, 1, 1, '#8a5420'); p.r(5, 10, 1, 1, '#8a5420');
+  } else if (id === 'damper') {
+    // a crusty round loaf of campfire bread, cross-cut on top and dusted with flour
+    p.b(8, 10, 6.5, 4.5, '#8a5a2a'); p.b(8, 9.5, 6, 4, '#c88a48'); p.b(7, 8, 3.5, 2, '#e0aa64');
+    p.ln([6, 7, 10, 11], 0.8, '#7a4a20'); p.ln([10, 7, 6, 11], 0.8, '#7a4a20'); p.r(4, 8, 1, 1, '#f4ecdc'); p.r(11, 6, 1, 1, '#f4ecdc'); p.r(8, 6, 1, 1, '#f4ecdc');
   } else if (id === 'badge') {
     p.p([8, 1, 15, 6, 13, 14, 3, 14, 1, 6], '#e8b030'); p.p([8, 4, 12, 7, 11, 12, 5, 12, 4, 7], '#f8e070'); p.p([5, 9, 8, 6, 12, 7, 8, 10], '#f0f0f0');
   } else if (id === 'badge2') {
     p.p([8, 1, 14, 9, 12, 14, 4, 14, 2, 9], '#3a88d8'); p.p([8, 4, 11, 9, 10, 12, 6, 12, 5, 9], '#8ad8ff'); p.ln([4, 10, 6, 8, 8, 10, 10, 8, 12, 10], 1, '#ffffff');
   } else if (id === 'badge3') {
     p.p([8, 1, 15, 7, 8, 15, 1, 7], '#c8a8ff'); p.p([8, 1, 15, 7, 8, 7], '#8ae8ff'); p.p([1, 7, 8, 7, 8, 15], '#ff9ad8'); p.r(6, 4, 2, 1, '#ffffff');
+  } else if (id === 'hook') {
+    // a wooden handle with a hooked steel blade
+    p.ln([3, 14, 8.5, 7.5], 2.4, '#8a5a34'); p.ln([4, 12.6, 7, 9], 0.8, '#b8844e'); p.r(8, 7, 2, 1, '#5a5a64');
+    p.ln([9.5, 7, 10, 3, 12, 1.5, 14, 2.5, 14.5, 5, 13, 6.5], 1.1, '#b8c0c8'); p.r(11, 2, 1, 1, '#eef2f6');
+  } else if (id === 'rope') {
+    // a coiled rope with a steel ring to hook onto a stake
+    p.ring(8, 10, 4.6, 2, '#c8a060'); p.ring(8, 10, 2.2, 1.4, '#a8803e'); p.ln([11, 13, 14, 15], 1.4, '#c8a060');
+    p.ring(8, 3.4, 1.8, 1, '#8a8a94'); p.r(7, 5, 2, 1, '#a8803e'); p.r(5, 7, 1, 1, '#f0d8a0');
   } else if (id === 'ball') {
     p.r(7, 2, 2, 3, '#c8962e'); p.ci(8, 9, 5, '#c8962e'); p.ci(8, 9, 3.6, '#f0c858'); p.ci(8, 9, 2.2, '#2fa09a');
   }

@@ -721,21 +721,34 @@ ART_HD.tasdevil = (p, s) => {
 /* ---------------- Snapling, Saltjaw, Crocodread ---------------- */
 ART_HD.croc = (p, s) => {
   hdBase(p, () => ART.croc(p, s));
-  const sc = [0.72, 0.9, 1][s], q = at64(p, 32 * (1 - sc), 60 * (1 - sc), sc), od = '#4a5a34', bs = '#b8b088';
+  if (s === 2) {
+    // Crocodread: slit eye, pebbled armour, jaw lines, chipped spikes
+    const q = at64(p);
+    q.eye(23, 17, 1.7, '#ffb020', true);
+    q.scales(36, 38, 7, 13, 30, '#6a7a50', '#232c1a');
+    q.scales(59, 51, 4, 4, 6, '#5a6a44', '#232c1a');
+    q.ln([3, 9.4, 15.6, 19.4], 1, '#262e1c'); q.ln([5, 28.4, 21, 28.4], 1, '#262e1c');
+    q.ln([17, 21, 13, 25], 1, '#6a1a1a'); q.e(12, 22, 3, 1.6, '#b84040');
+    for (const [x, y] of [[40, 22], [44.4, 27], [49, 32.4], [52.2, 38]]) q.px(x, y, '#fff8e8');
+    q.ln([36.6, 30.4, 39.4, 35.4], 1, '#d0c8a8'); q.ln([10, 9, 13, 14], 1, '#d0c8a8');
+    q.claws([[33, 61.6, 2.7, 1.6], [36, 61.6, 2.7, 1.6]], '#f2ead8');
+    return;
+  }
+  const sc = [0.72, 0.95][s], q = at64(p, 32 * (1 - sc), 60 * (1 - sc), sc), od = '#4a5a34', bs = '#b8b088';
   // Snapling hatchlings wear pale yellow bands across the back
   if (s === 0) for (const x of [25, 32, 39, 46]) q.ln([x, 41.5, x - 0.6, 49], 2.8, '#e0d468');
   q.ln([22, 45, 46, 45], 1, od); q.ln([21, 48.4, 47, 48.4], 1, od);
   for (let x = 24; x <= 44; x += 4) q.ln([x, 45, x, 48.4], 1, od);
   for (let x = 22; x <= 46; x += 4) q.ln([x, 48.4, x, 51], 1, od);
   for (let x = 23; x <= 41; x += 3) q.ln([x, 51.8, x, 54], 1, bs);
-  if (s === 2) q.glow(14, 41, 1.9, '#7af0ff'); else q.eye(14, 41, s === 0 ? 2.1 : 1.6, '#e8c040', true);
+  q.eye(14, 41, s === 0 ? 2.1 : 1.6, '#e8c040', true);
   // Saltjaw: barnacles crusted along its back and river weed trailing down its flanks
   if (s === 1) {
     for (const [x, y, r] of [[17, 42, 1.8], [25.6, 43, 2.4], [29.8, 42, 1.9], [34, 43.2, 1.7], [38, 42.4, 2.6], [42.2, 43.4, 2], [46, 44.6, 2.2]]) { q.e(x, y, r, r * 0.85, '#f2eee0'); q.e(x, y - 0.3, r * 0.42, r * 0.34, '#4a443a'); }
     q.ln([29, 42, 30, 46.5, 28.6, 51], 1.3, '#6a8a3a'); q.ln([41.6, 42.6, 43.4, 47, 42.4, 51.4], 1.3, '#6a8a3a');
   }
   q.px(2, 45.2, od); q.px(5, 46.4, od); q.px(8, 45.6, od);
-  for (const [x, y] of [[49, 43.2], [54, 41], [59, 39]]) q.p([x - 1.4, y + 0.6, x + 0.4, y - 2.2, x + 1.4, y - 0.4], s === 2 ? '#7af0e0' : od);
+  for (const [x, y] of [[49, 43.2], [54, 41], [59, 39]]) q.p([x - 1.4, y + 0.6, x + 0.4, y - 2.2, x + 1.4, y - 0.4], od);
   q.claws([[18, 58.6, 2.7, 1.6], [42, 58.6, 2.7, 1.6]], '#e8e0c8');
 };
 
@@ -802,37 +815,13 @@ ART_HD.dingo = (p, s) => {
    placed on the 80px grid on top. These keep the texture pass (fur grain,
    scales, shell) underneath the hand detail.
    ========================================================= */
-const HD_TEXTURED = new Set(['possum', 'bilby', 'bandicoot', 'frogmouth', 'goanna', 'ghostbat', 'skink', 'bogong', 'opalgecko', 'pygmypossum', 'diprotodon', 'numbat',
+const HD_TEXTURED = new Set(['bilby', 'frogmouth', 'goanna', 'ghostbat', 'skink', 'bogong', 'opalgecko', 'pygmypossum', 'diprotodon', 'numbat',
   'icypole', 'firefly', 'snowgum', 'hoist', 'butterfly', 'boomerang', 'ghostgum', 'seadragon', 'humpback', 'whaleshark', 'blackswan', 'marsupialmole',
-  'python', 'termites', 'rosella', 'didgeridoo', 'esky', 'minmin', 'dropbear', 'berg', 'emu', 'turtle', 'octopus', 'flyingfox',
-  'beetle', 'peacockspider', 'leafinsect', 'cuttlefish', 'bombardier', 'sealion', 'seastar', 'honeypossum', 'earthworm', 'longneck', 'billy', 'aurora',
-  'quoll', 'dugong', 'bullant', 'pelican', 'thylacine', 'barramundi', 'hoppingmouse', 'treekangaroo', 'manta', 'taipan',
-  'funnelweb', 'dragonfly', 'rakali', 'mudcrab', 'nudibranch', 'seakrait', 'clownfish', 'windmill', 'dustdevil', 'glowworm']);
+  'python', 'termites', 'didgeridoo', 'esky', 'minmin', 'dropbear', 'berg', 'emu', 'turtle', 'octopus', 'flyingfox',
+  'beetle', 'peacockspider', 'leafinsect', 'cuttlefish', 'bombardier', 'sealion', 'seastar', 'earthworm', 'longneck', 'billy', 'aurora',
+  'dugong', 'bullant', 'pelican', 'thylacine', 'barramundi', 'manta', 'taipan',
+  'funnelweb', 'dragonfly', 'mudcrab', 'nudibranch', 'seakrait', 'clownfish', 'windmill', 'dustdevil', 'glowworm']);
 
-/* ---------------- Possip, Lumitail ---------------- */
-ART_HD.possum = (p, s) => {
-  hdBase(p, () => ART.possum(p, s));
-  const q = at64(p), be = '#bcb4ac', cl = '#ece4dc';
-  if (s === 0) {
-    const fu = '#8a8a94', fl = '#9a9aa4', fd = '#6e6e78', wh = '#5c5c66';
-    q.eye(20, 35, 2.3, '#4a2e24'); q.eye(27, 35, 2.1, '#4a2e24');
-    q.tufts(24, 36, 9, 8, fl, -0.9, -0.1, 2, 1.8); q.tufts(24, 36, 9, 8, fl, 0.6, 1.5, 3, 1.8);
-    q.tufts(36, 48, 11, 10, fu, -1.5, 0.3, 5, 2.2); q.strands(36, 48, 11, 10, fd, -1.2, 0.9, 6, 2.6);
-    q.strands(32, 50, 6, 7, be, 1.9, 3.4, 3, 2);
-    q.ln([15, 40.5, 9, 39], 1, wh); q.ln([15, 41.8, 9, 43], 1, wh);
-    q.ln([44, 50.6, 51.6, 48.6, 56.4, 41.6, 54.8, 34.4], 1, '#4a4a54');
-    q.claws([[24.6, 59.6, 2.6, 1.4], [26.6, 60.6, 2.2, 1.3], [38.6, 59.6, 2.6, 1.4], [40.6, 60.6, 2.2, 1.3]], cl);
-  } else {
-    const fu = '#8a8aa0', fl = '#9a9ab0', fd = '#6c6c84', wh = '#5c5c70', gl = '#ffe860';
-    q.glow(18, 29, 2.4, gl); q.glow(26, 29, 2.2, gl);
-    q.tufts(22, 30, 10, 9, fl, -0.9, -0.1, 2, 2); q.tufts(22, 30, 10, 9, fl, 0.6, 1.5, 3, 2);
-    q.tufts(36, 46, 13, 12, fu, -1.5, 0.3, 6, 2.4); q.strands(36, 46, 13, 12, fd, -1.2, 0.9, 6, 3);
-    q.strands(31, 48, 7, 8, be, 1.9, 3.4, 3, 2.2);
-    q.ln([12, 35.6, 5, 34], 1, wh); q.ln([12, 36.8, 5, 38.4], 1, wh);
-    q.ln([44, 43, 54, 41, 59.4, 30, 56, 17], 1, '#44445a');
-    q.claws([[22.6, 59.6, 2.6, 1.5], [24.8, 60.8, 2.2, 1.4], [38.6, 59.6, 2.6, 1.5], [40.8, 60.8, 2.2, 1.4]], cl);
-  }
-};
 
 /* ---------------- Bilbit, Lunabil ---------------- */
 ART_HD.bilby = (p, s) => {
@@ -858,24 +847,6 @@ ART_HD.bilby = (p, s) => {
   }
 };
 
-/* ---------------- Snufflo, Delvicoot ---------------- */
-ART_HD.bandicoot = (p, s) => {
-  hdBase(p, () => ART.bandicoot(p, s));
-  const q = at64(p), fu = '#9a8a74', fh = '#a8987e', fd = '#6e6050', cl = '#ece0d0';
-  if (s === 0) {
-    q.eye(21, 42, 1.5, '#3a2418');
-    q.tufts(36, 48, 12, 9, fu, -1.9, -0.2, 5, 2.2); q.strands(36, 48, 12, 9, fd, -1.4, 0.4, 5, 2.6);
-    q.tufts(24, 44, 7, 6, fh, -1.3, -0.3, 3, 1.8);
-    q.ln([17, 43.2, 9, 45.6], 1, '#bcac90');
-    q.claws([[24.8, 58.6, 2.6, 1.3], [38.8, 58.6, 2.6, 1.3]], cl);
-  } else {
-    q.glow(18, 36, 1.8, '#ffe060');
-    q.tufts(36, 44, 15, 12, fu, -1.2, 0.2, 5, 2.4); q.strands(36, 44, 15, 12, fd, -1.3, 0.5, 6, 3);
-    q.tufts(21, 38, 8, 7, fh, -1.2, -0.3, 3, 2);
-    q.ln([13, 37.4, 4, 40.4], 1, '#bcac90');
-    q.claws([[21.6, 58.8, 2.6, 1.4], [39.6, 58.8, 2.6, 1.4]], cl);
-  }
-};
 
 /* ---------------- Stumplet, Hollowmaw ---------------- */
 ART_HD.frogmouth = (p, s) => {
@@ -1338,26 +1309,6 @@ ART_HD.termites = (p, s) => {
   }
 };
 
-/* Rosekin, Crimsoar */
-ART_HD.rosella = (p, s) => {
-  hdBase(p, () => ART.rosella(p, s));
-  const q = at64(p), tl = '#2a4ab0', tl2 = '#6a9af0', ft = '#5a5a5a';
-  if (s === 0) {
-    q.eye(25, 32, 1.6, '#3a1a10');
-    q.feathers(32, 48, 6, 6, '#b82a2a', 3, 2.6); q.tufts(26, 34, 7, 6, '#e04a3a', -2.4, -0.8, 4, 1.6, 1.1);
-    q.ln([45, 51, 56, 58.4], 1, tl); q.ln([46, 49.6, 57, 56.4], 1, tl2);
-    q.px(15.6, 35.6, '#c8c0a8'); q.ln([16, 35, 19, 35], 1, '#b8b098'); q.px(22, 37, '#8ab8ff');
-    q.claws([[29, 60, 2.6, 1.2], [35, 60, 0.6, 1.2]], ft);
-  } else {
-    q.glow(23, 29, 1.8, '#ffd060');
-    q.feathers(32, 46, 8, 7, '#b82424', 3.4, 2.8);
-    q.ln([40, 38, 60, 24], 1, '#4a4a4a'); q.ln([44, 42, 60, 30], 1, '#4a4a4a');
-    q.ln([45, 49, 58, 57.6], 1, tl); q.ln([46, 47.6, 59, 55], 1, tl2);
-    q.px(12.6, 33.4, '#c8c0a8'); q.px(20.6, 35, '#9ad0ff');
-    q.claws([[29, 61, 2.6, 1.3], [36, 61, 0.6, 1.3]], ft);
-  }
-};
-
 /* Didgelet, Dronewood: a hollow log, with knots and wood grain */
 ART_HD.didgeridoo = (p, s) => {
   hdBase(p, () => ART.didgeridoo(p, s));
@@ -1656,25 +1607,6 @@ ART_HD.seastar = (p, s) => {
   }
 };
 
-/* Nectip, Honeyglow: its long tongue reaches into the flower */
-ART_HD.honeypossum = (p, s) => {
-  hdBase(p, () => ART.honeypossum(p, s));
-  const q = at64(p), tg = '#f08aa0';
-  if (s === 0) {
-    q.ln([16, 57.6, 30, 57.6], 1, '#8a6a42'); q.ln([38, 58.4, 52, 58.4], 1, '#4a3018');
-    q.tufts(34, 50, 8, 6, '#9a7a5a', -1.6, 0.3, 4, 1.6, 1.1); q.strands(34, 50, 8, 6, '#7a5a40', -1.2, 0.6, 4, 2);
-    q.tufts(25, 47, 5, 4.5, '#a88a6a', -1.6, -0.6, 2, 1.3, 1); q.e(28, 41.4, 1, 1.4, '#e8b0a8');
-    q.eye(23, 46, 1.5, '#2a1a10');
-    q.ln([12.4, 48, 10.4, 46.4], 1, tg); q.e(10, 44, 1, 0.8, '#ffe080'); q.px(12, 41, '#ffffff');
-  } else {
-    q.ln([10, 57.6, 30, 57.6], 1, '#8a6a42');
-    q.tufts(35, 47, 10, 8, '#a88050', -1.4, 0.3, 5, 1.8, 1.2); q.strands(35, 47, 10, 8, '#7a5830', -1.2, 0.6, 4, 2.4);
-    q.tufts(24, 42, 6.5, 6, '#b89060', -1.8, -0.6, 3, 1.4, 1);
-    q.e(28, 34.4, 1.3, 1.8, '#e8b0a8'); q.e(34, 34.4, 1.2, 1.6, '#e8b0a8');
-    q.glow(22, 41, 1.6, '#ffe080');
-    q.ln([9.4, 44.6, 8, 47.6], 1, tg); q.px(55.4, 59.4, '#ffffff');
-  }
-};
 
 /* Squirmlet, Gurgulon */
 ART_HD.earthworm = (p, s) => {
@@ -1749,27 +1681,6 @@ ART_HD.aurora = (p, s) => {
 
 /* ---------------- fifth batch: the last of the wild families ---------------- */
 
-/* Quollet, Quollstar */
-ART_HD.quoll = (p, s) => {
-  hdBase(p, () => ART.quoll(p, s));
-  const q = at64(p), pk = '#e8a0a0';
-  if (s === 0) {
-    const fu = '#8a5a3a', fd = '#64402a';
-    q.tufts(56, 46, 3, 3, fd, -1.8, 0.6, 4, 1.6, 1.1);
-    q.tufts(34, 50, 11, 8, fu, -1.8, 0.2, 6, 2, 1.3); q.strands(34, 50, 11, 8, fd, -1.4, 0.6, 5, 2.4);
-    q.tufts(23, 45, 8, 7, fu, -1.4, -0.3, 3, 1.6);
-    q.e(25, 38.4, 1.2, 1.6, pk); q.e(31, 38.4, 1.2, 1.6, pk);
-    q.eye(20, 43, 1.8, '#2a1a10'); q.ln([13, 48.6, 7, 47.6], 1, fd); q.ln([13, 49.6, 7, 51], 1, fd);
-    q.claws([[25, 60.6, 2.6, 1.2], [37, 60.6, 2.6, 1.2]], '#f0e8e0');
-  } else {
-    const nf = '#46467e', nd = '#2e2e5a';
-    q.tufts(34, 47, 14, 10, nf, -1.8, 0.2, 7, 2.2, 1.4); q.strands(34, 47, 14, 10, nd, -1.4, 0.6, 6, 2.8);
-    q.tufts(21, 40, 9.5, 8.5, nf, -1.3, -0.3, 3, 1.8);
-    q.e(23, 32.4, 1.4, 1.8, '#e8a0c0'); q.e(30, 31.4, 1.4, 1.8, '#e8a0c0');
-    q.glow(18, 37, 2, '#7ae0ff'); q.ln([9, 44.6, 4.8, 43.8], 1, '#8a8ad0'); q.ln([9, 45.6, 4.8, 46.6], 1, '#8a8ad0');
-    q.px(30, 40, '#ffffff'); q.claws([[22, 60.6, 2.6, 1.2], [38, 60.6, 2.6, 1.2]], '#e0e0ff');
-  }
-};
 
 /* Dugling, Dugaia */
 ART_HD.dugong = (p, s) => {
@@ -1861,44 +1772,7 @@ ART_HD.barramundi = (p, s) => {
   }
 };
 
-/* Hopplet, Sunhopper */
-ART_HD.hoppingmouse = (p, s) => {
-  hdBase(p, () => ART.hoppingmouse(p, s));
-  const q = at64(p), fu = '#d8b080', fd = '#b08a5a', wh = '#8a6a4a', toe = '#f0e0d0';
-  if (s === 0) {
-    q.tufts(60, 38, 2, 3.5, '#f0e0c0', -2.6, 0.2, 4, 1.6, 1);
-    q.tufts(36, 51, 9, 8, fu, -1.8, 0.3, 5, 1.8, 1.2); q.strands(36, 51, 9, 8, fd, -1.4, 0.6, 4, 2.2);
-    q.tufts(26, 42, 7, 6, fu, -1.3, -0.2, 3, 1.6); q.ln([27, 27, 27.4, 35], 1, '#d08890');
-    q.eye(24, 41, 2.1, '#2a1a10'); q.e(22.6, 45, 1.2, 0.7, '#f0a0a8'); q.ln([21, 44, 15, 46.6], 1, wh);
-    q.claws([[28.4, 59.6, 2.9, 1.2], [30, 60.4, 2.6, 1.2]], toe);
-  } else {
-    q.tufts(36, 49, 11, 10, fu, -1.8, 0.3, 6, 2, 1.3); q.strands(36, 49, 11, 10, fd, -1.4, 0.6, 5, 2.6);
-    q.tufts(26, 37, 8, 7, fu, -1.2, -0.2, 3, 1.6);
-    q.e(24, 24, 0.8, 2.4, '#fff8c0', -0.1); q.e(32, 24, 0.8, 2.4, '#fff8c0', 0.25);
-    q.glow(24, 36, 2.1, '#ffc040'); q.ln([19, 39.6, 12, 38.6], 1, wh); q.ln([19, 40.6, 12, 42.4], 1, wh);
-    q.claws([[27.4, 59.6, 2.9, 1.3], [29, 60.4, 2.6, 1.3]], toe);
-  }
-};
 
-/* Canopeep, Arborroo */
-ART_HD.treekangaroo = (p, s) => {
-  hdBase(p, () => ART.treekangaroo(p, s));
-  const q = at64(p), fu = '#a85a34', fd = '#84401f', be = '#c8a058', ein = '#e8b0a0';
-  if (s === 0) {
-    q.ln([12, 56.6, 24, 56.6], 1, '#8a6a42'); q.ln([30, 58.4, 52, 58.4], 1, '#4a3018');
-    q.tufts(34, 46, 10, 10, fu, -1.6, 0.4, 6, 1.8, 1.2); q.strands(34, 46, 10, 10, fd, -1.3, 0.6, 5, 2.4); q.strands(30, 48, 6, 7, be, 1.9, 3.6, 3, 1.8);
-    q.tufts(25, 34, 7, 6, fu, -1.0, 0.2, 2, 1.6); q.e(28, 28.4, 1.2, 1.2, ein); q.e(21, 29.4, 1.1, 1.1, ein);
-    q.eye(23, 33, 1.7, '#2a1a10');
-    q.claws([[23, 56.4, 2.4, 1.2], [39, 56.4, 0.9, 1.2]], '#f0e0d0');
-  } else {
-    q.ln([6, 58.6, 30, 58.6], 1, '#8a6a42');
-    q.tufts(34, 42, 13, 13, fu, -1.6, 0.4, 7, 2, 1.3); q.strands(34, 42, 13, 13, fd, -1.3, 0.6, 6, 2.8); q.strands(29, 45, 8, 9, be, 1.9, 3.6, 4, 2);
-    q.e(28, 19.4, 1.3, 1.3, ein); q.e(20, 20.4, 1.2, 1.2, ein);
-    for (const [x, y, a] of [[18, 14, -0.6], [24, 12, -1.2], [30, 13, -1.8]]) q.ln([x - Math.cos(a) * 2.6, y - Math.sin(a) * 2.6, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6], 1, '#6ad06a');
-    q.e(14, 34, 1.4, 0.7, '#8ad070', 0.5); q.e(50, 40, 1.4, 0.7, '#8ad070', -0.5);
-    q.glow(22, 25, 1.8, '#a0ffa0');
-  }
-};
 
 /* Raylet, Mantaurora */
 ART_HD.manta = (p, s) => {
@@ -1933,7 +1807,7 @@ ART_HD.taipan = (p, s) => {
   }
 };
 
-/* Weblurk, Funnelord */
+/* Funnelord: the spider line's final form */
 ART_HD.funnelweb = (p, s) => {
   hdBase(p, () => ART.funnelweb(p, s));
   const q = at64(p);
@@ -1972,26 +1846,6 @@ ART_HD.dragonfly = (p, s) => {
   }
 };
 
-/* Wetwhisk, Tidewhisker */
-ART_HD.rakali = (p, s) => {
-  hdBase(p, () => ART.rakali(p, s));
-  const q = at64(p), rip = '#c0e8ff', toe = '#e8d8c8';
-  if (s === 0) {
-    const fu = '#5a4434';
-    q.tufts(34, 48, 11, 8, fu, -1.8, 0.3, 6, 1.8, 1.2); q.strands(34, 48, 11, 8, '#3e2c20', -1.4, 0.6, 5, 2.2);
-    q.ln([26, 41.6, 38, 40.4], 1, '#7a6454'); q.tufts(22, 46, 6, 5, fu, -1.4, -0.4, 2, 1.4);
-    q.eye(20, 44, 1.5, '#1a0e08');
-    q.claws([[25.4, 57.6, 2.8, 1.1], [37.4, 57.6, 2.8, 1.1]], toe);
-    q.ln([12, 59.4, 20, 59.4], 1, rip); q.ln([46, 59.6, 54, 59.6], 1, rip);
-  } else {
-    const fu = '#4a3830';
-    q.tufts(34, 46, 13, 10, fu, -1.8, 0.3, 7, 2, 1.3); q.strands(34, 46, 13, 10, '#30241e', -1.4, 0.6, 6, 2.6);
-    q.ln([24, 37.6, 40, 36.4], 1, '#6a5850'); q.tufts(20, 42, 7, 6, fu, -1.4, -0.4, 2, 1.6);
-    q.glow(18, 40, 1.7, '#60e8ff');
-    q.claws([[22.4, 57.8, 2.8, 1.2], [38.4, 57.8, 2.8, 1.2]], toe);
-    q.ln([10, 60.4, 18, 60.4], 1, rip); q.ln([48, 60.6, 56, 60.6], 1, rip);
-  }
-};
 
 /* Mudnip, Citadclaw */
 ART_HD.mudcrab = (p, s) => {
