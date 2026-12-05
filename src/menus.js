@@ -21,7 +21,9 @@ async function openFieldMenu() {
     const items = [];
     if (G.flags.journal) items.push('JOURNAL');
     if (G.party.length) items.push('WILDLINGS');
-    items.push('MAP', 'BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
+    items.push('MAP');
+    if (G.flags.skyWhistle) items.push('FLY');
+    items.push('BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
     const r = await choose(items, { x: W - 110, y: 2, w: 108, cancel: items.length - 1, start });
     start = r;
     const c = items[r];
@@ -32,6 +34,7 @@ async function openFieldMenu() {
     else if (c === 'GUIDE') await guideScreen();
     else if (c === 'RANGER') await rangerCard();
     else if (c === 'MAP') await regionMap();
+    else if (c === 'FLY') { if (await flyWhistle()) return; }
     else if (c === 'SAVE') {
       const a = await ask('Save your progress?');
       if (a === 0) { if (saveGame()) { sfx('save'); await say('{P} saved the game.'); } else await say('Couldn\'t save. This browser is blocking storage for this page.'); }
@@ -96,8 +99,9 @@ async function partyScreen(mode, active = -1) {
       if (ui.swapFrom !== i) { const t = G.party[ui.swapFrom]; G.party[ui.swapFrom] = G.party[i]; G.party[i] = t; sfx('buy'); }
       ui.swapFrom = -1; continue;
     }
-    const opts = mode === 'field' ? ['Summary', 'Switch', 'Cancel'] : mode === 'forced' ? ['Send Out', 'Summary'] : ['Send Out', 'Summary', 'Cancel'];
-    const r = await choose(opts, { x: W - 92, y: 102, w: 90, cancel: mode === 'forced' ? null : opts.length - 1 });
+    // B (or Back/Cancel) on this little menu goes back to the list of Wildlings, even when one has fainted and another must go out
+    const opts = mode === 'field' ? ['Summary', 'Switch', 'Cancel'] : mode === 'forced' ? ['Send Out', 'Summary', 'Back'] : ['Send Out', 'Summary', 'Cancel'];
+    const r = await choose(opts, { x: W - 92, y: 102, w: 90, cancel: opts.length - 1 });
     const c = opts[r];
     if (c === 'Summary') await summaryScreen(i);
     else if (c === 'Switch') ui.swapFrom = i;
@@ -317,7 +321,7 @@ async function bagScreen(mode, battle) {
         const y = 30 + k * 16, idx = u.top + k;
         if (id === 'close') drawText('Close bag', 30, y + 3, C.ink, C.shadow);
         else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR(ITEMS[id].kind === 'tool' ? 'TOOL' : 'x' + G.bag[id], 244, y + 4, C.ink); }
-        if (idx === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
+        if (idx === u.i) drawCursor(id === 'close' ? 20 : 7, y + 4);
       });
       drawBox(2, 146, 252, 44);
       const cur = list[u.i];
@@ -379,7 +383,7 @@ async function shopScreen(stock) {
         const y = 30 + k * 16;
         if (id === 'close') drawText('Done', 30, y + 3, C.ink, C.shadow);
         else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('$' + ITEMS[id].price, 244, y + 4, C.ink); }
-        if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
+        if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 7, y + 4);
       });
       const tri = (x, y, up) => { ctx.fillStyle = C.soft; for (let r = 0; r < 3; r++) ctx.fillRect(x - r, up ? y + r : y + 2 - r, 1 + 2 * r, 1); };
       if (u.top > 0) tri(128, 23, true);
@@ -487,7 +491,8 @@ const GUIDE = [
   ['Bonding', 'Wear a wild Wildling down, then throw a Bond Charm from your Bag. The more worn out it is, the better your chances. Swift Charms work even better. Bonding earns Exp. Points too. Trainers\' Wildlings can\'t be bonded with.'],
   ['Levels', 'Wildlings earn Exp. Points from battles. Each level raises their stats, and at set levels they learn new moves or evolve. Wildlings further from home are tougher, so train up as you go.'],
   ['Tools', 'Ranger tools stay in your Bag. The Lantana Hook clears lantana thickets, and the Ranger\'s Rope climbs cliffs at a ranger\'s stake. Face the spot and press A.'],
-  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.']
+  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.'],
+  ['Flying', 'Leader Corella\'s Sky Whistle calls an Aquilarch. Choose FLY from this menu anywhere outdoors and pick a town you\'ve visited. You land outside its Ranger Station. It can\'t reach you in caves or buildings, and when the story needs you somewhere, it only flies you close by.']
 ];
 async function guideScreen() {
   const ui = new ListUI({
@@ -515,9 +520,10 @@ async function guideScreen() {
 }
 
 /* ---------------- region map ----------------
-   A map of the Southern Reach from the field menu. Towns are squares, routes and
-   other places are dots on the roads; the player's spot blinks. Left and right step
-   through the places in the order you travel them. Post-game places appear once
+   A map of the Southern Reach from the field menu. Lodge towns and the city are red,
+   other towns yellow, landmarks purple diamonds and stops on the roads small white dots;
+   the player's spot blinks. The arrows move a ring freely over the map (ReachPointer
+   in reachmap.js); put it on a marker to see that place. Post-game places appear once
    Crake has been beaten. */
 const REACH_TOWNS = {
   wattle: [34, 138], billabong: [34, 110], galah: [50, 82], coral: [96, 116], opal: [104, 82], thunder: [96, 48],
@@ -528,7 +534,7 @@ const REACH_PLACES = [
   { r: ['wattle', 'billabong'], name: 'Bushwalk Track', maps: ['route1', 'creek'], blurb: 'Tall grass full of young Wildlings.' },
   { t: 'billabong', name: 'Billabong Bend', maps: ['bbhouse', 'bbhouse2', 'stationB'], blurb: 'A quiet town beside the water.' },
   { r: ['billabong', 'galah'], name: 'Ironbark Woods', maps: ['woods', 'foothills'], blurb: 'A maze of tall ironbarks, then the Galah Foothills.' },
-  { t: 'galah', name: 'Galah Heights', maps: ['stationG', 'ghouse', 'lodge'], blurb: 'Leader Corella and the Sky Lodge.' },
+  { t: 'galah', name: 'Galah Heights', maps: ['stationG', 'ghouse', 'lodge'], blurb: 'Leader Myrtle and the Bush Lodge.' },
   { r: ['galah', 'coral'], name: 'Saltbush Trail', maps: ['route3', 'saltpan'], blurb: 'The coast road east, past the Saltpan Flats.' },
   { t: 'coral', name: 'Coral Cove', maps: ['stationC', 'coralh', 'coralh2', 'tide'], blurb: 'Leader Marlin and the Tide Lodge, by the pier.' },
   { r: ['coral', 'opal'], name: 'Red Sand Track', maps: ['route4', 'willyflats'], blurb: 'Hot red desert, then the Willy-Willy Flats.' },
@@ -536,7 +542,7 @@ const REACH_PLACES = [
   { r: ['opal', 'thunder'], name: 'Monsoon Track', maps: ['route5', 'stormridge'], blurb: 'Storm country, up to Stormfront Ridge.' },
   { t: 'thunder', name: 'Thunderhead', maps: [], blurb: 'Leader Volta and the Storm Lodge.' },
   { r: ['thunder', 'fernvale'], name: 'Rainforest Walk', maps: ['route6', 'grotto1', 'grotto2', 'canopygully'], blurb: 'Under the canopy and through the Glowworm Grotto.' },
-  { t: 'fernvale', name: 'Fernvale', maps: [], blurb: 'Leader Myrtle and the Canopy Lodge.' },
+  { t: 'fernvale', name: 'Fernvale', maps: [], blurb: 'Leader Corella and the Canopy Lodge, home of the Sky Wildlings.' },
   { r: ['fernvale', 'mangrove'], name: 'Mangrove Boardwalk', maps: ['route7', 'tidalcreek'], blurb: 'Boardwalks over croc country.' },
   { t: 'mangrove', name: 'Mangrove Hollow', maps: [], blurb: 'Leader Adder and the Fang Lodge.' },
   { r: ['mangrove', 'cinder'], name: 'Ashfall Road', maps: ['route8', 'lava1', 'lava2', 'obsidianpass'], blurb: 'Volcano country, and the Lava Tubes.' },
@@ -563,89 +569,37 @@ function placeOfMap(places, id) {
     return !!R && [R.town.id + 'S', R.town.id + 'H1', R.town.id + 'H2', R.gym.id].includes(id);
   });
 }
-const REACH_IMG = {};
-function reachMapImg(post) {
-  if (REACH_IMG[post]) return REACH_IMG[post];
-  const c = mkCanvas(W, H), g = c.getContext('2d');
-  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  // sea with a few waves
-  R(6, 24, 244, 120, '#5a9ad0');
-  for (let i = 0; i < 26; i++) { const x = 8 + (i * 67) % 236, y = 27 + (i * 41) % 114; R(x, y, 3, 1, '#8ac0e8'); }
-  // the land: a coastline polygon, hardened to pixels with a dark shore line
-  const land = mkCanvas(W, H), lg = land.getContext('2d');
-  lg.fillStyle = '#d8c890'; lg.beginPath();
-  [[14, 150], [12, 120], [16, 96], [28, 66], [52, 50], [72, 32], [104, 26], [140, 22], [190, 24], [220, 34], [238, 58], [242, 92], [236, 118],
-    [222, 134], [206, 146], [176, 148], [150, 136], [128, 132], [110, 132], [96, 128], [84, 136], [62, 150]].forEach(([x, y], i) => i ? lg.lineTo(x, y) : lg.moveTo(x, y));
-  lg.closePath(); lg.fill();
-  // regions, painted only onto the land
-  lg.globalCompositeOperation = 'source-atop';
-  const blob = (x, y, rx, ry, col) => { lg.fillStyle = col; lg.beginPath(); lg.ellipse(x, y, rx, ry, 0, 0, 7); lg.fill(); };
-  blob(36, 118, 32, 34, '#8cc070'); blob(52, 84, 22, 18, '#7ab862');
-  blob(108, 84, 26, 22, '#d89060'); blob(160, 86, 30, 22, '#d07a50');
-  blob(96, 46, 26, 18, '#6ab060'); blob(142, 36, 24, 15, '#4a9a50');
-  blob(190, 40, 20, 13, '#8a9a6a'); blob(216, 68, 18, 15, '#a89074');
-  blob(200, 136, 22, 12, '#eef4f8');
-  lg.globalCompositeOperation = 'source-over';
-  pixelize(land, null, true, '#4a6a4a');
-  lg.clearRect(0, 0, W, 24); lg.clearRect(0, 144, W, H - 144); lg.clearRect(0, 0, 6, H); lg.clearRect(250, 0, W - 250, H);
-  g.drawImage(land, 0, 0);
-  // little landmarks: trees, dunes, a volcano and snowy peaks
-  for (const [x, y] of [[26, 124], [44, 128], [22, 104], [40, 98], [60, 76], [84, 42], [108, 38], [128, 30], [150, 42], [156, 30], [178, 44]]) { R(x, y, 3, 3, '#3a7a3a'); R(x + 1, y + 3, 1, 1, '#6a4a2a'); }
-  for (const [x, y] of [[112, 92], [124, 74], [150, 96], [170, 80]]) { R(x, y, 5, 1, '#b86a40'); R(x + 1, y - 1, 3, 1, '#e8a878'); }
-  g.fillStyle = '#6a5040'; g.beginPath(); g.moveTo(222, 64); g.lineTo(228, 54); g.lineTo(234, 64); g.fill(); R(227, 53, 3, 2, '#f8703a');
-  for (const [x, y] of [[196, 132], [204, 130], [212, 134]]) { g.fillStyle = '#9aa4b4'; g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x, y - 3); g.lineTo(x + 4, y + 4); g.fill(); R(x - 1, y - 2, 2, 2, '#ffffff'); }
-  // more detail: rivers running down to the sea, a billabong, forests of little trees, dunes, ranges and the city
-  const rv = (pts) => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); R(x, y, 2, 1, '#4a8ac4'); R(x, y, 1, 1, '#8ac0e8'); } } };
-  rv([[70, 62], [64, 76], [58, 92], [48, 106], [40, 120], [30, 138]]); rv([[150, 52], [158, 66], [170, 104], [178, 128], [180, 140]]); rv([[200, 54], [212, 44], [226, 34]]);
-  g.fillStyle = '#4a8ac4'; g.beginPath(); g.ellipse(24, 108, 5, 3, 0, 0, 7); g.fill(); R(22, 107, 3, 1, '#8ac0e8');
-  const rs = srand(4242);
-  for (const [cx, cy, n, rr] of [[36, 122, 24, 18], [96, 46, 18, 14], [142, 36, 16, 10], [54, 84, 10, 10], [190, 40, 10, 8]]) for (let i = 0; i < n; i++) {
-    const a = rs() * 6.28, d = Math.sqrt(rs()) * rr, x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.75);
-    R(x, y, 2, 2, '#3f7f3f'); R(x, y, 1, 1, '#6aa860'); R(x + 1, y + 2, 1, 1, '#2f5f2f');
-  }
-  for (let i = 0; i < 18; i++) { const x = 100 + Math.round(rs() * 80), y = 72 + Math.round(rs() * 30); R(x, y, 4, 1, '#bc6c42'); R(x + 1, y - 1, 2, 1, '#eaa478'); }
-  for (const [x, y] of [[176, 118], [184, 114], [168, 122]]) { g.fillStyle = '#8a7a6a'; g.beginPath(); g.moveTo(x - 4, y + 3); g.lineTo(x, y - 3); g.lineTo(x + 4, y + 3); g.fill(); R(x - 1, y - 2, 1, 1, '#b8a898'); }
-  for (const [dx, dy] of [[-4, -2], [3, -3], [-3, 3], [4, 2], [0, -5]]) { R(128 + dx, 64 + dy, 2, 2, '#9a72d8'); R(128 + dx, 64 + dy, 1, 1, '#c4a4f0'); }
-  // roads: a dark edge with a pale track down the middle
-  const road = (a, b) => {
-    const [x0, y0] = reachPt(a), [x1, y1] = reachPt(b), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(x - 1, y - 1, 3, 3, '#7a5a34'); }
-    for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(x, y, 1, 1, '#f4e4b8'); }
-  };
-  for (const [a, b] of REACH_ROADS) road(a, b);
-  if (post) for (const [a, b] of REACH_POST_ROADS) road(a, b);
-  return REACH_IMG[post] = c;
-}
+// the map itself (reachMapImg, drawReachMap) and its markers are painted in reachmap.js
 class RegionMapUI {
   constructor() {
-    this.post = !!G.flags.crakeFinal;
+    this.post = !!(G.flags.crakeFinal && G.flags.badge8);
     this.places = REACH_PLACES.filter(pl => !pl.post || this.post);
     this.here = placeOfMap(this.places, World.id);
-    this.i = Math.max(0, this.here);
+    const spots = this.places.map(placePos);
+    this.cur = new ReachPointer(spots, spots[Math.max(0, this.here)]);
   }
+  // the place inside the ring (-1 for none)
+  get i() { return this.cur.i; }
+  set i(k) { this.cur.jump(k); }
   update() {
-    const n = this.places.length;
-    if (inp.rep('right') || inp.rep('down')) { this.i = (this.i + 1) % n; sfx('move'); }
-    if (inp.rep('left') || inp.rep('up')) { this.i = (this.i - 1 + n) % n; sfx('move'); }
+    this.cur.update();
     if (inp.back() || inp.ok()) { sfx('back'); closeUI(this); }
   }
   draw() {
     paperBg('THE SOUTHERN REACH');
     drawBox(2, 20, 252, 128, { fill: '#5a9ad0' });
-    ctx.drawImage(reachMapImg(this.post), 0, 0);
+    drawReachMap(this.post);
+    // markers by kind (reachKind); where you are blinks white
     const blink = (Game.frame >> 4) & 1;
-    this.places.forEach((pl, k) => {
-      const [x, y] = placePos(pl).map(Math.round), big = pl.t || pl.town;
-      if (big) { ctx.fillStyle = C.edge; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = k === this.here ? '#e0483a' : '#fbf6ea'; ctx.fillRect(x - 2, y - 2, 5, 5); }
-      else { ctx.fillStyle = C.edge; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.fillStyle = k === this.here ? '#e0483a' : '#e8c060'; ctx.fillRect(x - 1, y - 1, 3, 3); }
-      if (k === this.here && blink) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 3, 3); }
-    });
-    // a bracket cursor around the chosen place
-    const [cx, cy] = placePos(this.places[this.i]).map(Math.round);
-    ctx.fillStyle = C.sel;
-    for (const [dx, dy] of [[-6, -6], [4, -6], [-6, 4], [4, 4]]) { ctx.fillRect(cx + dx, cy + dy + (dy < 0 ? 0 : 1), 3, 1); ctx.fillRect(cx + dx + (dx < 0 ? 0 : 2), cy + dy, 1, 3); }
+    this.places.forEach((pl, k) => reachMarker(...placePos(pl), reachKind(pl), k === this.here && blink ? '#ffffff' : null));
+    this.cur.draw();
     const pl = this.places[this.i];
     drawBox(2, 150, 252, 40);
+    if (!pl) {
+      drawText('Arrows: move the ring', 12, 158, C.soft, null);
+      drawText('Put it on a marker to see what\'s there.', 12, 171, C.soft, null, FONT_SM);
+      return;
+    }
     drawText(pl.name, 12, 158, C.ink, C.shadow);
     if (this.i === this.here) drawTextR('YOU ARE HERE', 244, 159, C.sel, null, FONT_SM);
     wrapText(pl.blurb, 232, FONT_SM).slice(0, 2).forEach((l, k) => drawText(l, 12, 171 + k * 8, C.soft, null, FONT_SM));
@@ -732,23 +686,64 @@ function nameEntry(def = 'Rowan') { return openUI(new NameUI(def)); }
 
 /* ---------------- scenes: title, intro, ending ---------------- */
 const TitleScene = {
-  t: 0, prompt: true,
+  t: 0, prompt: true, chapter: 1,
   update() { this.t++; },
+  // the Reach at sunset: jacarandas on one side, the red rock and a windpump of the outback on the other,
+  // and the snowy Great Divide far off between them
   draw() {
-    const g = ctx;
+    const g = ctx, circ = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    const poly = pts => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.fill(); };
     const sky = [[0, '#241a36'], [40, '#4a2a4a'], [80, '#a8483a'], [110, '#e8843a'], [128, '#f4c070']];
     for (let y = 0; y < 128; y++) { let a = sky[0], b = sky[1]; for (let i = 0; i < sky.length - 1; i++) if (y >= sky[i][0]) { a = sky[i]; b = sky[i + 1]; } const t = (y - a[0]) / (b[0] - a[0]); const A = hex2rgb(a[1]), B = hex2rgb(b[1]); g.fillStyle = rgb2hex(...A.map((v, i) => Math.round(lerp(v, B[i], t)))); g.fillRect(0, y, W, 1); }
     for (let i = 0; i < 30; i++) { const x = (i * 97) % W, y = (i * 53) % 60; if (((this.t >> 4) + i) % 7) { g.fillStyle = '#f6e8d0'; g.fillRect(x, y, 1, 1); } }
-    g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(196, 112, 20, 0, 7); g.fill();
-    g.fillStyle = '#e8843a'; for (let y = 100; y < 132; y += 5) g.fillRect(170, y, 60, 1 + Math.floor((y - 100) / 8));
-    g.fillStyle = '#6a2e2a'; g.beginPath(); g.moveTo(90, 128); g.lineTo(108, 102); g.lineTo(176, 100); g.lineTo(196, 128); g.fill();
-    g.fillStyle = '#58262a'; g.fillRect(110, 110, 60, 2); g.fillRect(104, 118, 76, 2);
+    // the sun, sinking behind the red rock
+    g.fillStyle = '#ffd27a'; circ(222, 98, 18);
+    g.fillStyle = '#ffe6a0'; circ(222, 98, 11);
+    g.fillStyle = '#e8843a'; for (let y = 92; y < 120; y += 5) g.fillRect(188, y, 68, 1 + Math.floor((y - 92) / 9));
+    // the Great Divide, far off, with snow on its peaks
+    const range = [[30, 124], [56, 104], [70, 109], [94, 86], [106, 94], [122, 80], [138, 96], [152, 90], [176, 112], [198, 124]];
+    g.fillStyle = '#6a3a5a'; poly(range);
+    g.fillStyle = '#5a3050'; poly([[122, 80], [138, 96], [152, 90], [176, 112], [198, 124], [130, 124]]);
+    g.fillStyle = '#e8c4c8';
+    for (const i of [3, 5, 7]) {
+      const [px, py] = range[i], [ax, ay] = range[i - 1], [bx, by] = range[i + 1];
+      const l = [px + (ax - px) * 0.3, py + (ay - py) * 0.3], r = [px + (bx - px) * 0.3, py + (by - py) * 0.3];
+      poly([[px, py], l, [(l[0] + px) / 2, l[1] + 2], [(px + r[0]) / 2, r[1] - 1], r]);
+    }
+    // the red rock of the outback, lit along its top by the sunset
+    g.fillStyle = '#6a2e2a'; poly([[156, 126], [170, 104], [178, 101], [236, 100], [244, 106], [256, 120], [256, 126]]);
+    g.fillStyle = '#58262a'; g.fillRect(172, 110, 72, 2); g.fillRect(164, 118, 92, 2);
+    g.fillStyle = '#b8583a'; g.fillRect(178, 101, 58, 1);
+    // the plains: dusky grass under the jacarandas fading to red earth under the rock
+    const pl = g.createLinearGradient(70, 0, 180, 0); pl.addColorStop(0, '#3a3046'); pl.addColorStop(1, '#8a3a24');
+    g.fillStyle = pl; g.fillRect(0, 118, W, 10);
+    // a windpump out on the plain, its wheel turning slowly
+    g.strokeStyle = '#2a1418'; g.lineWidth = 1; g.beginPath();
+    g.moveTo(129.5, 127); g.lineTo(134.5, 103); g.moveTo(139.5, 127); g.lineTo(134.5, 103);
+    g.moveTo(131, 118.5); g.lineTo(138, 118.5); g.moveTo(132, 110.5); g.lineTo(137, 110.5);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + this.t / 90; g.moveTo(134.5, 101.5); g.lineTo(134.5 + Math.cos(a) * 7, 101.5 + Math.sin(a) * 7); }
+    g.stroke();
+    g.fillStyle = '#2a1418'; poly([[135, 101], [145, 98], [145, 104]]);
+    // jacarandas in flower
+    const tree = (x, y, s) => {
+      g.fillStyle = '#2a1418'; g.fillRect(x - 2 * s, y, 4 * s, 128 - y); g.fillRect(x - 8 * s, y + 4 * s, 7 * s, 2 * s); g.fillRect(x + 2 * s, y + 8 * s, 6 * s, 2 * s);
+      const blobs = [[0, -8, 14], [-13, 0, 10], [13, -2, 11], [7, 8, 9], [-8, 9, 8]];
+      for (const [col, k, ox, oy] of [['#4a3078', 1, 0, 0], ['#7a54b8', 0.8, 1, -1], ['#a684e0', 0.4, 4, -4]]) {
+        g.fillStyle = col; for (const [dx, dy, r] of blobs) circ(x + (dx + ox * r / 10) * s, y + (dy + oy * r / 10) * s, r * k * s);
+      }
+      g.fillStyle = '#d8bcf4'; for (let i = 0; i < 18 * s; i++) g.fillRect(Math.round(x + (((i * 37) % 31) - 15) * s), Math.round(y + (((i * 23) % 25) - 18) * s), 1, 1);
+    };
+    tree(70, 96, 0.55); tree(-2, 92, 0.75); tree(26, 70, 1);
+    // the ground, with fallen jacaranda flowers on one side and spinifex on the other
     g.fillStyle = '#2a1418'; g.fillRect(0, 128, W, 64);
     for (let x = 0; x < W; x += 3) g.fillRect(x, 125 + ((x * 7) % 4), 1, 4);
-    g.fillRect(22, 70, 4, 60); g.fillRect(18, 96, 4, 3); g.fillRect(26, 86, 6, 3);
-    for (const [x, y, r] of [[24, 66, 14], [10, 76, 10], [38, 74, 11], [30, 84, 8], [14, 88, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-    const s = ['koalip', 'frillit', 'platypup'];
-    s.forEach((sp, i) => ctx.drawImage(monSprite(sp, 64), 52 + i * 56, 72 + (((this.t >> 5) + i) & 1)));
+    g.fillStyle = '#6a4a9a'; for (let i = 0; i < 40; i++) { const h = (i * 2654435761) >>> 0; g.fillRect((h >>> 8) % 108, 129 + (h >>> 20) % 12, 2, 1); }
+    g.strokeStyle = '#7a4a2a'; g.beginPath();
+    for (const x of [162, 184, 207, 229, 248]) for (let k = -3; k <= 3; k++) { g.moveTo(x + 0.5, 128); g.lineTo(x + 0.5 + k * 2, 122 + Math.abs(k)); }
+    g.stroke();
+    // a few flowers drifting down from the jacarandas
+    g.fillStyle = '#c8a8f0'; const k = this.t >> 2;
+    for (let i = 0; i < 7; i++) g.fillRect((i * 29 + k) % 118, 58 + (i * 23 + k * 2) % 70, 2, 1);
     const ty = 20;
     g.font = '24px ' + FONT_FAMILY; g.textBaseline = 'top';
     const tw = g.measureText('WILDBOUND').width, tx = Math.round((W - tw) / 2);
@@ -756,10 +751,9 @@ const TitleScene = {
     for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [3, 3], [-2, 2], [2, -2], [-2, -2]]) g.fillText('WILDBOUND', tx + dx, ty + dy);
     const gr = g.createLinearGradient(0, ty, 0, ty + 24); gr.addColorStop(0, '#fff0a8'); gr.addColorStop(0.5, '#f4b840'); gr.addColorStop(1, '#d86a2a');
     g.fillStyle = gr; g.fillText('WILDBOUND', tx, ty);
-    drawTextC('CHAPTER 1: THE SNARE GANG', 128, 52, '#f6e8d0', '#2a1418', FONT_SM);
+    drawTextC('CHAPTER ' + this.chapter, 128, 52, '#f6e8d0', '#2a1418', FONT_SM);
     if (this.prompt && (this.t >> 5) & 1) drawTextC('PRESS Z OR TAP A', 128, 150, '#f6e8d0', '#2a1418');
-    drawTextC('Arrows move  Z confirm  X back  C menu', 128, 172, '#b8a088', null, FONT_SM);
-    drawTextC('An original Aussie creature adventure', 128, 182, '#8a7464', null, FONT_SM);
+    drawTextC('Arrows move  Z confirm  X back  C menu', 128, 176, '#b8a088', null, FONT_SM);
   }
 };
 const IntroScene = {
@@ -774,8 +768,11 @@ const IntroScene = {
     if (this.showPlayer) ctx.drawImage(trainerSprite('player'), 104, 52);
   }
 };
+// chapter 1 and 2 end screens, and the Thylarion screen: a milestone inside Chapter 3 (the post-game).
+// Chapter 3 ends when you're both Champion and the Thylarion's partner: whichever comes
+// second sets `last` and shows THE END (the Hall of Fame screen is in league.js)
 const EndScene = {
-  t: 0,
+  t: 0, last: false,
   update() { this.t++; },
   draw() {
     for (let y = 0; y < H; y++) { const t = y / H; ctx.fillStyle = rgb2hex(Math.round(lerp(18, 58, t)), Math.round(lerp(20, 34, t)), Math.round(lerp(44, 60, t))); ctx.fillRect(0, y, W, 1); }
@@ -788,7 +785,7 @@ const EndScene = {
     G.party.forEach((m, i) => ctx.drawImage(monIcon(m.sp), 128 - G.party.length * 18 + i * 36, 80 + (((this.t >> 4) + i) & 1) * 2));
     drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 122, '#c8c0e0', null, FONT_SM);
     drawTextC(ch3 ? 'The legend walks beside you now.' : ch2 ? 'Crake races north for the Thylarion...' : 'Crake has fled into the outback...', 128, 138, '#f6e8d0', null, FONT_SM);
-    drawTextC(ch3 ? 'THE END' : 'TO BE CONTINUED', 128, 156, '#f4b840', '#2a1418');
+    drawTextC(ch3 ? (this.last ? 'THE END' : 'NEXT: THE RANGER COUNCIL') : 'TO BE CONTINUED', 128, 156, '#f4b840', '#2a1418');
     if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 178, '#b8a8c8', null, FONT_SM);
   }
 };

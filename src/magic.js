@@ -38,7 +38,7 @@ const MAG_AFF = { Spirit: 1.3, Volt: 1.2, Frost: 1.15, Blaze: 1.15, Reef: 1.05, 
 const WRD_AFF = { Spirit: 1.2, Frost: 1.1, Reef: 1.05, Bush: 1.05, Volt: 1.05, Blaze: 1, Sky: 1, Plain: 0.95, Venom: 0.95, Earth: 0.9, Brawl: 0.85 };
 // a few hand tweaks on top of the worked-out values
 const MAGIC_TWEAK = {
-  magswoop: { mag: 8 }, minmirage: { mag: 12 }, australis: { mag: 10 }, skywarden: { mag: 10, wrd: 6 }, hectorus: { mag: 10 },
+  magswoop: { mag: 8 }, minmirage: { mag: 12 }, australis: { mag: 10 },
   ochrelith: { wrd: 10 }, springwarden: { wrd: 8 }, bunyawl: { mag: 10, wrd: 10 }, thylarion: { wrd: 10 }, lunabil: { mag: 8 }
 };
 function giveMagicStats() {

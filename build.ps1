@@ -1,32 +1,51 @@
-# Bundles src/ into single-file builds.
-#   wildbound.html          - full page, double-click to play
-#   dist/artifact.html      - same page as a fragment (no html/head/body tags) for publishing
-# Usage: powershell -ExecutionPolicy Bypass -File build.ps1
+# Builds Wildbound: joins the JavaScript files in src/ into one self-contained page.
+# Usage, from the project folder:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Index]
+#   wildbound.html      the playable game
+#   dist/artifact.html  the same page without the html/head/body skeleton, for publishing as a claude.ai artifact
+#   -Index              also copies wildbound.html over index.html (the name GitHub Pages serves)
+# The script order comes from the <!--SCRIPTS--> ... <!--/SCRIPTS--> block in src/index.html.
+param([switch]$Index)
 $ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot
-$src = Join-Path $root 'src'
+$Root = $PSScriptRoot
+$Src = Join-Path $Root 'src'
 $utf8 = New-Object System.Text.UTF8Encoding $false
-$html = [IO.File]::ReadAllText((Join-Path $src 'index.html'), $utf8)
 
-$order = 'engine', 'gfx', 'data', 'mon', 'maps', 'world', 'battle', 'menus', 'chapter2', 'roster', 'roster3', 'legend', 'routes', 'events', 'league', 'dungeons', 'city', 'magic', 'abilities', 'grit', 'encounters', 'trails', 'hdart', 'hdart3', 'finals', 'main'
-$js = ($order | ForEach-Object {
-    "/* ---- $_.js ---- */`n" + [IO.File]::ReadAllText((Join-Path $src "$_.js"), $utf8)
-  }) -join "`n"
-$js = $js -replace '</script', '<\/script'
+function Read-Lf([string]$Path) { [IO.File]::ReadAllText($Path, $utf8) -replace "`r`n", "`n" }
 
-$start = $html.IndexOf('<!--SCRIPTS-->')
-$end = $html.IndexOf('<!--/SCRIPTS-->') + '<!--/SCRIPTS-->'.Length
-$full = $html.Substring(0, $start) + "<script>`n" + $js + "`n</script>" + $html.Substring($end)
-[IO.File]::WriteAllText((Join-Path $root 'wildbound.html'), $full, $utf8)
+$shell = Read-Lf (Join-Path $Src 'index.html')
+$block = [regex]::Match($shell, '(?s)<!--SCRIPTS-->\n.*?<!--/SCRIPTS-->')
+if (-not $block.Success) { throw 'src/index.html has no <!--SCRIPTS--> ... <!--/SCRIPTS--> block.' }
+$names = @([regex]::Matches($block.Value, '<script src="([^"]+)"></script>') | ForEach-Object { $_.Groups[1].Value })
 
-$h0 = $full.IndexOf('<head>') + 6; $h1 = $full.IndexOf('</head>')
-$b0 = $full.IndexOf('<body>') + 6; $b1 = $full.LastIndexOf('</body>')
-$head = $full.Substring($h0, $h1 - $h0)
-$head = [regex]::Replace($head, '<meta charset="utf-8">\s*', '')
-$head = [regex]::Replace($head, '<meta name="viewport"[^>]*>\s*', '')
-$frag = $head.Trim() + "`n" + $full.Substring($b0, $b1 - $b0).Trim() + "`n"
-New-Item -ItemType Directory -Force (Join-Path $root 'dist') | Out-Null
-[IO.File]::WriteAllText((Join-Path $root 'dist\artifact.html'), $frag, $utf8)
+$missing = @($names | Where-Object { -not (Test-Path (Join-Path $Src $_)) })
+if ($missing.Count) { throw "Missing from src/: $($missing -join ', ')" }
 
-$kb = [math]::Round((Get-Item (Join-Path $root 'wildbound.html')).Length / 1KB)
-Write-Host "Built wildbound.html ($kb KB) and dist/artifact.html"
+# All files share one scope, so a top-level const/let/class declared in two files stops the whole game loading.
+$seen = @{}
+$sb = New-Object System.Text.StringBuilder
+[void]$sb.Append("<script>`n")
+foreach ($n in $names) {
+  $code = Read-Lf (Join-Path $Src $n)
+  foreach ($m in [regex]::Matches($code, '(?m)^(?:const|let|class)\s+(\w+)')) {
+    $id = $m.Groups[1].Value
+    if ($seen.ContainsKey($id) -and $seen[$id] -ne $n) { Write-Warning "'$id' is declared at top level in both $($seen[$id]) and $n" }
+    else { $seen[$id] = $n }
+  }
+  [void]$sb.Append("/* ---- $n ---- */`n").Append($code).Append("`n")
+}
+[void]$sb.Append('</script>')
+
+$page = $shell.Substring(0, $block.Index) + $sb.ToString() + $shell.Substring($block.Index + $block.Length)
+$out = Join-Path $Root 'wildbound.html'
+[IO.File]::WriteAllText($out, $page, $utf8)
+
+# claude.ai artifacts get their own document skeleton, so drop ours
+$skeleton = @('<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">',
+  '</head>', '<body>', '</body>', '</html>')
+$artifact = (($page -split "`n") | Where-Object { $skeleton -notcontains $_ }) -join "`n"
+New-Item -ItemType Directory -Force (Join-Path $Root 'dist') | Out-Null
+[IO.File]::WriteAllText((Join-Path $Root 'dist\artifact.html'), $artifact, $utf8)
+
+if ($Index) { Copy-Item $out (Join-Path $Root 'index.html') -Force }
+"Built wildbound.html from $($names.Count) files ({0:N0} KB)" -f ((Get-Item $out).Length / 1KB)

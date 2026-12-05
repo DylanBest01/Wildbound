@@ -23,13 +23,28 @@ Phones and tablets get on-screen buttons.
 
 ## What's in the game
 
-- 202 Wildlings in 11 types, with 24 three-stage evolution lines. Every Wildling has its own ability.
+- 205 Wildlings in 11 types, with 24 three-stage evolution lines and seven rare pseudo-legendary lines. Every Wildling has its own ability, and the Field Journal follows a fixed regional order.
 - **Grit**: a small energy pool that moves spend instead of PP. Breathers, Brace, Dig Deep and All-In moves are all ways to manage it.
 - Magic and Warding stats alongside Attack and Defence.
-- Eight Lodges, story events between every town, side trails with puzzles, three dungeons, and ranger tools for backtracking.
+- Eight Lodges, story events between every town, side trails with puzzles, dungeons, and ranger tools for backtracking.
+- A region map (**MAP** in the menu): an atlas of the Southern Reach with red markers for cities, yellow for towns and purple for landmarks. Steer the ring over it with the arrow keys, or tap a marker, to see what's there.
+- The **Sky Whistle**, from Leader Corella with the Wing Badge. Choose **FLY** in the menu anywhere outdoors to fly to a town you've already visited, landing outside its Ranger Station. It can't reach you in caves or buildings, and at key story moments it only flies you close by.
+- A Snare Gang story that crosses the Great Divide three times and ends on Divide Peak, where Crake chains the three Keepers of the seasons to wake a legend.
 - Trainers who patrol their routes: they walk square loops, pace back and forth, or keep lookout.
-- The Ranger Council and Champion, a Hall of Fame, and post-game areas with two legendary finales.
+- The Ranger Council and Champion, a Hall of Fame, and post-game areas with the three Keepers, the Bunyawl and the Thylarion to find.
 - Original music for every area and battle type.
+
+## The starters
+
+![The three starter lines, each from its first stage to its final form](screenshots/starters.png)
+
+You pick one of three partners at the start of the game. Each line has a look of its own from the first stage, and that look grows as it evolves:
+
+| Line | Types | What to look for |
+|---|---|---|
+| Koalip → Gumbark (Lv 16) → Eucalorn (Lv 32) | Bush, then Bush/Earth | A collar of gum leaves, and a sprout that branches into twigs, then into gum-tree antlers in leaf and blossom. Eucalorn stands guard in a pool of blue eucalyptus haze, gripping a gum-branch staff. |
+| Frillit → Cindrill (Lv 16) → Pyrofrill (Lv 34) | Blaze, then Blaze/Brawl | A frill round the neck that opens like a ring of flame. Cindrill sprints on its hind legs; Pyrofrill lunges low over scorched ground with its claws dug in. |
+| Platypup → Plashbill (Lv 16) → Torrentypus (Lv 32) | Reef, then Reef/Venom | A curl of water on the head that grows into a crest, then a mane of river water, plus glowing sense-spots on the bill and venom spurs. Torrentypus stands in the river raising a water orb. |
 
 ## Project layout
 
@@ -40,6 +55,7 @@ Phones and tablets get on-screen buttons.
 | `src/` | Source code: `index.html` (page shell and styles) and the game's JavaScript files. |
 | `build.ps1` | Joins `src/` into `wildbound.html` (and `dist/artifact.html`, which isn't kept in the repo). |
 | `serve.ps1` | Optional tiny local web server for testing. |
+| `screenshots/` | Images used in this README. |
 | `jukebox/` | Wildbound Jukebox: plays every track in the game. `jukebox.html` is ready to open; `build_jukebox.pl` rebuilds it from `jukebox.src.html` and the game's music code. |
 
 ## Building
@@ -49,10 +65,10 @@ All the JavaScript files in `src/` are joined, in a fixed order, into one `<scri
 From the project folder, in PowerShell:
 
 ```powershell
-.\build.ps1
+.\build.ps1 -Index
 ```
 
-Then copy `wildbound.html` over `index.html` before committing.
+`-Index` also copies `wildbound.html` over `index.html`, so the Pages copy stays current. Without it, copy the file over yourself before committing.
 
 ## Notes
 

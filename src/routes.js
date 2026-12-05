@@ -177,6 +177,7 @@ const EXTRA_ROUTES = [
       await say('Something is thrashing about in the grass beside the track...');
       faceTo(World.player, q); cry('quokkit');
       await say('A Quokkit is caught in a wire snare! It\'s too frightened to move.');
+      await walkUpTo(q);
       await say('You kneel down and carefully work the wire loose...');
       sfx('heal'); await wait(20);
       await say('The Quokkit is free! It flashes you an enormous grin, then hops off into the bush.');
@@ -189,8 +190,8 @@ const EXTRA_ROUTES = [
   { id: 'foothills', name: 'Galah Foothills', theme: 'forest', bg: 'forest', music: 'forest', seed: 202, lv: [7, 9], from: 'woods', to: 'galah',
     extras: ['sugaspark', 'numbling'], items: [['tonic', 2], ['charm', 3], ['balm', 1]],
     trainers: [
-      { cls: 'Hiker', name: 'Bluey', look: 'hiker', before: 'Bluey: These hills are steep, but my Wildlings are steeper! ...That didn\'t come out right.', win: 'Bluey: All downhill from here.', post: 'Bluey: Galah Heights is just over the rise. Leader Corella trains Sky Wildlings.' },
-      { cls: 'Lodge Trainee', name: 'Rosie', look: 'gymA', before: 'Rosie: I train at the Galah Lodge! Corella says I need more practice. You\'ll do!', win: 'Rosie: More practice it is...', post: 'Rosie: Tip for the Lodge: Volt moves zap Sky Wildlings right out of the air.' }
+      { cls: 'Hiker', name: 'Bluey', look: 'hiker', before: 'Bluey: These hills are steep, but my Wildlings are steeper! ...That didn\'t come out right.', win: 'Bluey: All downhill from here.', post: 'Bluey: Galah Heights is just over the rise. Leader Myrtle trains Bush Wildlings.' },
+      { cls: 'Lodge Trainee', name: 'Rosie', look: 'gymA', before: 'Rosie: I train at the Galah Lodge! Myrtle says I need more practice. You\'ll do!', win: 'Rosie: More practice it is...', post: 'Rosie: Tip for the Lodge: fire and wings cut right through Bush Wildlings. The Fluttles round here flap up a good gust!' }
     ],
     beat: { flag: 'beatRadio', async run() {
       const p = World.player;
@@ -268,15 +269,16 @@ const EXTRA_ROUTES = [
       { cls: 'Botanist', name: 'Hazel', look: 'botanist', before: 'Hazel: Mind the strangler figs! And mind my Wildlings!', win: 'Hazel: Pruned right back to the stump.', post: 'Hazel: Some of these fig trees are older than Fernvale itself.' },
       { cls: 'Bushwalker', name: 'Kai', look: 'hiker', before: 'Kai: It\'s so dark under the canopy I nearly walked right past you. Battle?', win: 'Kai: Lost in the leaves.', post: 'Kai: Cassowlets follow their dads everywhere. Don\'t get between them.' }
     ],
+    // Fernvale's Lodge Leader is Corella now (the flag keeps its old name so older saves still remember this beat)
     beat: { flag: 'beatMyrtle', async run() {
-      const m = spawnNear('myrtleG', { look: 'myrtle' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
+      const m = spawnNear('corellaG', { look: 'corella' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
       await approach(m);
-      await say('Myrtle: Shh. Come and look at this old fig tree with me.');
-      await say('Myrtle: The Snare Gang had their saws in a fig just like it on the Rainforest Walk. This one\'s eight hundred years old, and hundreds of Wildlings live in it.');
-      await say('Myrtle: I look after the Canopy Lodge in Fernvale, and this forest too. I hear you\'ve been giving the Snare Gang a hard time.');
-      await gift('super', 2, 'Myrtle: Take these, for the road. {P} received 2 Super Tonics!');
-      await say('Myrtle: Come and see me at the Lodge when you\'re ready. I won\'t go easy on you.');
-      await vanish('myrtleG');
+      await say('Corella: Shh. Look up, into the old fig tree. See them?');
+      await say('Corella: The Snare Gang had their saws in a fig just like it on the Rainforest Walk. This one\'s eight hundred years old, and half the birds in the forest nest in it.');
+      await say('Corella: I\'m Corella. I look after the Canopy Lodge in Fernvale, and this forest too. I hear you\'ve been giving the Snare Gang a hard time.');
+      await gift('super', 2, 'Corella: Take these, for the road. {P} received 2 Super Tonics!');
+      await say('Corella: Come and see me at the Lodge when you\'re ready. I won\'t go easy on you.');
+      await vanish('corellaG');
       G.flags.beatMyrtle = true;
     } } },
 

@@ -93,7 +93,7 @@ ART.thylarion = (p) => {
   for (const [x, y] of [[44, 6], [61, 12], [60, 44]]) p.star(x, y, 1.8, '#ffffff');
 };
 TRAINERS.crake3 = { cls: 'Ex-Boss', name: 'Crake', look: 'boss', money: 250, leader: true, music: 'crake', items: ['super', 'super'],
-  team: [['stingulus', 51], ['devilash', 52], ['crocodread', 52, ['rampage', 'riptide', 'burrowbash', 'stare']], ['boomeroo', 54, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
+  team: [['stingulus', 51], ['devilash', 52], ['gibberfang', 52], ['boomeroo', 54, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
   win: 'Crake: No... not now... not when I\'m this close!' };
 
 MAPS.gorge = {
@@ -115,7 +115,7 @@ MAPS.gorge = {
     { id: 'gorgeranger', x: 12, y: 15, dir: 'left', look: 'ranger', cond: () => G.flags.thylarion,
       text: ['Ranger: The rangers are making Ancient Gorge a protected sanctuary, thanks to you. No snares will ever come here again.'] }
   ],
-  triggers: [{ x: 9, y: 12, w: 6, h: 1, cond: () => !G.flags.gorgeCrake, run: () => gorgeEvent() }]
+  triggers: [{ x: 6, y: 11, w: 10, h: 1, cond: () => !G.flags.gorgeCrake, run: () => gorgeEvent() }]
 };
 
 /* Retired Wildlings: the mallee fowl, fairy-wren, lorikeet, budgie, willie wagtail,
@@ -184,9 +184,10 @@ function clearGorgeCast() { for (const id of ['crakeG', 'kitA', 'kitB', 'duskG']
 
 async function gorgeEvent() {
   const p = World.player;
-  const c = World.addEnt({ id: 'crakeG', x: 11, y: 5, dir: 'up', look: 'boss' });
-  World.addEnt({ id: 'kitA', x: 9, y: 5, dir: 'up', mon: 'thylakit', still: true });
-  World.addEnt({ id: 'kitB', x: 13, y: 5, dir: 'up', mon: 'thylakit', still: true });
+  // staged a few rows up from the trigger so Crake and the cages are on screen when he starts shouting
+  const c = World.addEnt({ id: 'crakeG', x: 11, y: 7, dir: 'up', look: 'boss' });
+  World.addEnt({ id: 'kitA', x: 9, y: 7, dir: 'up', mon: 'thylakit', still: true });
+  World.addEnt({ id: 'kitB', x: 13, y: 7, dir: 'up', mon: 'thylakit', still: true });
   Sound.play('boss');
   await wait(20);
   await say('Crake: Come out! I know you\'re in there! I kept a few of your little descendants back from the docks. Can\'t you hear them crying?');
@@ -224,21 +225,27 @@ async function gorgeEvent() {
   sfx('hit'); Game.shake = 20; await wait(20);
   cry('thylarion'); await wait(30);
   await say('The Thylarion tears through Crake\'s snare like wet paper!');
+  await say('Far away, three answering cries roll across the Reach: rain over the Lagoon, a hot wind off the salt, a crackle of fire from Ashen Heart.');
   await say('Crake: Wh-why won\'t it obey?! I gave up everything for this!');
   await say('Dusk: Because it was never yours to take.');
   await say('The Thylarion bares its fangs. Crake turns and runs, straight into the rangers waiting at the gorge mouth!');
   await fadeOut(16); World.removeEnt('crakeG'); await fadeIn(16);
   await say('Dusk: I\'ll get these Thylakits out of their cages.');
-  await fadeOut(12); World.removeEnt('kitA'); World.removeEnt('kitB'); await fadeIn(12);
+  await fadeOut(12); World.removeEnt('kitA'); await fadeIn(12);
   await say('The freed Thylakits bolt off into the red dust... except one, which trots straight back to you.');
+  const kb = World.ent('kitB');
+  if (kb) await approach(kb);
   await say('The Thylakit sniffs your hand and wags its stiff striped tail.');
-  if (await ask('Take the Thylakit with you?') === 0) {
+  const takeKit = await ask('Take the Thylakit with you?') === 0;
+  World.removeEnt('kitB');
+  if (takeKit) {
     const where = giveMon(makeMon('thylakit', 42));
     await Sound.jingle('j_item');
     await say(where === 'party' ? 'The Thylakit joined your team!' : 'Your party is full, so the Thylakit was sent to the Sanctuary.');
     if (where !== 'party') await sanctuaryHint(say);
   } else await say('The Thylakit gives a happy yip and runs off after the others.');
   faceTo(dk, p); faceTo(p, dk);
+  await say('Dusk: The old rangers\' tellings say the Three keep the seasons turning, and under the seasons sleeps the first age. When Crake chained them on Divide Peak, he rang the bell that woke it.');
   await say('Dusk: See that? The Thylarion is watching you. Not Crake. You.');
   await say('Dusk: I think it wants to see what you\'re made of. Go on, Grand Ranger. I\'ll tell Banksia what happened here.');
   await fadeOut(12); World.removeEnt('duskG'); await fadeIn(12);
@@ -260,16 +267,20 @@ async function thylarionTalk() {
     await say('Banksia: {P}! Dusk told me everything. And you BONDED with the Thylarion? I can hardly believe it!');
     await say('Banksia: I finished going through the old records. Its real family are the pouched grazers, like Wombit and Koalip. It\'s named for its pouch, same as the Thylakit. That\'s all they share.');
     await say('Banksia: Crake chased the wrong family tree for years. Every Thylakit he snared is free now, and he\'s behind bars for good.');
+    await say('Banksia: And the old rangers\' tellings finally make sense. The Three keep the seasons. The Thylarion is the first age, from before there were seasons at all. And now it walks with you.');
     await say('Banksia: Look after that Thylarion, Legend Ranger. It chose you.');
+    // a Chapter 3 milestone; it's the end of the game only if you're already the Champion
+    const last = !!G.flags.champion;
     await fadeOut(40);
     const prev = Game.scene;
-    Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 3; Sound.play('ending');
+    Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 3; EndScene.last = last; Sound.play('ending');
     await fadeIn(40);
     await waitPress();
     await fadeOut(30);
     Game.scene = prev; Sound.play(MAPS[World.id].music);
     await fadeIn(30);
-    await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+    if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+    else await say('One journey is left: the Ranger Council waits on Ranger\'s Summit, high in the Snowy Mountains. Beat them all to become Champion!');
   } else if (res === 'win') {
     await say('The Thylarion staggers back into the shadows of its den... but you can still feel its eyes on you. It is waiting for you to try again.');
   } else if (res === 'run') {

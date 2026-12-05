@@ -39,7 +39,7 @@ Object.assign(MOVE_INFO, {
 });
 
 addSpecies([
-  ['rangling', { name: 'Rangling', types: ['Brawl'], base: { hp: 44, atk: 56, def: 40, spd: 62 }, evo: [20, 'wallarang'], art: ['boomerang', 0], catch: 130, xp: 64,
+  ['rangling', { name: 'Rangling', types: ['Brawl'], base: { hp: 44, atk: 56, def: 40, spd: 62 }, evo: [25, 'wallarang'], art: ['boomerang', 0], catch: 130, xp: 64,
     learn: L(1, 'jab', 1, 'stare', 6, 'quickhop', 10, 'rangback', 15, 'tailkick', 20, 'swoop', 26, 'flockrush', 32, 'starpunch', 38, 'dartdive', 44, 'skystrike'),
     dex: 'It carries a little boomerang everywhere and practises throwing it all day. Most throws end with it hopping off to fetch it.' }],
   ['wallarang', { name: 'Wallarang', types: ['Brawl', 'Sky'], base: { hp: 62, atk: 80, def: 56, spd: 86 }, evo: [36, 'crescentail'], art: ['boomerang', 1], catch: 60, xp: 140,
@@ -282,11 +282,11 @@ async function bunyawlTalk() {
 }
 (function bunyawlLair() {
   const B = MAPS.billabong;
-  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.crakeFinal && !G.flags.bunyawl, talk: () => bunyawlTalk() });
+  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.crakeFinal && G.flags.badge8 && !G.flags.bunyawl, talk: () => bunyawlTalk() });
   const lady = B.npcs.find(n => n.id === 'pondlady');
   if (lady) {
     const old = lady.text;
-    lady.text = () => !G.flags.crakeFinal ? old
+    lady.text = () => !(G.flags.crakeFinal && G.flags.badge8) ? old
       : G.flags.bunyawl ? ['The booming has stopped. I almost miss it. Almost.']
         : ['Something huge has been booming in the billabong at night. The old folk say it\'s the Bunyawl, the spirit of the water.', 'If you\'re brave, stand on the bank and see what comes up.'];
   }
@@ -445,7 +445,7 @@ Object.assign(MOVE_INFO, {
   turbinespin: 'Spins its blades into a crackling blur and slams into the foe.'
 });
 addSpecies([
-  ['billet', { name: 'Billet', types: ['Blaze'], base: { hp: 48, atk: 54, def: 56, spd: 44 }, evo: [32, 'billyblaze'], art: ['billy', 0], catch: 120, xp: 68,
+  ['billet', { name: 'Billet', types: ['Blaze'], base: { hp: 48, atk: 54, def: 56, spd: 44 }, evo: [37, 'billyblaze'], art: ['billy', 0], catch: 120, xp: 68,
     learn: L(1, 'bump', 1, 'hunker', 6, 'embersp', 11, 'heathaze', 16, 'flashhop', 21, 'frillflare', 26, 'billyboil', 32, 'cinderrush', 38, 'kilnheat', 44, 'inferno'),
     dex: 'A dented billy can that hops around old campsites on charred-stick legs, rattling its lid. Whatever is brewing inside smells of smoke and gum leaves.' }],
   ['billyblaze', { name: 'Billyblaze', types: ['Blaze'], base: { hp: 82, atk: 96, def: 88, spd: 66 }, art: ['billy', 1], catch: 45, xp: 195, mystic: '#ffb060',

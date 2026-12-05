@@ -5,12 +5,14 @@
    ========================================================= */
 async function titleFlow() {
   Game.playing = false;
+  // the title shows the chapter the saved game is in: 2 after Crake is driven off at Opal Ridge, 3 once he's beaten on Divide Peak and you're a Grand Ranger
+  const save = loadSave(), F = save ? save.flags || {} : {};
+  TitleScene.chapter = F.crakeFinal && F.badge8 ? 3 : F.boss ? 2 : 1;
   Game.scene = TitleScene; TitleScene.prompt = true;
   Sound.play('title');
   Game.fadeA = 1; await fadeIn(30);
   await waitPress();
   TitleScene.prompt = false;
-  const save = loadSave();
   for (;;) {
     const opts = save ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
     const r = await choose(opts, { x: 128 - 54, y: 140, w: 108, cancel: null });

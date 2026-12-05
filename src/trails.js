@@ -16,7 +16,7 @@
    ========================================================= */
 
 /* --- tiles ------------------------------------------------------------------- */
-Object.assign(TILE, { '$': {}, '!': { walk: 1 }, '|': {}, '/': { walk: 1 }, '-': {}, '?': {} });
+Object.assign(TILE, { '$': {}, '!': { walk: 1 }, '|': {}, '/': { walk: 1 }, '6': {}, '?': {} });   // 6 is the fence rail ('-' is the checkered Lodge floor)
 const TRAIL_DRAW = {
   // lantana: a prickly green thicket dotted with pink, orange and yellow flower heads
   '$'(R) {
@@ -42,8 +42,8 @@ const TRAIL_DRAW = {
     R(0, 2, 3, 12, '#5a3e22'); R(13, 2, 3, 12, '#5a3e22'); R(0, 1, 3, 1, '#7a5a34'); R(13, 1, 3, 1, '#7a5a34');
     R(12, 3, 1, 10, '#b8884e'); R(11, 4, 1, 8, '#d8a868');
   },
-  // a post-and-rail fence
-  '-'(R) {
+  // a post-and-rail fence (tile 6: '-' is already the checkered floor of the Storm Lodge, the Reach Museum and the Champion's Chamber)
+  '6'(R) {
     R(0, 12, 16, 2, 'rgba(0,0,0,0.18)'); R(2, 3, 2, 11, '#5a3e22'); R(10, 3, 2, 11, '#5a3e22');
     R(0, 5, 16, 2, '#9a7044'); R(0, 5, 16, 1, '#c89a5e'); R(0, 9, 16, 2, '#9a7044'); R(0, 9, 16, 1, '#c89a5e');
   },
@@ -145,7 +145,11 @@ function openSide(routeId, side, gy, toMap, arrive, lantana) {
   if (gy < 1 || gy + 1 > H - 2) return null;
   const L = side === 'left', ex = L ? 0 : W - 1, ix = L ? 1 : W - 2, step = L ? 1 : -1;
   for (const y of [gy, gy + 1]) for (let x = ex; x >= 0 && x < W && g[y][x] !== '='; x += step) g[y][x] = '=';
-  if (lantana) { g[gy][ix + step] = '$'; g[gy + 1][ix + step] = '$'; }
+  if (lantana) {
+    g[gy][ix + step] = '$'; g[gy + 1][ix + step] = '$';
+    // an item the route already had where the thicket now grows moves one step back onto the track
+    for (const it of M.items || []) if (it.x === ix + step && (it.y === gy || it.y === gy + 1)) it.x += step;
+  }
   M.rows = g.map(r => r.join(''));
   arrive.forEach(([tx, ty], i) => M.warps.push({ x: ex, y: gy + i, to: toMap, tx, ty, dir: L ? 'left' : 'right' }));
   return [[ix, gy], [ix, gy + 1]];
@@ -248,7 +252,7 @@ TRAINERS.beatYardGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', mone
 {
   const g = trGrid(24, 22, 'R');
   trBox(g, 1, 1, 22, 20, '.');
-  for (const y of [5, 9, 14]) trBox(g, 1, y, 22, y, '-');
+  for (const y of [5, 9, 14]) trBox(g, 1, y, 22, y, '6');
   trBox(g, 0, 2, 12, 3, '='); trBox(g, 11, 3, 11, 4, '=');
   trBox(g, 11, 6, 11, 8, '='); trBox(g, 11, 10, 11, 13, '=');
   trBox(g, 0, 18, 12, 19, '='); trBox(g, 11, 15, 11, 17, '=');
@@ -358,7 +362,7 @@ async function storyMo() {
 {
   const g = trGrid(24, 22, 'T');
   trBox(g, 1, 1, 22, 5, '.');                                    // the hatchery
-  trBox(g, 1, 6, 22, 6, '-'); trBox(g, 1, 7, 22, 8, '.'); trBox(g, 1, 9, 22, 9, '-');   // the croc fences
+  trBox(g, 1, 6, 22, 6, '6'); trBox(g, 1, 7, 22, 8, '.'); trBox(g, 1, 9, 22, 9, '6');   // the croc fences
   trBox(g, 1, 10, 22, 11, '.');
   trBox(g, 1, 12, 22, 12, '~');                                  // a tidal channel
   trBox(g, 1, 13, 22, 20, '.');                                  // the mudflats
@@ -435,13 +439,7 @@ async function storyFerris() {
 }
 
 /* --- wild Wildlings on the trails ---------------------------------------------- */
-Object.assign(ENC_TABLE, {
-  wattlegully: [[16, 19], 'spearling', 'kookit', 'joeling', 'skinklet', 'glintseed'],
-  stockyard: [[22, 25], 'soaklet', 'emulet', 'antick', 'bilbit', 'ochrelet'],
-  stormgorge: [[27, 30], 'cumulet', 'chirrup', 'glintle', 'stickle', 'pteroo'],
-  croccrossing: [[34, 37], 'snapling', 'mudnip', 'neckling', 'flipup', 'raylet'],
-  basaltsteps: [[40, 43], 'kindlet', 'termound', 'goldig', 'billet', 'auralet']
-});
+// the trails' tables live in encounters.js; apply them now the trail maps exist
 applyEncTables();
 
 /* --- the region map: each trail is a dot on a little side road ------------------- */

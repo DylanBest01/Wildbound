@@ -61,6 +61,8 @@ canvas {
   border-radius: 6px;
   outline: none;
 }
+/* a touch more colour across the whole game */
+#game { filter: saturate(1.22) contrast(1.04); }
 #hint {
   margin: 0; font-size: 8px; line-height: 2; color: var(--muted);
   text-align: center; letter-spacing: .5px; max-width: 100%;
@@ -2589,7 +2591,8 @@ function itemIcon(id) {
     p.b(8, 10, 6.5, 4.5, '#8a5a2a'); p.b(8, 9.5, 6, 4, '#c88a48'); p.b(7, 8, 3.5, 2, '#e0aa64');
     p.ln([6, 7, 10, 11], 0.8, '#7a4a20'); p.ln([10, 7, 6, 11], 0.8, '#7a4a20'); p.r(4, 8, 1, 1, '#f4ecdc'); p.r(11, 6, 1, 1, '#f4ecdc'); p.r(8, 6, 1, 1, '#f4ecdc');
   } else if (id === 'badge') {
-    p.p([8, 1, 15, 6, 13, 14, 3, 14, 1, 6], '#e8b030'); p.p([8, 4, 12, 7, 11, 12, 5, 12, 4, 7], '#f8e070'); p.p([5, 9, 8, 6, 12, 7, 8, 10], '#f0f0f0');
+    // the Leaf Badge, from Myrtle's Bush Lodge at Galah Heights
+    p.e(8, 8, 5, 7.5, '#3a9a3a', 0.6); p.e(8, 8, 3.5, 6, '#7ad86a', 0.6); p.ln([4, 13, 12, 3], 1, '#2a6a2a');
   } else if (id === 'badge2') {
     p.p([8, 1, 14, 9, 12, 14, 4, 14, 2, 9], '#3a88d8'); p.p([8, 4, 11, 9, 10, 12, 6, 12, 5, 9], '#8ad8ff'); p.ln([4, 10, 6, 8, 8, 10, 10, 8, 12, 10], 1, '#ffffff');
   } else if (id === 'badge3') {
@@ -3151,7 +3154,7 @@ const SPECIES = {
   thornmoloch: { name: 'Thornmoloch', types: ['Earth', 'Blaze'], base: { hp: 72, atk: 84, def: 92, spd: 58 }, art: ['devil', 1], catch: 55, xp: 176,
     learn: [[1, 'digclaw'], [1, 'heathaze'], [7, 'sandblast'], [12, 'embersp'], [17, 'spikeroll'], [22, 'cinderrush'], [26, 'burrowbash']],
     dex: 'Each thorn holds a glowing desert gem. On hot nights the red sand around it shimmers like embers.' },
-  bilbit: { name: 'Bilbit', types: ['Plain'], base: { hp: 46, atk: 46, def: 40, spd: 60 }, evo: [22, 'lunabil'], art: ['bilby', 0], catch: 130, xp: 66,
+  bilbit: { name: 'Bilbit', types: ['Plain'], base: { hp: 46, atk: 46, def: 40, spd: 60 }, evo: [25, 'lunabil'], art: ['bilby', 0], catch: 130, xp: 66,
     learn: [[1, 'bump'], [1, 'grin'], [6, 'digclaw'], [10, 'quickhop'], [16, 'bowlover'], [22, 'moonbeam']],
     dex: 'Only comes out at night, listening for food with its huge ears. It digs spiral burrows in the red sand.' },
   lunabil: { name: 'Lunabil', types: ['Plain'], base: { hp: 76, atk: 80, def: 66, spd: 94 }, art: ['bilby', 1], catch: 55, xp: 175,
@@ -3204,15 +3207,17 @@ const TRAINERS = {
     win: 'Grunt: Strewth! Beaten by a junior ranger...' },
   rival2: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 30, team: () => [['quokkit', 9], [G.rivalStarter, 12]],
     win: 'Jarrah: Argh! Again?!' },
-  g1: { cls: 'Lodge Ranger', name: 'Pip', look: 'gymA', money: 20, sight: 7, team: [['swooplet', 9], ['swooplet', 10]],
-    before: 'Pip: You\'ll have to fly past me to reach Leader Corella!', win: 'Pip: Grounded...',
-    post: 'Pip: Corella\'s Swooplet hits hard. Bring something that zaps!' },
-  g2: { cls: 'Lodge Ranger', name: 'Tess', look: 'gymB', money: 22, sight: 7, team: [['kookit', 10], ['kookit', 11]],
-    before: 'Tess: Hear that? My Kookits are already laughing at you!', win: 'Tess: Nobody\'s laughing now.',
-    post: 'Tess: Leader Corella is just ahead. Good luck!' },
-  leader: { cls: 'Leader', name: 'Corella', look: 'corella', money: 70, leader: true, items: ['tonic'],
-    team: [['kookit', 11, ['peck', 'cackle', 'winggust', 'quickhop']], ['swooplet', 13, ['swoop', 'winggust', 'quickhop', 'stare']]],
-    win: 'Corella: What a flight! You stayed grounded when it counted.' },
+  // Lodge 1, Galah Heights: Leader Myrtle and her Bush Wildlings
+  g1: { cls: 'Lodge Ranger', name: 'Pip', look: 'gymA', money: 20, sight: 7, team: [['chrysalim', 9], ['stickle', 10]],
+    before: 'Pip: You\'ll have to cut through the scrub to reach Leader Myrtle!', win: 'Pip: Trampled flat...',
+    post: 'Pip: Myrtle\'s Wildlings soak up water like the desert after rain. Bring something that burns or flies!' },
+  g2: { cls: 'Lodge Ranger', name: 'Tess', look: 'gymB', money: 22, sight: 7, team: [['coilet', 10], ['fronglet', 11]],
+    before: 'Tess: Hear that rustling? My Wildlings are hiding in the leaves!', win: 'Tess: Pruned right back.',
+    post: 'Tess: Leader Myrtle is just ahead. Good luck!' },
+  leader: { cls: 'Leader', name: 'Myrtle', look: 'myrtle', money: 70, leader: true, items: ['tonic'],
+    // Didgelet is Bush/Earth: its Earth moves keep a Blaze starter honest, and Blaze only hits it for normal damage
+    team: [['didgelet', 11, ['leafflick', 'mudsplash', 'rumbledrone', 'hunker']], ['cassowlet', 13, ['leafflick', 'jab', 'peck', 'stare']]],
+    win: 'Myrtle: Beautiful. You stood your ground like an old gum tree.' },
   r3a: { cls: 'Surfer', name: 'Lani', look: 'surfer', money: 20, sight: 3, team: [['swooplet', 13], ['pipguin', 14]],
     before: 'Lani: Surf\'s flat today, so let\'s battle instead!', win: 'Lani: Wiped out!',
     post: 'Lani: Pipguins hang around the rock pools. Cutest little things.' },
@@ -3688,19 +3693,19 @@ const MAPS = {
     ],
     buildings: [
       { type: 'station', x: 3, y: 2, to: ['stationG', 5, 7] },
-      { type: 'lodge', x: 14, y: 2, to: ['lodge', 5, 14] },
+      { type: 'lodge', x: 14, y: 2, roof: '#5a8a3a', emblem: 'leaf', to: ['lodge', 5, 14] },
       { type: 'house', x: 3, y: 11, roof: '#b85a3a', to: ['ghouse', 4, 5] }
     ],
     warps: [
       { x: 10, y: 21, to: 'woods', tx: 10, ty: 1 }, { x: 11, y: 21, to: 'woods', tx: 11, ty: 1 },
       { x: 23, y: 15, to: 'route3', tx: 1, ty: 8 }, { x: 23, y: 16, to: 'route3', tx: 1, ty: 9 }
     ],
-    signs: { '13,7': 'GALAH HEIGHTS LODGE\nLeader: Corella\nThe sky-high ranger!', '13,9': 'GALAH HEIGHTS\nWhere the red cliffs meet the sky.' },
+    signs: { '13,7': 'GALAH HEIGHTS LODGE\nLeader: Myrtle\nThe heart of the bush!', '13,9': 'GALAH HEIGHTS\nWhere the red cliffs meet the sky.' },
     npcs: [
       { id: 'jarrah2', x: 11, y: 12, dir: 'down', look: 'rival', cond: () => !G.flags.rival2 },
-      { id: 'gold', x: 7, y: 10, dir: 'down', look: 'old', text: ['Sky Wildlings hate Volt attacks. Earth moves hardly touch them, though.'] },
+      { id: 'gold', x: 7, y: 10, dir: 'down', look: 'old', text: ['Bush Wildlings wilt under Blaze, Sky and Venom moves. Reef and Earth moves hardly touch them, though.'] },
       { id: 'ghiker', x: 19, y: 17, dir: 'left', look: 'hiker', wander: true, text: ['The galahs here are so loud I can hear them in my sleep.'] },
-      { id: 'gkid', x: 16, y: 10, dir: 'down', look: 'kid', wander: true, text: () => G.flags.badge1 ? ['You beat Corella?! You\'re my hero!'] : ['Leader Corella can make a Swooplet hit harder than a Boxaroo!'] },
+      { id: 'gkid', x: 16, y: 10, dir: 'down', look: 'kid', wander: true, text: () => G.flags.badge1 ? ['You beat Myrtle?! You\'re my hero!'] : ['Leader Myrtle\'s Cassowlet kicks harder than a Boxaroo!'] },
       { id: 'eastranger', x: 21, y: 17, dir: 'up', look: 'ranger', text: () => G.flags.badge1
         ? ['Ranger: The Saltbush Trail runs east along the coast to Coral Cove. Safe travels!']
         : ['Ranger: The coast road east is for badge holders only. Rockfalls, Snare Gang... it\'s rough out there.'] }
@@ -3726,41 +3731,42 @@ const MAPS = {
     warps: [{ x: 4, y: 6, to: 'galah', tx: 5, ty: 15, dir: 'down' }],
     npcs: [{ id: 'gnan', x: 6, y: 3, dir: 'left', look: 'oldlady', talk: async () => {
       if (!G.flags.giftGH) {
-        await say('Nan: Off to face Corella? You\'ll want something stronger than a Gum Tonic.');
+        await say('Nan: Off to face Myrtle? You\'ll want something stronger than a Gum Tonic.');
         G.flags.giftGH = true; addItem('super', 2); await Sound.jingle('j_item'); await say('{P} got 2 Super Tonics!');
-      } else await say('Nan: Corella\'s my granddaughter, you know. Don\'t tell her I helped you!');
+      } else await say('Nan: Myrtle\'s my granddaughter, you know. Don\'t tell her I helped you!');
     } }]
   },
   lodge: {
-    name: 'Galah Heights Lodge', indoor: true, music: 'lodge', bg: 'lodge',
+    // Lodge 1 is the Bush Lodge: timber floor, rows of potted scrub, and a scrubby green battle backdrop
+    name: 'Galah Heights Lodge', indoor: true, music: 'lodge', bg: 'scrub',
     rows: [
       'wwwWwwwWwww',
-      'XggggGggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'gGgggggggGg',
-      'ggggggggggg',
-      'gggggMggggg'
+      'p____p____p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      '_p_______p_',
+      '___________',
+      '_____M_____'
     ],
     warps: [{ x: 5, y: 15, to: 'galah', tx: 17, ty: 8, dir: 'down' }],
     npcs: [
-      { id: 'corella', x: 5, y: 2, dir: 'down', look: 'corella', talk: () => corellaTalk() },
+      { id: 'myrtle', x: 5, y: 2, dir: 'down', look: 'myrtle', talk: () => myrtleTalk() },
       { id: 'pip', x: 2, y: 10, dir: 'right', look: 'gymA', trainer: 'g1', sight: 7 },
       { id: 'tess', x: 8, y: 6, dir: 'left', look: 'gymB', trainer: 'g2', sight: 7 },
       { id: 'guide', x: 7, y: 14, dir: 'left', look: 'guide', text: () => G.flags.badge1
-        ? ['Guide: You did it! That Bound Badge looks good on you, champ.']
-        : ['Guide: G\'day, challenger! Corella\'s Sky Wildlings are fast and they hit hard.', 'Guide: Volt moves shock them out of the sky. Bush and Brawl Wildlings will struggle in here.'] }
+        ? ['Guide: You did it! That Leaf Badge looks good on you, champ.']
+        : ['Guide: G\'day, challenger! Myrtle\'s Bush Wildlings are tough, and they drain your health to patch up their own.', 'Guide: Blaze, Sky and Venom moves cut right through them. Reef and Earth Wildlings will struggle in here.'] }
     ],
-    interact: { '1,13': () => say('A statue of a Swooplet. A plaque reads: CORELLA, LODGE LEADER.'), '9,13': () => say('A statue of a Swooplet. A plaque reads: CORELLA, LODGE LEADER.'), '5,1': () => say('A great Magswoop statue, wings spread wide.') }
+    interact: { '1,13': () => say('A potted saltbush. A little plaque reads: MYRTLE, LODGE LEADER.'), '9,13': () => say('A potted saltbush. A little plaque reads: MYRTLE, LODGE LEADER.'), '5,1': () => say('An old wattle in a great clay pot, covered in golden blossom.') }
   }
 };
 
@@ -3796,8 +3802,9 @@ async function labIntro() {
   G.flags.labIntro = true;
   await wait(12);
   const j = World.ent('jarrah'), b = World.ent('banksia');
-  await say('Banksia: There you are, {P}! Jarrah\'s been here since sunrise.');
-  if (j) { j.dir = 'down'; await say('Jarrah: Took your time! I\'ve been waiting forever.'); j.dir = 'left'; }
+  await say('Banksia: There you are, {P}! Jarrah\'s been here since sunrise. Come on over!');
+  await walkPlayerTo(5, 5, 'up');    // up to the starter table, across from Banksia
+  if (j) { faceTo(j, World.player); await say('Jarrah: Took your time! I\'ve been waiting forever.'); }
   await say('Banksia: Right then. On the table are three young Wildlings raised here at the Sanctuary.');
   await say('Banksia: Koalip the Bush type, Frillit the Blaze type, and Platypup the Reef type.');
   await say('Banksia: {P}, you go first. Have a look and choose your partner.');
@@ -3847,7 +3854,7 @@ async function pickStarter(sp) {
   await say('Banksia: A Wildling full of Grit is fired up and hits harder. A winded one hits softer, so don\'t run it ragged!');
   addItem('tea', 2); await say('{P} received 2 Billy Teas!');
   await say('Banksia: Your first real test is at Galah Heights, past Billabong Bend and Ironbark Woods.');
-  await say('Banksia: Leader Corella runs the Lodge there. Earn her Bound Badge, then the badges of the two Lodges beyond, and you\'ll be a fully certified ranger!');
+  await say('Banksia: Leader Myrtle runs the Lodge there. Earn her Leaf Badge, then the badges of the two Lodges beyond, and you\'ll be a fully certified ranger!');
   j.dir = 'left';
   await say(res === 'win' ? 'Jarrah: I\'ll get that badge before you, just watch. See ya, slowpoke!' : 'Jarrah: That badge is mine! Try to keep up, slowpoke!');
   await walkPath(j, ['down', 'down', 'down', 'left', 'left', 'left', 'down'], 2);
@@ -3911,31 +3918,31 @@ async function rival2Event() {
   await walkTo(j, p.x, p.y - 1, 1, true);
   j.dir = 'down'; p.dir = 'up';
   await say('Jarrah: {P}! You made it through Ironbark Woods too, eh?');
-  await say('Jarrah: Before you go anywhere near Corella, you\'ve gotta get past me!');
+  await say('Jarrah: Before you go anywhere near Myrtle, you\'ve gotta get past me!');
   const res = await startBattle({ trainer: 'rival2' });
   if (res !== 'win') return;
   G.flags.rival2 = true;
-  await say('Jarrah: Fine, fine. You\'re not bad. But Corella is tough. She sent me packing this morning.');
-  await say('Jarrah: Sky Wildlings dodge everything... Try Volt moves. Or just get lucky like you always do!');
+  await say('Jarrah: Fine, fine. You\'re not bad. But Myrtle is tough. She sent me packing this morning.');
+  await say('Jarrah: Her Bush Wildlings just soak up water moves... Try fire, or something with wings. Or just get lucky like you always do!');
   await say('Jarrah: I\'m heading back to train in the woods. Next time, I win. See ya!');
   const side = p.x >= 11 ? 'left' : 'right';
   await walkPath(j, [side, 'down', 'down', 'down', 'down', 'down'], 2);
   World.removeEnt('jarrah2');
 }
 
-async function corellaTalk() {
-  if (G.flags.badge1) { await say('Corella: You\'ve got the sky in your heart, {P}. Keep soaring!'); return; }
-  await say('Corella: Welcome to the Galah Heights Lodge! I\'m Corella, Leader of the Lodge.');
-  await say('Corella: My Sky Wildlings ride the hot winds off the red cliffs. Swooping is in their blood!');
-  await say('Corella: Show me you can keep your feet on the ground when the sky comes at you!');
+async function myrtleTalk() {
+  if (G.flags.badge1) { await say('Myrtle: May the bush always shelter you, {P}.'); return; }
+  await say('Myrtle: Welcome to the Galah Heights Lodge! I\'m Myrtle, Leader of the Lodge.');
+  await say('Myrtle: Out here the scrub has to be tough. My Bush Wildlings put their roots down deep in the red dirt and never let go.');
+  await say('Myrtle: Show me your roots run deep!');
   const res = await startBattle({ trainer: 'leader' });
   if (res !== 'win') return;
   G.flags.badge1 = true; G.trainers.leader = true;
-  await say('Corella: You and your Wildlings move as one. That\'s what a ranger needs.');
+  await say('Myrtle: You and your Wildlings move as one. That\'s what a ranger needs.');
   await Sound.jingle('j_badge');
-  await say('{P} received the Bound Badge!');
-  await say('Corella: The Bound Badge shows that you and your Wildlings are truly bound together.');
-  await say('Corella: That\'s one Lodge badge down. Two more and you\'ll be a fully certified ranger!');
+  await say('{P} received the Leaf Badge!');
+  await say('Myrtle: The Leaf Badge. Roots and branches, bound together, just like you and your Wildlings.');
+  await say('Myrtle: That\'s one Lodge badge down. Two more and you\'ll be a fully certified ranger!');
   await badge1Radio();
 }
 
@@ -3943,7 +3950,7 @@ async function badge1Radio() {
   await wait(30);
   sfx('radio'); await wait(40);
   await say('Bzzt... Your Field Radio crackles to life!');
-  await say('Banksia: {P}! Corella just told me the news. Your very first Lodge badge. I\'m so proud!');
+  await say('Banksia: {P}! Myrtle just told me the news. Your very first Lodge badge. I\'m so proud!');
   await say('Banksia: But there\'s trouble. The Snare Gang has been spotted at Coral Cove on the coast, trapping Wildlings by the dozen.');
   await say('Banksia: Take the Saltbush Trail east out of Galah Heights. Leader Marlin at Coral Cove could use a hand.');
 }
@@ -4277,7 +4284,7 @@ async function pierAdmin() {
   await fadeIn(16);
   await say('The Snare Gang scrambled into a dinghy and rowed away! The trapped Pipguins slip out of the nets.');
   if (m) {
-    faceTo(m, p); faceTo(p, m);
+    await emote(m); await approach(m);
     await say('Marlin: Mate, that was incredible! You set every one of those Pipguins free.');
     await say('Marlin: I\'m Marlin, Leader of the Tide Lodge. Come and see me there and we\'ll have a proper battle!');
     await fadeOut(12); World.removeEnt('marlinP'); await fadeIn(12);
@@ -4734,21 +4741,32 @@ const World = {
       if (out && ch === ',' && this.tile(tx, ty - 1) !== ',') ctx.drawImage(tipsImg(th), sx, sy - 4);
       if (ch === 'O') { const sp = STARTERS[tx - 4]; if (sp && !G.taken[sp]) ctx.drawImage(itemIcon('charm'), sx, sy - 1); }
     }
-    // tree canopies, top row first so each row overlaps the one behind it, each with a shadow at its foot
-    for (const [tx, ty] of trees) {
-      const sx = tx * 16 - camX - 3, sy = ty * 16 - camY - 10;
-      ctx.fillStyle = 'rgba(16,40,16,0.25)'; ctx.fillRect(sx + 5, sy + 23, 12, 2); ctx.fillRect(sx + 7, sy + 25, 8, 1);
-      ctx.drawImage(treeImg(th, (((tx * 3 + ty * 7) % 3) + 3) % 3), sx, sy);
-    }
     // buildings cast a soft shadow down and to the right
     for (const b of this.def.buildings || []) {
       const bd = BUILDINGS[b.type]; if (!out || !bd) continue;
       ctx.fillStyle = 'rgba(16,24,16,0.2)';
       ctx.fillRect(b.x * 16 - camX + 6, (b.y + bd.h) * 16 - camY - 2, bd.w * 16 - 4, 3); ctx.fillRect((b.x + bd.w) * 16 - camX - 1, b.y * 16 - camY + 14, 3, bd.h * 16 - 13);
     }
-    for (const b of this.def.buildings || []) ctx.drawImage(buildingImg(b.type, b.roof, b.emblem), b.x * 16 - camX, b.y * 16 - camY);
-    const list = this.ents.slice().sort((a, b) => (a.py - b.py) || (a.isPlayer ? 1 : -1));
-    for (const e of list) this.drawEnt(e, camX, camY, th);
+    // trees, buildings and everyone on the map, back to front by the row they stand on. A tree's canopy rises
+    // into the row above it, so someone standing there is behind it, not on top of it. On the same row a tree
+    // goes first, then a building (so the trees beside it stay behind its walls), then people (so anyone in a
+    // doorway stays in front of the building).
+    const list = [];
+    for (const [tx, ty] of trees) list.push({ k: ty * 16, tree: [tx, ty] });
+    for (const b of this.def.buildings || []) { const bd = BUILDINGS[b.type]; list.push({ k: (b.y + (bd ? bd.h : 1) - 1) * 16 + 0.25, b }); }
+    // items lying on the ground stay in view: they go over the tree on the row below rather than under its canopy
+    for (const e of this.ents) list.push({ k: e.py + (e.kind === 'item' ? 16.25 : 0.5), e });
+    list.sort((a, b) => (a.k - b.k) || (a.e && b.e ? (a.e.isPlayer ? 1 : b.e.isPlayer ? -1 : 0) : 0));
+    for (const it of list) {
+      if (it.e) this.drawEnt(it.e, camX, camY, th);
+      else if (it.b) ctx.drawImage(buildingImg(it.b.type, it.b.roof, it.b.emblem), it.b.x * 16 - camX, it.b.y * 16 - camY);
+      else {
+        // a tree canopy with a shadow at its foot (trees on one row overlap left to right, rows overlap top down)
+        const [tx, ty] = it.tree, sx = tx * 16 - camX - 3, sy = ty * 16 - camY - 10;
+        ctx.fillStyle = 'rgba(16,40,16,0.25)'; ctx.fillRect(sx + 5, sy + 23, 12, 2); ctx.fillRect(sx + 7, sy + 25, 8, 1);
+        ctx.drawImage(treeImg(th, (((tx * 3 + ty * 7) % 3) + 3) % 3), sx, sy);
+      }
+    }
     if (this.bannerT > 0) {
       const name = this.def.name, off = this.bannerT > 130 ? (this.bannerT - 130) * 2 : this.bannerT < 20 ? (20 - this.bannerT) * 2 : 0;
       const w = textW(name) + 24;
@@ -5056,7 +5074,7 @@ class Battle {
     if (v.meTr.show) ctx.drawImage(trainerSprite('player', true), 46 + v.meTr.ox, 80);
     this.drawMon('me');
     if (this.charm && this.charm.show) {
-      const c = this.charm; ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.r || 0); ctx.drawImage(itemIcon('charm'), -8, -8); ctx.restore();
+      const c = this.charm; ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.r || 0); ctx.drawImage(itemIcon(c.id || 'charm'), -8, -8); ctx.restore();
       if (c.stars) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 0.7, d = 10 + (Game.frame % 30) / 2; ctx.fillStyle = '#f8e070'; ctx.fillRect(Math.round(c.x + Math.cos(a) * d) - 1, Math.round(c.y + Math.sin(a) * d) - 1, 3, 3); }
     }
     if (this.proj) { const p = this.proj; ctx.fillStyle = shade(p.col, -0.3); ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) - 4, 8, 8); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x) - 3, Math.round(p.y) - 3, 6, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 2, 2); }
@@ -5655,7 +5673,7 @@ class Battle {
     useItem(id);
     const tb = await holdText(`{P} threw a ${it.name}!`);
     sfx('throw');
-    const c = this.charm = { x: 40, y: 130, r: 0, show: true };
+    const c = this.charm = { id, x: 40, y: 130, r: 0, show: true };   // drawn as the charm actually thrown
     await tween(30, t => { c.x = lerp(40, 184, t); c.y = lerp(130, 44, t) - Math.sin(t * Math.PI) * 44; c.r = t * 12; });
     c.r = 0; sfx('absorb');
     await tween(18, t => { v.white = t; v.sc = 1 - t; });
@@ -5799,7 +5817,9 @@ async function openFieldMenu() {
     const items = [];
     if (G.flags.journal) items.push('JOURNAL');
     if (G.party.length) items.push('WILDLINGS');
-    items.push('MAP', 'BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
+    items.push('MAP');
+    if (G.flags.skyWhistle) items.push('FLY');
+    items.push('BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
     const r = await choose(items, { x: W - 110, y: 2, w: 108, cancel: items.length - 1, start });
     start = r;
     const c = items[r];
@@ -5810,6 +5830,7 @@ async function openFieldMenu() {
     else if (c === 'GUIDE') await guideScreen();
     else if (c === 'RANGER') await rangerCard();
     else if (c === 'MAP') await regionMap();
+    else if (c === 'FLY') { if (await flyWhistle()) return; }
     else if (c === 'SAVE') {
       const a = await ask('Save your progress?');
       if (a === 0) { if (saveGame()) { sfx('save'); await say('{P} saved the game.'); } else await say('Couldn\'t save. This browser is blocking storage for this page.'); }
@@ -6096,7 +6117,7 @@ async function bagScreen(mode, battle) {
         const y = 30 + k * 16, idx = u.top + k;
         if (id === 'close') drawText('Close bag', 30, y + 3, C.ink, C.shadow);
         else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR(ITEMS[id].kind === 'tool' ? 'TOOL' : 'x' + G.bag[id], 244, y + 4, C.ink); }
-        if (idx === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
+        if (idx === u.i) drawCursor(id === 'close' ? 20 : 7, y + 4);
       });
       drawBox(2, 146, 252, 44);
       const cur = list[u.i];
@@ -6158,7 +6179,7 @@ async function shopScreen(stock) {
         const y = 30 + k * 16;
         if (id === 'close') drawText('Done', 30, y + 3, C.ink, C.shadow);
         else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('$' + ITEMS[id].price, 244, y + 4, C.ink); }
-        if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 4, y + 4);
+        if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 7, y + 4);
       });
       const tri = (x, y, up) => { ctx.fillStyle = C.soft; for (let r = 0; r < 3; r++) ctx.fillRect(x - r, up ? y + r : y + 2 - r, 1 + 2 * r, 1); };
       if (u.top > 0) tri(128, 23, true);
@@ -6266,7 +6287,8 @@ const GUIDE = [
   ['Bonding', 'Wear a wild Wildling down, then throw a Bond Charm from your Bag. The more worn out it is, the better your chances. Swift Charms work even better. Bonding earns Exp. Points too. Trainers\' Wildlings can\'t be bonded with.'],
   ['Levels', 'Wildlings earn Exp. Points from battles. Each level raises their stats, and at set levels they learn new moves or evolve. Wildlings further from home are tougher, so train up as you go.'],
   ['Tools', 'Ranger tools stay in your Bag. The Lantana Hook clears lantana thickets, and the Ranger\'s Rope climbs cliffs at a ranger\'s stake. Face the spot and press A.'],
-  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.']
+  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.'],
+  ['Flying', 'Leader Corella\'s Sky Whistle calls an Aquilarch. Choose FLY from this menu anywhere outdoors and pick a town you\'ve visited. You land outside its Ranger Station. It can\'t reach you in caves or buildings, and when the story needs you somewhere, it only flies you close by.']
 ];
 async function guideScreen() {
   const ui = new ListUI({
@@ -6294,9 +6316,10 @@ async function guideScreen() {
 }
 
 /* ---------------- region map ----------------
-   A map of the Southern Reach from the field menu. Towns are squares, routes and
-   other places are dots on the roads; the player's spot blinks. Left and right step
-   through the places in the order you travel them. Post-game places appear once
+   A map of the Southern Reach from the field menu. Lodge towns and the city are red,
+   other towns yellow, landmarks purple diamonds and stops on the roads small white dots;
+   the player's spot blinks. The arrows move a ring freely over the map (ReachPointer
+   in reachmap.js); put it on a marker to see that place. Post-game places appear once
    Crake has been beaten. */
 const REACH_TOWNS = {
   wattle: [34, 138], billabong: [34, 110], galah: [50, 82], coral: [96, 116], opal: [104, 82], thunder: [96, 48],
@@ -6307,7 +6330,7 @@ const REACH_PLACES = [
   { r: ['wattle', 'billabong'], name: 'Bushwalk Track', maps: ['route1', 'creek'], blurb: 'Tall grass full of young Wildlings.' },
   { t: 'billabong', name: 'Billabong Bend', maps: ['bbhouse', 'bbhouse2', 'stationB'], blurb: 'A quiet town beside the water.' },
   { r: ['billabong', 'galah'], name: 'Ironbark Woods', maps: ['woods', 'foothills'], blurb: 'A maze of tall ironbarks, then the Galah Foothills.' },
-  { t: 'galah', name: 'Galah Heights', maps: ['stationG', 'ghouse', 'lodge'], blurb: 'Leader Corella and the Sky Lodge.' },
+  { t: 'galah', name: 'Galah Heights', maps: ['stationG', 'ghouse', 'lodge'], blurb: 'Leader Myrtle and the Bush Lodge.' },
   { r: ['galah', 'coral'], name: 'Saltbush Trail', maps: ['route3', 'saltpan'], blurb: 'The coast road east, past the Saltpan Flats.' },
   { t: 'coral', name: 'Coral Cove', maps: ['stationC', 'coralh', 'coralh2', 'tide'], blurb: 'Leader Marlin and the Tide Lodge, by the pier.' },
   { r: ['coral', 'opal'], name: 'Red Sand Track', maps: ['route4', 'willyflats'], blurb: 'Hot red desert, then the Willy-Willy Flats.' },
@@ -6315,7 +6338,7 @@ const REACH_PLACES = [
   { r: ['opal', 'thunder'], name: 'Monsoon Track', maps: ['route5', 'stormridge'], blurb: 'Storm country, up to Stormfront Ridge.' },
   { t: 'thunder', name: 'Thunderhead', maps: [], blurb: 'Leader Volta and the Storm Lodge.' },
   { r: ['thunder', 'fernvale'], name: 'Rainforest Walk', maps: ['route6', 'grotto1', 'grotto2', 'canopygully'], blurb: 'Under the canopy and through the Glowworm Grotto.' },
-  { t: 'fernvale', name: 'Fernvale', maps: [], blurb: 'Leader Myrtle and the Canopy Lodge.' },
+  { t: 'fernvale', name: 'Fernvale', maps: [], blurb: 'Leader Corella and the Canopy Lodge, home of the Sky Wildlings.' },
   { r: ['fernvale', 'mangrove'], name: 'Mangrove Boardwalk', maps: ['route7', 'tidalcreek'], blurb: 'Boardwalks over croc country.' },
   { t: 'mangrove', name: 'Mangrove Hollow', maps: [], blurb: 'Leader Adder and the Fang Lodge.' },
   { r: ['mangrove', 'cinder'], name: 'Ashfall Road', maps: ['route8', 'lava1', 'lava2', 'obsidianpass'], blurb: 'Volcano country, and the Lava Tubes.' },
@@ -6342,89 +6365,37 @@ function placeOfMap(places, id) {
     return !!R && [R.town.id + 'S', R.town.id + 'H1', R.town.id + 'H2', R.gym.id].includes(id);
   });
 }
-const REACH_IMG = {};
-function reachMapImg(post) {
-  if (REACH_IMG[post]) return REACH_IMG[post];
-  const c = mkCanvas(W, H), g = c.getContext('2d');
-  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  // sea with a few waves
-  R(6, 24, 244, 120, '#5a9ad0');
-  for (let i = 0; i < 26; i++) { const x = 8 + (i * 67) % 236, y = 27 + (i * 41) % 114; R(x, y, 3, 1, '#8ac0e8'); }
-  // the land: a coastline polygon, hardened to pixels with a dark shore line
-  const land = mkCanvas(W, H), lg = land.getContext('2d');
-  lg.fillStyle = '#d8c890'; lg.beginPath();
-  [[14, 150], [12, 120], [16, 96], [28, 66], [52, 50], [72, 32], [104, 26], [140, 22], [190, 24], [220, 34], [238, 58], [242, 92], [236, 118],
-    [222, 134], [206, 146], [176, 148], [150, 136], [128, 132], [110, 132], [96, 128], [84, 136], [62, 150]].forEach(([x, y], i) => i ? lg.lineTo(x, y) : lg.moveTo(x, y));
-  lg.closePath(); lg.fill();
-  // regions, painted only onto the land
-  lg.globalCompositeOperation = 'source-atop';
-  const blob = (x, y, rx, ry, col) => { lg.fillStyle = col; lg.beginPath(); lg.ellipse(x, y, rx, ry, 0, 0, 7); lg.fill(); };
-  blob(36, 118, 32, 34, '#8cc070'); blob(52, 84, 22, 18, '#7ab862');
-  blob(108, 84, 26, 22, '#d89060'); blob(160, 86, 30, 22, '#d07a50');
-  blob(96, 46, 26, 18, '#6ab060'); blob(142, 36, 24, 15, '#4a9a50');
-  blob(190, 40, 20, 13, '#8a9a6a'); blob(216, 68, 18, 15, '#a89074');
-  blob(200, 136, 22, 12, '#eef4f8');
-  lg.globalCompositeOperation = 'source-over';
-  pixelize(land, null, true, '#4a6a4a');
-  lg.clearRect(0, 0, W, 24); lg.clearRect(0, 144, W, H - 144); lg.clearRect(0, 0, 6, H); lg.clearRect(250, 0, W - 250, H);
-  g.drawImage(land, 0, 0);
-  // little landmarks: trees, dunes, a volcano and snowy peaks
-  for (const [x, y] of [[26, 124], [44, 128], [22, 104], [40, 98], [60, 76], [84, 42], [108, 38], [128, 30], [150, 42], [156, 30], [178, 44]]) { R(x, y, 3, 3, '#3a7a3a'); R(x + 1, y + 3, 1, 1, '#6a4a2a'); }
-  for (const [x, y] of [[112, 92], [124, 74], [150, 96], [170, 80]]) { R(x, y, 5, 1, '#b86a40'); R(x + 1, y - 1, 3, 1, '#e8a878'); }
-  g.fillStyle = '#6a5040'; g.beginPath(); g.moveTo(222, 64); g.lineTo(228, 54); g.lineTo(234, 64); g.fill(); R(227, 53, 3, 2, '#f8703a');
-  for (const [x, y] of [[196, 132], [204, 130], [212, 134]]) { g.fillStyle = '#9aa4b4'; g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x, y - 3); g.lineTo(x + 4, y + 4); g.fill(); R(x - 1, y - 2, 2, 2, '#ffffff'); }
-  // more detail: rivers running down to the sea, a billabong, forests of little trees, dunes, ranges and the city
-  const rv = (pts) => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); R(x, y, 2, 1, '#4a8ac4'); R(x, y, 1, 1, '#8ac0e8'); } } };
-  rv([[70, 62], [64, 76], [58, 92], [48, 106], [40, 120], [30, 138]]); rv([[150, 52], [158, 66], [170, 104], [178, 128], [180, 140]]); rv([[200, 54], [212, 44], [226, 34]]);
-  g.fillStyle = '#4a8ac4'; g.beginPath(); g.ellipse(24, 108, 5, 3, 0, 0, 7); g.fill(); R(22, 107, 3, 1, '#8ac0e8');
-  const rs = srand(4242);
-  for (const [cx, cy, n, rr] of [[36, 122, 24, 18], [96, 46, 18, 14], [142, 36, 16, 10], [54, 84, 10, 10], [190, 40, 10, 8]]) for (let i = 0; i < n; i++) {
-    const a = rs() * 6.28, d = Math.sqrt(rs()) * rr, x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.75);
-    R(x, y, 2, 2, '#3f7f3f'); R(x, y, 1, 1, '#6aa860'); R(x + 1, y + 2, 1, 1, '#2f5f2f');
-  }
-  for (let i = 0; i < 18; i++) { const x = 100 + Math.round(rs() * 80), y = 72 + Math.round(rs() * 30); R(x, y, 4, 1, '#bc6c42'); R(x + 1, y - 1, 2, 1, '#eaa478'); }
-  for (const [x, y] of [[176, 118], [184, 114], [168, 122]]) { g.fillStyle = '#8a7a6a'; g.beginPath(); g.moveTo(x - 4, y + 3); g.lineTo(x, y - 3); g.lineTo(x + 4, y + 3); g.fill(); R(x - 1, y - 2, 1, 1, '#b8a898'); }
-  for (const [dx, dy] of [[-4, -2], [3, -3], [-3, 3], [4, 2], [0, -5]]) { R(128 + dx, 64 + dy, 2, 2, '#9a72d8'); R(128 + dx, 64 + dy, 1, 1, '#c4a4f0'); }
-  // roads: a dark edge with a pale track down the middle
-  const road = (a, b) => {
-    const [x0, y0] = reachPt(a), [x1, y1] = reachPt(b), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(x - 1, y - 1, 3, 3, '#7a5a34'); }
-    for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(x, y, 1, 1, '#f4e4b8'); }
-  };
-  for (const [a, b] of REACH_ROADS) road(a, b);
-  if (post) for (const [a, b] of REACH_POST_ROADS) road(a, b);
-  return REACH_IMG[post] = c;
-}
+// the map itself (reachMapImg, drawReachMap) and its markers are painted in reachmap.js
 class RegionMapUI {
   constructor() {
     this.post = !!(G.flags.crakeFinal && G.flags.badge8);
     this.places = REACH_PLACES.filter(pl => !pl.post || this.post);
     this.here = placeOfMap(this.places, World.id);
-    this.i = Math.max(0, this.here);
+    const spots = this.places.map(placePos);
+    this.cur = new ReachPointer(spots, spots[Math.max(0, this.here)]);
   }
+  // the place inside the ring (-1 for none)
+  get i() { return this.cur.i; }
+  set i(k) { this.cur.jump(k); }
   update() {
-    const n = this.places.length;
-    if (inp.rep('right') || inp.rep('down')) { this.i = (this.i + 1) % n; sfx('move'); }
-    if (inp.rep('left') || inp.rep('up')) { this.i = (this.i - 1 + n) % n; sfx('move'); }
+    this.cur.update();
     if (inp.back() || inp.ok()) { sfx('back'); closeUI(this); }
   }
   draw() {
     paperBg('THE SOUTHERN REACH');
     drawBox(2, 20, 252, 128, { fill: '#5a9ad0' });
-    ctx.drawImage(reachMapImg(this.post), 0, 0);
+    drawReachMap(this.post);
+    // markers by kind (reachKind); where you are blinks white
     const blink = (Game.frame >> 4) & 1;
-    this.places.forEach((pl, k) => {
-      const [x, y] = placePos(pl).map(Math.round), big = pl.t || pl.town;
-      if (big) { ctx.fillStyle = C.edge; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = k === this.here ? '#e0483a' : '#fbf6ea'; ctx.fillRect(x - 2, y - 2, 5, 5); }
-      else { ctx.fillStyle = C.edge; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.fillStyle = k === this.here ? '#e0483a' : '#e8c060'; ctx.fillRect(x - 1, y - 1, 3, 3); }
-      if (k === this.here && blink) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 3, 3); }
-    });
-    // a bracket cursor around the chosen place
-    const [cx, cy] = placePos(this.places[this.i]).map(Math.round);
-    ctx.fillStyle = C.sel;
-    for (const [dx, dy] of [[-6, -6], [4, -6], [-6, 4], [4, 4]]) { ctx.fillRect(cx + dx, cy + dy + (dy < 0 ? 0 : 1), 3, 1); ctx.fillRect(cx + dx + (dx < 0 ? 0 : 2), cy + dy, 1, 3); }
+    this.places.forEach((pl, k) => reachMarker(...placePos(pl), reachKind(pl), k === this.here && blink ? '#ffffff' : null));
+    this.cur.draw();
     const pl = this.places[this.i];
     drawBox(2, 150, 252, 40);
+    if (!pl) {
+      drawText('Arrows: move the ring', 12, 158, C.soft, null);
+      drawText('Put it on a marker to see what\'s there.', 12, 171, C.soft, null, FONT_SM);
+      return;
+    }
     drawText(pl.name, 12, 158, C.ink, C.shadow);
     if (this.i === this.here) drawTextR('YOU ARE HERE', 244, 159, C.sel, null, FONT_SM);
     wrapText(pl.blurb, 232, FONT_SM).slice(0, 2).forEach((l, k) => drawText(l, 12, 171 + k * 8, C.soft, null, FONT_SM));
@@ -6593,8 +6564,11 @@ const IntroScene = {
     if (this.showPlayer) ctx.drawImage(trainerSprite('player'), 104, 52);
   }
 };
+// chapter 1 and 2 end screens, and the Thylarion screen: a milestone inside Chapter 3 (the post-game).
+// Chapter 3 ends when you're both Champion and the Thylarion's partner: whichever comes
+// second sets `last` and shows THE END (the Hall of Fame screen is in league.js)
 const EndScene = {
-  t: 0,
+  t: 0, last: false,
   update() { this.t++; },
   draw() {
     for (let y = 0; y < H; y++) { const t = y / H; ctx.fillStyle = rgb2hex(Math.round(lerp(18, 58, t)), Math.round(lerp(20, 34, t)), Math.round(lerp(44, 60, t))); ctx.fillRect(0, y, W, 1); }
@@ -6607,10 +6581,468 @@ const EndScene = {
     G.party.forEach((m, i) => ctx.drawImage(monIcon(m.sp), 128 - G.party.length * 18 + i * 36, 80 + (((this.t >> 4) + i) & 1) * 2));
     drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 122, '#c8c0e0', null, FONT_SM);
     drawTextC(ch3 ? 'The legend walks beside you now.' : ch2 ? 'Crake races north for the Thylarion...' : 'Crake has fled into the outback...', 128, 138, '#f6e8d0', null, FONT_SM);
-    drawTextC(ch3 ? 'THE END' : 'TO BE CONTINUED', 128, 156, '#f4b840', '#2a1418');
+    drawTextC(ch3 ? (this.last ? 'THE END' : 'NEXT: THE RANGER COUNCIL') : 'TO BE CONTINUED', 128, 156, '#f4b840', '#2a1418');
     if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 178, '#b8a8c8', null, FONT_SM);
   }
 };
+
+/* ---- reachmap.js ---- */
+'use strict';
+/* =========================================================
+   THE REGION MAP, painted at full resolution
+   The MAP screen and the Sky Whistle picker both show the Southern Reach from here.
+   The game draws at 256x192 and the canvas scales that 3x (engine.js S), so this map is
+   painted at the canvas's own resolution instead, like a printed atlas: flat, bright
+   landscape colours with lighter and darker patches; ranges in stepped contour bands
+   (brown rock, red mesas, green hills, snow on the high country, the volcano); rivers,
+   lakes and salt pans; shallows that glow round the coast and fade into deep water under
+   a grid; a double frame and a compass. Roads go on top: dark lines, dashed for the
+   post-game tracks.
+   The landscape is painted once (in idle time soon after boot) and kept; each map
+   (before and after the post-game roads open) adds its roads to a copy.
+   Positions are in game pixels, the same as REACH_TOWNS and REACH_PLACES, so the places
+   and roads in menus.js and the later files still line up.
+   reachKind(), reachMarker() and reachCursor() draw the markers and the cursor for both
+   screens: red for the Lodge towns and the city, yellow for other towns, purple diamonds
+   for landmarks and small white dots for the roads.
+   ========================================================= */
+const REACH_IMG = {};
+let REACH_LAND = null;
+const RM_VIEW = [6, 24, 250, 144];   // the map's window inside its frame (game pixels)
+
+// the coastline before it's roughened. The top and bottom run past the window, so the land
+// meets the frame there
+const RM_COAST = [[14, 152], [12, 120], [16, 96], [28, 66], [52, 50], [72, 32], [104, 18], [140, 14], [190, 16], [222, 30], [238, 58],
+  [242, 92], [236, 118], [222, 134], [206, 148], [176, 150], [150, 136], [128, 132], [110, 132], [96, 128], [84, 136], [62, 152]];
+
+// landscapes: where each is strongest, how far it spreads and its map colour
+const RM_BIOMES = [
+  { x: 30, y: 128, r: 30, c: '#7ccb6c' },    // Wattle Creek and Billabong Bend: green paddocks
+  { x: 20, y: 104, r: 12, c: '#62c483' },    // the lagoon country
+  { x: 50, y: 78, r: 18, c: '#46ad60' },     // Ironbark Woods and the Galah foothills
+  { x: 70, y: 104, r: 15, c: '#a8d66c' },    // Wildflower Flat and Banksia Heath
+  { x: 90, y: 120, r: 9, c: '#d6dfa4' },     // Saltpan Flats
+  { x: 106, y: 94, r: 20, c: '#eaa864' },    // Red Sand Track and Opal Ridge
+  { x: 118, y: 74, r: 9, c: '#cf9a68' },     // the gibber plains
+  { x: 138, y: 88, r: 16, c: '#efbb72' },    // Dry Lake country
+  { x: 166, y: 94, r: 28, c: '#e88444' },    // the Red Centre
+  { x: 160, y: 70, r: 9, c: '#c8603a' },     // Ancient Gorge
+  { x: 140, y: 118, r: 15, c: '#f2c880' },   // Sunset Coast
+  { x: 94, y: 46, r: 22, c: '#2ea35c' },     // Thunderhead's rainforest
+  { x: 113, y: 56, r: 8, c: '#3a9e66' },     // Stormwater Gorge
+  { x: 128, y: 64, r: 8, c: '#8cc97c' },     // Jacaranda City
+  { x: 140, y: 38, r: 22, c: '#229c58' },    // Fernvale's canopy
+  { x: 160, y: 26, r: 18, c: '#1c8c50' },    // Elderwood, the old forest
+  { x: 190, y: 42, r: 18, c: '#56ad74' },    // Mangrove Hollow
+  { x: 168, y: 52, r: 10, c: '#48a66a' },    // Croc Crossing
+  { x: 220, y: 58, r: 18, c: '#a08676' },    // Cinder Plains and Burnt Country
+  { x: 228, y: 84, r: 10, c: '#b8d97c' },    // Shell Beach and Gannet Point
+  { x: 212, y: 104, r: 12, c: '#84c870' },   // Harbour Heights
+  { x: 190, y: 114, r: 12, c: '#b8a68c' },   // Divide Peak: bare rock
+  { x: 204, y: 130, r: 15, c: '#98c896' }    // the Snowy Mountains: alpine meadow
+];
+const RM_GRASS = '#c4cf78';   // dry grassland, wherever no landscape is strong
+
+// ranges: a ridge line, its height and width, and the colours of its contour bands, foot to top
+const RM_RANGES = [
+  { pts: [[114, 76], [124, 62], [134, 46], [148, 30], [162, 18]], h: 0.62, w: 5.5, kind: 'rock' },   // the Great Divide
+  { pts: [[176, 100], [188, 112], [198, 122], [214, 136]], h: 0.85, w: 5.5, kind: 'snow' },          // Divide Peak and the Snowy Mountains
+  { pts: [[100, 60], [118, 50]], h: 0.42, w: 4, kind: 'rock' },                                     // Stormfront Ridge
+  { pts: [[92, 78], [114, 88]], h: 0.34, w: 4, kind: 'mesa' },                                      // Opal Ridge
+  { pts: [[40, 70], [60, 86]], h: 0.34, w: 5, kind: 'hill' },                                       // the Galah foothills
+  { pts: [[164, 24], [180, 32]], h: 0.36, w: 4, kind: 'hill' }                                      // the escarpment
+];
+const RM_RAMPS = {
+  rock: ['#a26a42', '#b47c50', '#c59060', '#d4a472', '#e0b886', '#eaca9c', '#f2d8b0'],
+  snow: ['#9c7a5c', '#b08e70', '#c6a888', '#f4f7fa', '#ffffff', '#ffffff', '#ffffff'],   // snow from the fourth band up
+  mesa: ['#c05a34', '#d06e42', '#de8452', '#e89a64'],
+  hill: ['#3f9a52', '#4ea85c', '#60b666', '#74c272'],
+  ash: ['#8a6c5c', '#7a5c4e', '#6a4c42', '#5c4038', '#4e362f']                          // the volcano
+};
+const RM_VOLCANO = [230, 51];
+const RM_RIVERS = [
+  [[66, 60], [62, 74], [57, 88], [49, 102], [41, 116], [28, 130], [16, 138], [8, 141]],
+  [[150, 50], [156, 64], [165, 82], [170, 104], [176, 124], [178, 140], [179, 150]],
+  [[198, 56], [206, 48], [214, 42], [222, 38], [232, 35]]
+];
+// the sea, from the glowing shallows out to deep water
+const RM_SEA = [[0, '#a8eef8'], [0.16, '#72d6f0'], [0.42, '#3eaadf'], [0.72, '#2a88c8'], [1, '#1e6cb0']];
+
+/* --- helpers ------------------------------------------------------------------------------ */
+// smooth value noise on a 64x64 lattice that wraps
+function rmNoise(seed) {
+  const r = srand(seed), P = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) P[i] = r();
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = P[((yi & 63) << 6) | (xi & 63)], b = P[((yi & 63) << 6) | ((xi + 1) & 63)];
+    const c = P[(((yi + 1) & 63) << 6) | (xi & 63)], d = P[(((yi + 1) & 63) << 6) | ((xi + 1) & 63)];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+function rmFbm(n, x, y, oct) { let s = 0, a = 0.5, f = 1, t = 0; for (let i = 0; i < oct; i++) { s += a * n(x * f + i * 17, y * f + i * 31); t += a; a *= 0.5; f *= 2; } return s / t; }
+function rmSegDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+}
+// distance (in canvas pixels) from each pixel of one kind to the nearest pixel of the other
+function rmDist(mask, w, h, inside) {
+  const d = new Float32Array(w * h), D2 = Math.SQRT2;
+  for (let i = 0; i < d.length; i++) d[i] = mask[i] === inside ? 1e9 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; let v = d[i]; if (!v) continue;
+    if (x > 0) v = Math.min(v, d[i - 1] + 1);
+    if (y > 0) { v = Math.min(v, d[i - w] + 1); if (x > 0) v = Math.min(v, d[i - w - 1] + D2); if (x < w - 1) v = Math.min(v, d[i - w + 1] + D2); }
+    d[i] = v;
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const i = y * w + x; let v = d[i]; if (!v) continue;
+    if (x < w - 1) v = Math.min(v, d[i + 1] + 1);
+    if (y < h - 1) { v = Math.min(v, d[i + w] + 1); if (x < w - 1) v = Math.min(v, d[i + w + 1] + D2); if (x > 0) v = Math.min(v, d[i + w - 1] + D2); }
+    d[i] = v;
+  }
+  return d;
+}
+// the coastline, roughened into bays and headlands by midpoint displacement
+function rmCoast(seed, amp) {
+  const r = srand(seed); let pts = RM_COAST.map(p => p.slice());
+  for (let lvl = 0; lvl < 5; lvl++) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      const k = (r() - 0.5) * 2 * Math.min(amp, len * 0.22);
+      out.push(a, [(a[0] + b[0]) / 2 - dy / len * k, (a[1] + b[1]) / 2 + dx / len * k]);
+    }
+    pts = out; amp *= 0.55;
+  }
+  return pts;
+}
+function rmHex(h) { const [r, g, b] = hex2rgb(h); return [r, g, b]; }
+// every road on either map, and every place, as game-pixel geometry
+function rmRoadSegs() { return REACH_ROADS.concat(REACH_POST_ROADS).map(([a, b]) => reachPt(a).concat(reachPt(b))); }
+function rmSpots() { return REACH_PLACES.map(placePos).concat(Object.values(REACH_TOWNS)); }
+
+/* --- the landscape (painted once) ----------------------------------------------------------- */
+function reachLand() {
+  if (REACH_LAND) return REACH_LAND;
+  const K = S, CW = W * K, CH = H * K, [VX0, VY0, VX1, VY1] = RM_VIEW;
+  const segs = rmRoadSegs(), spots = rmSpots();
+  const nearRoad = (x, y, r) => segs.some(s => rmSegDist(x, y, s[0], s[1], s[2], s[3]) < r);
+  const nearSpot = (x, y, r) => spots.some(p => Math.hypot(x - p[0], y - p[1]) < r);
+
+  // 1. the coast: roughen it, then make sure every place and road is safely on land
+  const mc = mkCanvas(CW, CH), mg = mc.getContext('2d');
+  let mask, dIn, coast;
+  const tries = [[7, 3.2], [19, 3.2], [31, 3.2], [43, 2.6], [55, 2.2], [67, 1.6], [79, 1]];
+  for (const [seed, amp] of tries) {
+    coast = rmCoast(seed, amp);
+    mg.clearRect(0, 0, CW, CH); mg.setTransform(K, 0, 0, K, 0, 0);
+    mg.fillStyle = '#000'; mg.beginPath(); coast.forEach(([x, y], i) => i ? mg.lineTo(x, y) : mg.moveTo(x, y)); mg.closePath(); mg.fill();
+    mg.setTransform(1, 0, 0, 1, 0, 0);
+    const a = mg.getImageData(0, 0, CW, CH).data;
+    mask = new Uint8Array(CW * CH); for (let i = 0; i < mask.length; i++) mask[i] = a[i * 4 + 3] > 127 ? 1 : 0;
+    dIn = rmDist(mask, CW, CH, 1);
+    const inland = (x, y) => { const px = Math.round(x * K), py = Math.round(y * K); return px >= 0 && py >= 0 && px < CW && py < CH ? dIn[py * CW + px] / K : 0; };
+    let ok = spots.every(([x, y]) => inland(x, y) >= 2.5);
+    for (const s of segs) for (let t = 0; ok && t <= 1; t += 0.05) if (inland(s[0] + (s[2] - s[0]) * t, s[1] + (s[3] - s[1]) * t) < 1.4) ok = false;
+    if (ok) break;
+  }
+  const dOut = rmDist(mask, CW, CH, 0);
+  const landAt = (x, y) => { const px = Math.round(x * K), py = Math.round(y * K); return px >= 0 && py >= 0 && px < CW && py < CH && mask[py * CW + px] === 1; };
+
+  // 2. per game pixel: which landscape wins (and by how much), the light and dark patches,
+  //    how high the ranges stand and which range it is, and the volcano's cone
+  const n1 = rmNoise(11), n2 = rmNoise(23), n3 = rmNoise(37), n4 = rmNoise(53);
+  const LW = W + 1, LH = H + 1, N = LW * LH, NB = RM_BIOMES.length;
+  const dom = new Int8Array(N), mar = new Float32Array(N), TONE = new Float32Array(N), RH = new Float32Array(N), RI = new Int8Array(N), VOL = new Float32Array(N);
+  const bio = RM_BIOMES.map(b => rmHex(b.c)).concat([rmHex(RM_GRASS)]);
+  // each landscape in three tones: the light patches, its own colour, the dark patches
+  const TONES = bio.map(([r, g, b]) => [[r + (255 - r) * 0.1, g + (255 - g) * 0.1, b + (255 - b) * 0.1], [r, g, b], [r * 0.9, g * 0.9, b * 0.9]]);
+  const RAMP = {}; for (const k in RM_RAMPS) RAMP[k] = RM_RAMPS[k].map(rmHex);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+    const i = y * LW + x;
+    const wx = x + (rmFbm(n1, x / 14, y / 14, 3) - 0.5) * 18, wy = y + (rmFbm(n2, x / 14, y / 14, 3) - 0.5) * 18;
+    let b1 = 0.02, k1 = NB, b2 = 0;   // the grass is always there, faintly
+    for (let k = 0; k < NB; k++) {
+      const o = RM_BIOMES[k], dx = (wx - o.x) / o.r, dy = (wy - o.y) / o.r, q = dx * dx + dy * dy;
+      if (q > 4) continue;
+      const w = Math.exp(-3 * q);
+      if (w > b1) { b2 = b1; b1 = w; k1 = k; } else if (w > b2) b2 = w;
+    }
+    dom[i] = k1; mar[i] = (b1 - b2) / (b1 + b2);
+    TONE[i] = rmFbm(n4, x / 9, y / 9, 3);
+    // the ranges spread out from their ridge lines in ragged spurs and gullies
+    const qx = x + (rmFbm(n4, x / 7 + 20, y / 7, 3) - 0.5) * 9, qy = y + (rmFbm(n4, x / 7, y / 7 + 20, 3) - 0.5) * 9;
+    let rh = 0, ri = -1, re = 0;
+    for (let r = 0; r < RM_RANGES.length; r++) {
+      const rg = RM_RANGES[r], w = rg.w * 1.5;
+      let d = 1e9; for (let s = 1; s < rg.pts.length; s++) d = Math.min(d, rmSegDist(qx, qy, rg.pts[s - 1][0], rg.pts[s - 1][1], rg.pts[s][0], rg.pts[s][1]));
+      if (d > w * 3) continue;
+      const e = rg.h * Math.exp(-(d / w) * (d / w)) * (0.55 + 0.9 * rmFbm(n3, x / 5 + 50, y / 5, 4));
+      rh += e; if (e > re) { re = e; ri = r; }
+    }
+    // the towns sit on open ground: the ranges fall away round them
+    let dt = 1e9; for (const t in REACH_TOWNS) dt = Math.min(dt, Math.hypot(x - REACH_TOWNS[t][0], y - REACH_TOWNS[t][1]));
+    const open = Math.max(0, Math.min(1, (dt - 3) / 6));
+    RH[i] = (rh + (rmFbm(n3, x / 3, y / 3, 2) - 0.5) * 0.1) * open * open * (3 - 2 * open); RI[i] = ri;
+    VOL[i] = Math.max(0, 1 - Math.hypot(x - RM_VOLCANO[0], y - RM_VOLCANO[1]) / 7) + (rmFbm(n2, x / 3, y / 3, 2) - 0.5) * 0.08;
+  }
+
+  // 3. paint every canvas pixel: the sea by its distance from the shore, the land in flat
+  //    bands. Each pixel's band is kept so the contour lines can be drawn between them.
+  const c = mkCanvas(CW, CH), g = c.getContext('2d'), img = g.createImageData(CW, CH), px = img.data;
+  const BND = new Int16Array(CW * CH).fill(-1), BIO = new Int8Array(CW * CH), SNOWY = new Uint8Array(CW * CH);
+  const sea = RM_SEA.map(([t, h]) => [t, rmHex(h)]), abyss = rmHex('#175890'), reef = rmHex('#8ae8dc');
+  const snowRock = rmHex('#cdd4dc'), lava = rmHex('#e8502a'), lava2 = rmHex('#ffcc4a');
+  const x0 = VX0 * K, x1 = VX1 * K, y0 = VY0 * K, y1 = VY1 * K, GRID = 24;
+  for (let py = y0; py < y1; py++) for (let qx = x0; qx < x1; qx++) {
+    const i = py * CW + qx, o = i * 4;
+    let r, gg, b;
+    if (mask[i]) {
+      const fx = (qx + 0.5) / K, fy = (py + 0.5) / K, lx = Math.min(W - 1, Math.floor(fx)), ly = Math.min(H - 1, Math.floor(fy)), tx = fx - lx, ty = fy - ly;
+      const a = ly * LW + lx, bI = a + 1, cI = a + LW, dI = cI + 1;
+      const wa = (1 - tx) * (1 - ty), wb = tx * (1 - ty), wc = (1 - tx) * ty, wd = tx * ty;
+      const bl = (A) => A[a] * wa + A[bI] * wb + A[cI] * wc + A[dI] * wd;
+      // the landscape: where the corners disagree, the one with the strongest claim wins,
+      // which gives clean, curving borders between them
+      let k = dom[a];
+      if (dom[bI] !== k || dom[cI] !== k || dom[dI] !== k) {
+        let best = -9;
+        for (const cand of [dom[a], dom[bI], dom[cI], dom[dI]]) {
+          const s = (dom[a] === cand ? mar[a] : -mar[a]) * wa + (dom[bI] === cand ? mar[bI] : -mar[bI]) * wb +
+            (dom[cI] === cand ? mar[cI] : -mar[cI]) * wc + (dom[dI] === cand ? mar[dI] : -mar[dI]) * wd;
+          if (s > best) { best = s; k = cand; }
+        }
+      }
+      const rh = bl(RH), vol = bl(VOL);
+      let band, col;
+      if (vol > 0.06) {
+        const v = Math.min(4, Math.floor((vol - 0.06) / 0.19));
+        band = 200 + v; col = RAMP.ash[v];
+        if (vol > 0.84) { band = 300; col = lava; }
+        if (vol > 0.93) { band = 301; col = lava2; }
+      } else if (rh > 0.13) {
+        const mb = Math.floor((rh - 0.13) / 0.11), rg = RM_RANGES[RI[a] >= 0 ? RI[a] : RI[dI] >= 0 ? RI[dI] : 0], ramp = RAMP[rg.kind];
+        band = 10 + mb; col = ramp[Math.min(mb, ramp.length - 1)];
+        if (rg.kind === 'snow' && mb >= 3) {
+          SNOWY[i] = 1;
+          if (rmFbm(n2, fx / 2.2, fy / 2.2, 2) > 0.62) { band = 99; col = snowRock; }   // bare rock showing through
+        }
+      } else {
+        const t = bl(TONE), lb = t < 0.44 ? 0 : t < 0.58 ? 1 : 2;
+        band = lb; col = TONES[k][lb];
+      }
+      [r, gg, b] = col;
+      if (dIn[i] < 1.2) { r *= 0.8; gg *= 0.8; b *= 0.8; }   // a crisp coastline
+      BND[i] = band; BIO[i] = k;
+    } else {
+      // shallows that glow round the land, in soft clouds, fading to deep water
+      const d = dOut[i] / K, t = Math.max(0, Math.min(1, d / (9 + 14 * rmFbm(n1, qx / 60, py / 60, 3))));
+      let s = 1; while (s < sea.length - 1 && sea[s][0] < t) s++;
+      const [t0, c0] = sea[s - 1], [t1, c1] = sea[s], f = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+      r = c0[0] + (c1[0] - c0[0]) * f; gg = c0[1] + (c1[1] - c0[1]) * f; b = c0[2] + (c1[2] - c0[2]) * f;
+      if (d > 20) { const fa = Math.min(1, (d - 20) / 24); r += (abyss[0] - r) * fa; gg += (abyss[1] - gg) * fa; b += (abyss[2] - b) * fa; }
+      // the reef off Coral Cove
+      const gxl = qx / K, gyl = py / K;
+      if (d > 2 && d < 9 && gxl > 76 && gxl < 126 && gyl > 128 && n2(gxl / 3, gyl / 3) > 0.6) { r += (reef[0] - r) * 0.5; gg += (reef[1] - gg) * 0.5; b += (reef[2] - b) * 0.5; }
+      // the chart grid
+      if ((qx - x0) % GRID === GRID / 2 || (py - y0) % GRID === GRID / 2) { r += (255 - r) * 0.1; gg += (255 - gg) * 0.1; b += (255 - b) * 0.1; }
+    }
+    px[o] = r; px[o + 1] = gg; px[o + 2] = b; px[o + 3] = 255;
+  }
+  // contour lines: darker where the ranges step up, lighter between the patches of a landscape
+  for (let py = y0; py < y1 - 1; py++) for (let qx = x0; qx < x1 - 1; qx++) {
+    const i = py * CW + qx, b0 = BND[i];
+    if (b0 < 0) continue;
+    let f = 1;
+    for (let n = 0; n < 2; n++) {
+      const j = n ? i + CW : i + 1, b1 = BND[j];
+      if (b1 < 0) continue;
+      if (b1 !== b0) f = Math.min(f, b0 < 10 && b1 < 10 ? 0.92 : SNOWY[i] || SNOWY[j] ? 0.86 : 0.78);
+      else if (b0 < 10 && BIO[j] !== BIO[i]) f = Math.min(f, 0.93);
+    }
+    if (f < 1) { const o = i * 4; px[o] *= f; px[o + 1] *= f; px[o + 2] *= f; }
+  }
+  g.putImageData(img, 0, 0);
+
+  // 4. drawn on top, in game pixels
+  g.setTransform(K, 0, 0, K, 0, 0);
+  g.save(); g.beginPath(); g.rect(VX0, VY0, VX1 - VX0, VY1 - VY0); g.clip();
+  const rs = srand(4242), rnd2 = (a, b) => a + rs() * (b - a);
+  const circ = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const poly = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  const blob = (cx, cy, rx, ry, seed, n = 18) => { const r = srand(seed), pts = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, f = 0.8 + r() * 0.35; pts.push([cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]); } return pts; };
+  const shape = (pts, fill, edge, lw) => { poly(pts); g.fillStyle = fill; g.fill(); if (edge) { g.strokeStyle = edge; g.lineWidth = lw; g.stroke(); } };
+  g.lineJoin = 'round';
+
+  // lakes and salt pans
+  shape(blob(21, 101, 4.6, 2.8, 5), '#94e0f4', '#3c98d2', 0.35);
+  shape(blob(41, 117, 1.8, 1.1, 7), '#94e0f4', '#3c98d2', 0.3);
+  shape(blob(134, 84, 8.2, 3.7, 8), '#f7f4ec', '#bfb294', 0.35);
+  g.strokeStyle = 'rgba(190,176,150,0.75)'; g.lineWidth = 0.22;
+  for (let k = 0; k < 9; k++) { const x = rnd2(128, 140), y = rnd2(82, 86); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd2(-2, 2), y + rnd2(-1, 1)); g.stroke(); }
+  for (const [x, y, s] of [[85, 115, 1.8], [90.5, 113.5, 1.4], [88, 118, 1.2], [93, 117, 0.9]]) shape(blob(x, y, s * 1.4, s * 0.8, x * 7), '#f4f1e6', '#c8bea4', 0.22);
+
+  // rivers, widening as they run down to the sea
+  g.lineCap = 'round';
+  for (const rv of RM_RIVERS) {
+    const pts = [];
+    for (let s = 0; s < rv.length - 1; s++) {
+      const p0 = rv[Math.max(0, s - 1)], p1 = rv[s], p2 = rv[s + 1], p3 = rv[Math.min(rv.length - 1, s + 2)];
+      for (let t = 0; t < 1; t += 0.1) {
+        const t2 = t * t, t3 = t2 * t, f = (a, b, c2, d) => 0.5 * (2 * b + (-a + c2) * t + (2 * a - 5 * b + 4 * c2 - d) * t2 + (-a + 3 * b - 3 * c2 + d) * t3);
+        pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    pts.push(rv[rv.length - 1]);
+    for (const [col, extra] of [['#3c98d2', 0.32], ['#8ad8f6', 0]]) {
+      g.strokeStyle = col;
+      for (let k = 1; k < pts.length; k++) {
+        g.lineWidth = 0.3 + 0.6 * k / pts.length + extra; g.beginPath(); g.moveTo(pts[k - 1][0], pts[k - 1][1]); g.lineTo(pts[k][0], pts[k][1]); g.stroke();
+      }
+    }
+  }
+
+  // the jacarandas in flower round the city
+  for (let k = 0, placed = 0; k < 120 && placed < 22; k++) {
+    const a = rs() * Math.PI * 2, d = rnd2(3.6, 8), x = 128 + Math.cos(a) * d, y = 64 + Math.sin(a) * d * 0.8;
+    if (!landAt(x, y) || nearRoad(x, y, 1.3) || nearSpot(x, y, 3.2)) continue;
+    g.fillStyle = '#7a4cb8'; circ(x + 0.15, y + 0.2, 0.75);
+    g.fillStyle = ['#b98ae8', '#a476e0', '#caa2f2'][placed % 3]; circ(x, y, 0.6);
+    placed++;
+  }
+
+  // the great red rock out past the Red Centre Track
+  {
+    const [rx, ry] = [157, 103];
+    g.beginPath(); g.moveTo(rx - 4.2, ry + 1.4); g.quadraticCurveTo(rx - 4, ry - 2.2, rx - 1, ry - 2.4); g.quadraticCurveTo(rx + 3.6, ry - 2.4, rx + 4.4, ry + 1.4); g.closePath();
+    g.fillStyle = '#c9562e'; g.fill(); g.strokeStyle = '#7a3018'; g.lineWidth = 0.3; g.stroke();
+    g.fillStyle = '#ec8c54'; g.beginPath(); g.moveTo(rx - 3.6, ry + 0.4); g.quadraticCurveTo(rx - 3.3, ry - 1.9, rx - 1, ry - 2); g.quadraticCurveTo(rx + 0.6, ry - 2, rx + 1, ry - 1.5); g.quadraticCurveTo(rx - 1.8, ry - 1.1, rx - 3.6, ry + 0.4); g.fill();
+  }
+  // smoke off the volcano
+  {
+    const [vx, vy] = RM_VOLCANO;
+    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(${236 - k * 10},${232 - k * 10},${228 - k * 10},${0.75 - k * 0.12})`; circ(vx + 0.8 + k * 1.4, vy - 2.6 - k * 1.6, 0.9 + k * 0.4); }
+  }
+  // a compass rose out in the western sea
+  {
+    const [cx, cy] = [19, 37];
+    g.strokeStyle = 'rgba(240,248,255,0.6)'; g.lineWidth = 0.3; g.beginPath(); g.arc(cx, cy, 5.2, 0, 7); g.stroke();
+    g.beginPath(); g.arc(cx, cy, 4.2, 0, 7); g.stroke();
+    for (const [a, len] of [[0, 6.4], [Math.PI / 2, 4.6], [Math.PI, 4.6], [Math.PI * 1.5, 4.6]]) {
+      const dx = Math.sin(a), dy = -Math.cos(a), nx = -dy, ny = dx;
+      poly([[cx + dx * len, cy + dy * len], [cx + nx * 0.9, cy + ny * 0.9], [cx, cy]]); g.fillStyle = '#f6f0e0'; g.fill();
+      poly([[cx + dx * len, cy + dy * len], [cx - nx * 0.9, cy - ny * 0.9], [cx, cy]]); g.fillStyle = a === 0 ? '#e0483a' : '#8ab4d8'; g.fill();
+    }
+    g.fillStyle = '#2e2622'; circ(cx, cy, 0.45);
+    g.strokeStyle = '#f6f0e0'; g.lineWidth = 0.45; g.lineJoin = 'miter';
+    g.beginPath(); g.moveTo(cx - 1, cy - 7.6); g.lineTo(cx - 1, cy - 10.2); g.lineTo(cx + 1, cy - 7.6); g.lineTo(cx + 1, cy - 10.2); g.stroke();
+    g.lineJoin = 'round';
+  }
+  // a double frame just inside the edge
+  g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 0.5; g.strokeRect(VX0 + 1.4, VY0 + 1.4, VX1 - VX0 - 2.8, VY1 - VY0 - 2.8);
+  g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 0.25; g.strokeRect(VX0 + 2.4, VY0 + 2.4, VX1 - VX0 - 4.8, VY1 - VY0 - 4.8);
+  g.restore();
+  return REACH_LAND = c;
+}
+
+/* --- the map: the landscape plus its roads ---------------------------------------------- */
+function reachMapImg(post) {
+  if (REACH_IMG[post]) return REACH_IMG[post];
+  const land = reachLand(), c = mkCanvas(land.width, land.height), g = c.getContext('2d');
+  g.drawImage(land, 0, 0);
+  g.setTransform(S, 0, 0, S, 0, 0);
+  const [VX0, VY0, VX1, VY1] = RM_VIEW;
+  g.beginPath(); g.rect(VX0 + 1.6, VY0 + 1.6, VX1 - VX0 - 3.2, VY1 - VY0 - 3.2); g.clip();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const line = (roads, style, width, dash) => {
+    g.strokeStyle = style; g.lineWidth = width; g.setLineDash(dash || []);
+    for (const [a, b] of roads) { const [x0, y0] = reachPt(a), [x1, y1] = reachPt(b); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  };
+  const extra = post ? REACH_POST_ROADS : [];
+  line(REACH_ROADS.concat(extra), 'rgba(255,255,255,0.65)', 1.5);   // a pale edge so they read on any ground
+  line(REACH_ROADS, '#3a3940', 0.85);                               // the main roads
+  line(extra, '#3a3940', 0.8, [1.6, 1]);                            // the post-game tracks, dashed
+  return REACH_IMG[post] = c;
+}
+// the whole map into the game's 256x192 frame: drawn at the canvas's full resolution
+function drawReachMap(post) { ctx.drawImage(reachMapImg(post), 0, 0, W, H); }
+
+/* --- markers and the cursor, shared by the MAP screen and the Sky Whistle picker --------- */
+const RM_CITIES = ['galah', 'coral', 'opal', 'thunder', 'fernvale', 'mangrove', 'cinder', 'harbour', 'jacaranda'];
+const RM_MARK = { city: '#ec4a3e', town: '#fad040', mark: '#b276f2', road: '#fbf8f0' };
+// a Lodge town or the city, another town, a landmark, or a stop along a road
+function reachKind(pl) {
+  if (pl.t || pl.town) return pl.town || RM_CITIES.includes(pl.t) ? 'city' : 'town';
+  return pl.r || /\b(Track|Road|Walk|Way|Highway|Trail|Boardwalk|Steps)\b/.test(pl.name) ? 'road' : 'mark';
+}
+function reachMarker(x, y, kind, fill) {
+  fill = fill || RM_MARK[kind];
+  const r = kind === 'city' ? 2.7 : kind === 'town' ? 2.3 : kind === 'mark' ? 2.6 : 1.45;
+  const disc = (cx, cy, rr) => { ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.fill(); };
+  const diamond = (cx, cy, rr) => { ctx.beginPath(); ctx.moveTo(cx, cy - rr); ctx.lineTo(cx + rr * 0.8, cy); ctx.lineTo(cx, cy + rr); ctx.lineTo(cx - rr * 0.8, cy); ctx.closePath(); ctx.fill(); };
+  const shape = kind === 'mark' ? diamond : disc, edge = kind === 'mark' ? 1.05 : 0.75;
+  ctx.fillStyle = 'rgba(10,20,30,0.35)'; shape(x + 0.45, y + 0.65, r + edge);
+  ctx.fillStyle = C.edge; shape(x, y, r + edge);
+  ctx.fillStyle = fill; shape(x, y, r);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; disc(x - r * 0.28, y - r * 0.34, r * 0.32);
+}
+function reachCursor(x, y) {
+  const r = 5.4 + Math.sin(Game.frame / 8) * 0.6;
+  ctx.lineWidth = 1.7; ctx.strokeStyle = C.edge; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.lineWidth = 0.9; ctx.strokeStyle = C.sel; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+}
+
+/* --- the map cursor, a ring: the arrows move it freely over the map. It picks up whichever marker
+   is inside it, and when you let go near one it settles onto it, so any place is a short glide away. */
+class ReachPointer {
+  // spots: the [x, y] of each marker it can pick; start: where it begins
+  constructor(spots, start) {
+    this.spots = spots; [this.x, this.y] = start || spots[0] || [128, 84]; this.hold = 0;
+    this.i = this.near(5);
+  }
+  // the nearest marker within r game pixels, or -1
+  near(r) {
+    let best = -1, bd = r;
+    this.spots.forEach(([x, y], k) => { const d = Math.hypot(x - this.x, y - this.y); if (d <= bd) { bd = d; best = k; } });
+    return best;
+  }
+  jump(k) { if (this.spots[k]) { [this.x, this.y] = this.spots[k]; this.i = k; } }
+  update() {
+    const dx = (inp.down('right') ? 1 : 0) - (inp.down('left') ? 1 : 0), dy = (inp.down('down') ? 1 : 0) - (inp.down('up') ? 1 : 0);
+    if (dx || dy) {
+      // starts slow for fine moves and speeds up the longer you hold
+      this.hold++;
+      const sp = Math.min(2.4, 0.7 + this.hold * 0.05) * (dx && dy ? Math.SQRT1_2 : 1);
+      const [x0, y0, x1, y1] = RM_VIEW;
+      this.x = Math.max(x0 + 4, Math.min(x1 - 4, this.x + dx * sp)); this.y = Math.max(y0 + 4, Math.min(y1 - 4, this.y + dy * sp));
+    } else {
+      this.hold = 0;
+      const k = this.near(8);
+      if (k >= 0) { const [px, py] = this.spots[k]; this.x += (px - this.x) * 0.3; this.y += (py - this.y) * 0.3; }
+    }
+    const was = this.i; this.i = this.near(5);   // anything inside the ring
+    if (this.i >= 0 && this.i !== was) sfx('move');
+  }
+  // the ring itself is the cursor: whatever marker sits inside it is the one picked
+  draw() { reachCursor(this.x, this.y); }
+}
+
+// tapping or clicking the map moves the ring straight there (onto the nearest marker if one is close)
+{
+  const cv = document.getElementById('game');
+  if (cv) cv.addEventListener('pointerdown', e => {
+    const ui = UIs[UIs.length - 1];
+    if (!ui || !(ui.cur instanceof ReachPointer)) return;
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [x0, y0, x1, y1] = RM_VIEW;
+    if (x < x0 || x > x1 || y < y0 || y > y1) return;
+    ui.cur.x = Math.max(x0 + 4, Math.min(x1 - 4, x)); ui.cur.y = Math.max(y0 + 4, Math.min(y1 - 4, y));
+    const k = ui.cur.near(8); if (k >= 0 && k !== ui.cur.i) { ui.cur.jump(k); sfx('move'); } else if (k >= 0) ui.cur.jump(k);
+  });
+}
+
+// paint the landscape in idle time soon after boot, so the first MAP opens straight away
+setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { try { reachLand(); } catch (e) { /* painted on first use instead */ } }), 2500);
 
 /* ---- chapter2.js ---- */
 'use strict';
@@ -6620,9 +7052,10 @@ const EndScene = {
    Ranger Station, two houses and a Lodge) is built from
    shared templates, so a new gym is just a data entry.
    ========================================================= */
+// Lodge 1 (Galah Heights, Myrtle) is the Bush Lodge and Lodge 5 (Fernvale, Corella) the Sky Lodge
 const BADGES = [
-  ['badge1', 'badge', 'BOUND'], ['badge2', 'badge2', 'TIDE'], ['badge3', 'badge3', 'OPAL'], ['badge4', 'badge4', 'SPARK'],
-  ['badge5', 'badge5', 'LEAF'], ['badge6', 'badge6', 'FANG'], ['badge7', 'badge7', 'FLAME'], ['badge8', 'badge8', 'IRON']
+  ['badge1', 'badge', 'LEAF'], ['badge2', 'badge2', 'TIDE'], ['badge3', 'badge3', 'OPAL'], ['badge4', 'badge4', 'SPARK'],
+  ['badge5', 'badge5', 'WING'], ['badge6', 'badge6', 'FANG'], ['badge7', 'badge7', 'FLAME'], ['badge8', 'badge8', 'IRON']
 ];
 
 Object.assign(THEMES, {
@@ -6642,10 +7075,19 @@ const BG_EXTRA = {
   lava: { sky: ['#3a1a1a', '#a84a2a'], far: '#5a2a1e', ground: '#7a5a4a', stripe: '#6e4e40', plat: '#5a3e32', rim: '#3a2620', hi: '#8a6a58',
     deco(R) { for (let x = 0; x < W; x += 64) { R(x + 10, 40, 40, 32, '#4a2418'); R(x + 24, 34, 12, 6, '#4a2418'); R(x + 27, 30, 6, 4, '#f87a30'); } } },
   dojo: { sky: ['#e8d8b8', '#f4ead4'], far: '#a87a4a', ground: '#c8a070', stripe: '#b89060', plat: '#a87a4a', rim: '#7a5432', hi: '#d4ac7c',
-    deco(R) { for (let x = 8; x < W; x += 48) { R(x, 8, 30, 40, '#f8f0e0'); R(x + 14, 8, 2, 40, '#a87a4a'); R(x, 26, 30, 2, '#a87a4a'); } R(0, 56, W, 16, '#7a5432'); } }
+    deco(R) { for (let x = 8; x < W; x += 48) { R(x, 8, 30, 40, '#f8f0e0'); R(x + 14, 8, 2, 40, '#a87a4a'); R(x, 26, 30, 2, '#a87a4a'); } R(0, 56, W, 16, '#7a5432'); } },
+  // the Bush Lodge at Galah Heights: warm timber walls lined with potted saltbush and wattle
+  scrub: { sky: ['#e8d4a8', '#f4e8cc'], far: '#7a9a4a', ground: '#b4c07a', stripe: '#a8b46e', plat: '#8aa05a', rim: '#6a8040', hi: '#a6ba72',
+    deco(R) {
+      for (let x = 0; x < W; x += 6) R(x, 0, 1, 50, '#dcc49a');
+      for (let x = 14; x < W; x += 44) { R(x - 2, 40, 18, 12, '#b0683a'); R(x - 3, 38, 20, 3, '#c87a48'); for (const [dx, dy, r] of [[2, 30, 7], [10, 26, 8], [6, 20, 6]]) R(x + dx - r, dy, r * 2, r + 6, '#5a8a3a'); R(x + 6, 22, 3, 3, '#f0c830'); R(x + 1, 30, 3, 3, '#f0c830'); }
+      R(0, 52, W, 20, '#9aa864');
+    } }
 };
 
 const LODGE_EMBLEMS = {
+  // a white bird with spread wings in front of the sun: the Sky Lodge
+  wing: pp => { pp.p([20, 20, 2, 6, 6, 4, 12, 9, 10, 2, 16, 6, 18, 0, 22, 8, 26, 2, 28, 8, 34, 4, 38, 6], '#ffffff'); pp.ci(20, 15, 4, '#f6c040'); },
   bolt: pp => pp.p([24, 0, 10, 12, 18, 12, 14, 21, 30, 8, 22, 8], '#f8e040'),
   leaf: pp => { pp.e(20, 11, 7, 10, '#6ad05a', 0.5); pp.ln([14, 18, 26, 4], 1.5, '#2a7a3a'); },
   fang: pp => { pp.p([10, 2, 30, 2, 26, 8, 22, 20, 20, 8, 18, 20, 14, 8], '#f2f2f2'); pp.ci(20, 5, 2, '#a058c8'); },
@@ -6654,7 +7096,8 @@ const LODGE_EMBLEMS = {
 };
 const BADGE_ART = {
   badge4: p => { p.ci(8, 8, 7, '#c89018'); p.ci(8, 8, 5.6, '#f8e040'); p.p([10, 2, 4, 9, 8, 9, 6, 14, 12, 7, 8, 7], '#7a5a10'); },
-  badge5: p => { p.e(8, 8, 5, 7.5, '#3a9a3a', 0.6); p.e(8, 8, 3.5, 6, '#7ad86a', 0.6); p.ln([4, 13, 12, 3], 1, '#2a6a2a'); },
+  // the Wing Badge: a gold shield with a white wing (the Leaf Badge's art is itemIcon('badge') in gfx.js)
+  badge5: p => { p.p([8, 1, 15, 6, 13, 14, 3, 14, 1, 6], '#e8b030'); p.p([8, 4, 12, 7, 11, 12, 5, 12, 4, 7], '#f8e070'); p.p([5, 9, 8, 6, 12, 7, 8, 10], '#f0f0f0'); },
   badge6: p => { p.p([2, 3, 14, 3, 11, 8, 8, 15, 5, 8], '#8a48b8'); p.p([5, 4, 11, 4, 8, 11], '#e0c0f8'); },
   badge7: p => { p.e(8, 10, 5.5, 5.5, '#e8582a'); p.p([3, 9, 8, 0, 13, 9], '#e8582a'); p.e(8, 11, 3, 3.5, '#f8d040'); },
   badge8: p => { p.p([8, 1, 15, 5, 13, 14, 3, 14, 1, 5], '#8a8a98'); p.p([8, 4, 12, 6, 11, 12, 5, 12, 4, 6], '#c8c8d8'); p.r(6, 7, 4, 3, '#c83a3a'); }
@@ -6812,6 +7255,7 @@ async function leaderTalk(R) {
   await say(L.won);
   await Sound.jingle('j_badge');
   await say(`{P} received the ${L.badgeName}!`);
+  if (L.gift) await L.gift();          // a leader's present after the badge (Corella's Galah Whistle)
   for (const s of L.post) await say(s);
   if (L.onWin) await L.onWin();
 }
@@ -6850,7 +7294,7 @@ const REGIONS = [
       intro: ['Volta: Welcome to the Storm Lodge! Can you feel the air crackling?', 'Volta: I\'m Volta. I chase storms, and my Wildlings ride the lightning.', 'Volta: Let\'s see if you can weather the storm!'],
       winLine: 'Volta: Ha! What a jolt. You\'ve got real spark!',
       won: 'Volta: You held your ground through the whole storm. That deserves a badge.',
-      post: ['Volta: The road north climbs into the rainforest at Fernvale. Leader Myrtle runs the Lodge there.', 'Volta: And watch out. I saw Snare Gang trucks heading that way last night.'],
+      post: ['Volta: The road north climbs into the rainforest at Fernvale. Leader Corella runs the Lodge there.', 'Volta: And watch out. I saw Snare Gang trucks heading that way last night.'],
       after: 'Volta: Keep that spark alive, {P}!' }
   }
 ];
@@ -7145,24 +7589,26 @@ REGIONS.push(
         { id: 'r6c', cls: 'Bushwalker', name: 'Kip', look: 'hiker2', team: [['cassowarden', 30], ['boxaroo', 31]], before: 'Kip: You look like you\'ve walked a long way. Fancy a battle?', win: 'Kip: Fair play.', post: 'Kip: Never stand behind a Cassowrath. Trust me.' }
       ],
       items: [['super', 2], ['swift', 3], ['balm', 2]] },
-    town: { id: 'fernvale', name: 'Fernvale', theme: 'jungle', roofs: ['#6a8a3a', '#a85a3a'], lodgeRoof: '#3a8a3a', emblem: 'leaf', motto: 'Life under the canopy.',
-      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassowrath kicks like a mule!'], ['girl', 'Bush Wildlings hate Blaze, Sky and Venom moves. Myrtle has a plan for all three, though.']],
-      visitor: ['birder', 'Fire, wings and venom wilt Bush types. Choose your team well.'],
-      house1: { id: 'fvH1', look: 'botanist', talk: giftTalk('giftFV', 'Ranger Fern: You\'re the one chasing the Snare Gang? Take these. Bond with every Wildling you can!', 'swift', 3, 'Ranger Fern: The Snare Gang tried logging the old fig trees. Myrtle chased them off with one look.') },
+    town: { id: 'fernvale', name: 'Fernvale', theme: 'jungle', roofs: ['#6a8a3a', '#a85a3a'], lodgeRoof: '#4a8ac8', emblem: 'wing', motto: 'Life under the canopy.',
+      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassowrath kicks like a mule!'], ['girl', 'Sky Wildlings hate Volt and Frost moves. Corella says Earth moves just blow away on the wind.']],
+      visitor: ['birder', 'Lightning and ice bring Sky types back down to earth. Choose your team well.'],
+      house1: { id: 'fvH1', look: 'botanist', talk: giftTalk('giftFV', 'Ranger Fern: You\'re the one chasing the Snare Gang? Take these. Bond with every Wildling you can!', 'swift', 3, 'Ranger Fern: The Snare Gang tried logging the old fig trees. Corella chased them off with a whole flock of cockatoos.') },
       house2: { id: 'fvH2', look: 'man', text: ['I saw a Frondfrog light up a whole pool once. Best night of my life.'] } },
-    gym: { id: 'canopylodge', name: 'Canopy Lodge', floor: '_', block: 'p', decor: 'B', bg: 'jungle', mirror: true,
+    // the Sky Lodge: pale sky-blue floor, white pillars and bird statues
+    gym: { id: 'canopylodge', name: 'Canopy Lodge', floor: 'g', block: 'X', decor: 'G', bg: 'lodge', mirror: true,
       trainers: [
-        { id: 'g5a', name: 'Moss', look: 'gymA', team: [['fronglet', 32], ['cassowarden', 32]], before: 'Moss: Welcome to the canopy! Watch out for falling leaves.', win: 'Moss: I\'ve been uprooted.', post: 'Moss: Myrtle\'s Cassowrath is the toughest Wildling in the rainforest.' },
-        { id: 'g5b', name: 'Wren', look: 'gymB', team: [['frondfrog', 33], ['cassowarden', 33]], before: 'Wren: You\'ll have to get through the undergrowth first!', win: 'Wren: Lost in the leaves...', post: 'Wren: Blaze and Sky moves will cut a path through.' }
+        { id: 'g5a', name: 'Robin', look: 'gymA', team: [['cackaburra', 32], ['azurelle', 32]], before: 'Robin: Welcome to the canopy! Up here, the birds rule the roost.', win: 'Robin: Shot right out of the sky...', post: 'Robin: Corella\'s Wedgetalon dives faster than you can blink.' },
+        { id: 'g5b', name: 'Wren', look: 'gymB', team: [['ghostwing', 33], ['zephyrdart', 33]], before: 'Wren: You\'ll have to get past the treetops first!', win: 'Wren: Clipped my wings...', post: 'Wren: Volt and Frost moves will bring the whole flock down.' }
       ],
-      tips: ['Guide: Myrtle\'s Bush Wildlings drain your health and hit back hard.', 'Guide: Blaze, Sky and Venom moves are your friends in here!'] },
-    leader: { id: 'myrtle', name: 'Myrtle', look: 'myrtle', title: 'The heart of the rainforest!', badgeName: 'Leaf Badge', money: 110, items: ['super'],
-      team: [['frondfrog', 33, ['gumleaf', 'riptide', 'sapdrain', 'quickhop']], ['gumbark', 34, ['barkbash', 'sapdrain', 'gumhaze', 'gumleaf']], ['cassowrath', 36, ['vinelash', 'tailkick', 'jab', 'stare']]],
-      intro: ['Myrtle: Shh... Listen. Can you hear the rainforest breathing?', 'Myrtle: I\'m Myrtle. These trees have stood for a thousand years, and my Wildlings protect them.', 'Myrtle: Show me your roots run deep!'],
-      winLine: 'Myrtle: Beautiful. You fought like a storm through the canopy.',
-      won: 'Myrtle: You\'ve grown so much on your journey. Take this with my blessing.',
-      post: ['Myrtle: Head north and the land turns to mangroves. Leader Adder runs the Fang Lodge at Mangrove Hollow.', 'Myrtle: Mind the water up there. Not everything in it is friendly.'],
-      after: 'Myrtle: May the forest always shelter you, {P}.' }
+      tips: ['Guide: Corella\'s Sky Wildlings strike from above, and they\'re quick on the wing.', 'Guide: Volt and Frost moves bring them down. Bush and Brawl Wildlings will struggle in here.'] },
+    leader: { id: 'corella', name: 'Corella', look: 'corella', title: 'The sky-high ranger!', badgeName: 'Wing Badge', money: 110, items: ['super'],
+      team: [['magswoop', 32, ['divebomb', 'swoop', 'fluff', 'quickhop']], ['pterolune', 33, ['swoop', 'gumleaf', 'sapdrain', 'winggust']], ['wedgetalon', 35, ['divebomb', 'tailkick', 'swoop', 'jab']]],
+      intro: ['Corella: Welcome to the Canopy Lodge! Up here, the cockatoos are the loudest things in the rainforest.', 'Corella: I\'m Corella. My Sky Wildlings ride the warm air rising off the canopy. Swooping is in their blood!', 'Corella: Show me you can keep your feet on the ground when the sky comes at you!'],
+      winLine: 'Corella: What a flight! You stayed grounded when it counted.',
+      won: 'Corella: You and your Wildlings move as one. That\'s what a ranger needs. Take this with my blessing.',
+      post: ['Corella: Head north and the land turns to mangroves. Leader Adder runs the Fang Lodge at Mangrove Hollow.', 'Corella: Mind the water up there. Not everything in it is friendly.'],
+      gift: () => giveWhistle(),
+      after: 'Corella: You\'ve got the sky in your heart, {P}. Keep soaring!' }
   },
   {
     badge: 'badge6',
@@ -7737,7 +8183,7 @@ addSpecies([
   ['breachorus', { name: 'Breachorus', types: ['Reef', 'Volt'], base: { hp: 120, atk: 94, def: 90, spd: 56 }, art: ['humpback', 1], catch: 25, xp: 240, mystic: '#a0e0ff',
     learn: L(1, 'bump', 1, 'hunker', 8, 'bubblejet', 14, 'billsplash', 20, 'staticsnap', 26, 'finslap', 32, 'riptide', 38, 'deepsong', 46, 'kingtide'),
     dex: 'When it leaps from the sea, its song lights up the waves for miles. Ships far away hear it on their radios.' }],
-  ['glintle', { name: 'Glintle', types: ['Bush'], base: { hp: 42, atk: 48, def: 58, spd: 40 }, evo: [26, 'aurocarab'], art: ['beetle', 0], catch: 180, xp: 58,
+  ['glintle', { name: 'Glintle', types: ['Bush'], base: { hp: 42, atk: 48, def: 58, spd: 40 }, evo: [30, 'aurocarab'], art: ['beetle', 0], catch: 180, xp: 58,
     learn: L(1, 'bump', 1, 'hunker', 7, 'leafflick', 12, 'embersp', 18, 'gumleaf', 24, 'gleamflare', 30, 'barkbash', 36, 'cinderrush', 44, 'inferno'),
     dex: 'Swarms of them bump into porch lights on hot summer nights. Its shell shines like polished gold.' }],
   ['aurocarab', { name: 'Aurocarab', types: ['Bush', 'Blaze'], base: { hp: 72, atk: 88, def: 96, spd: 62 }, art: ['beetle', 1], catch: 50, xp: 180, mystic: '#ffd040',
@@ -7949,7 +8395,7 @@ Object.assign(MOVE_INFO, {
   scald: 'Sprays boiling water. May burn.', thornjab: 'Stabs with a poisoned thorn. May poison.'
 });
 addSpecies([
-  ['fanlet', { name: 'Fanlet', types: ['Venom'], base: { hp: 36, atk: 48, def: 40, spd: 66 }, evo: [26, 'spectrafan'], art: ['peacockspider', 0], catch: 170, xp: 58,
+  ['fanlet', { name: 'Fanlet', types: ['Venom'], base: { hp: 36, atk: 48, def: 40, spd: 66 }, evo: [28, 'spectrafan'], art: ['peacockspider', 0], catch: 170, xp: 58,
     learn: L(1, 'venomnip', 1, 'stare', 6, 'quickhop', 11, 'leafflick', 16, 'fangjab', 21, 'fandance', 26, 'thornjab', 32, 'gumleaf', 38, 'deathbite', 44, 'vinelash'),
     dex: 'Smaller than a grain of rice when it hatches. It waves its tiny legs to say hello to anything bigger.' }],
   ['spectrafan', { name: 'Spectrafan', types: ['Venom', 'Bush'], base: { hp: 66, atk: 92, def: 64, spd: 104 }, art: ['peacockspider', 1], catch: 50, xp: 180, mystic: '#60e0ff',
@@ -8267,7 +8713,7 @@ addSpecies([
   ['mothalune', { name: 'Mothalune', types: ['Sky', 'Earth'], base: { hp: 70, atk: 76, def: 70, spd: 92 }, art: ['bogong', 1], catch: 50, xp: 170, mystic: '#e8d8a0',
     learn: L(1, 'bump', 1, 'fluff', 6, 'winggust', 11, 'mudsplash', 16, 'mothswarm', 22, 'sandblast', 28, 'swoop', 34, 'moonbeam', 40, 'burrowbash'),
     dex: 'The moon spots on its wings glow softly in the dark. Whole caves shimmer when a swarm settles in.' }],
-  ['goldig', { name: 'Goldig', types: ['Earth'], base: { hp: 46, atk: 50, def: 50, spd: 44 }, evo: [32, 'aurumole'], art: ['marsupialmole', 0], catch: 120, xp: 66,
+  ['goldig', { name: 'Goldig', types: ['Earth'], base: { hp: 46, atk: 50, def: 50, spd: 44 }, evo: [38, 'aurumole'], art: ['marsupialmole', 0], catch: 120, xp: 66,
     learn: L(1, 'swipe', 1, 'hunker', 7, 'digclaw', 12, 'sandswim', 18, 'mudsplash', 24, 'sandblast', 30, 'burrowbash', 36, 'spikeroll', 42, 'monolith'),
     dex: 'It swims through desert sand as if it were water. It has no eyes, but it never gets lost.' }],
   ['aurumole', { name: 'Aurumole', types: ['Earth'], base: { hp: 76, atk: 92, def: 84, spd: 76 }, art: ['marsupialmole', 1], catch: 40, xp: 180, mystic: '#fff0a0',
@@ -8487,7 +8933,7 @@ Object.assign(MOVE_INFO, {
   necksnap: 'Shoots out a long neck to snap at the foe.'
 });
 addSpecies([
-  ['termound', { name: 'Termound', types: ['Earth'], base: { hp: 56, atk: 42, def: 66, spd: 24 }, evo: [34, 'cathedrite'], art: ['termites', 0], catch: 150, xp: 64,
+  ['termound', { name: 'Termound', types: ['Earth'], base: { hp: 56, atk: 42, def: 66, spd: 24 }, evo: [40, 'cathedrite'], art: ['termites', 0], catch: 150, xp: 64,
     learn: L(1, 'bump', 1, 'hunker', 7, 'digclaw', 12, 'leafflick', 18, 'moundwall', 24, 'sandblast', 30, 'gumleaf', 36, 'burrowbash', 44, 'monolith'),
     dex: 'A walking mound of red clay with thousands of tiny workers inside. It keeps itself cool on the hottest days.' }],
   ['cathedrite', { name: 'Cathedrite', types: ['Earth', 'Bush'], base: { hp: 92, atk: 78, def: 112, spd: 34 }, art: ['termites', 1], catch: 40, xp: 190, mystic: '#ffb060',
@@ -8502,7 +8948,7 @@ addSpecies([
   ['dangleglow', { name: 'Dangleglow', types: ['Volt'], base: { hp: 40, atk: 40, def: 42, spd: 52 }, evo: [18, 'glimmet'], art: ['glowworm', 0], catch: 170, xp: 58,
     learn: L(1, 'bump', 1, 'glowthread', 6, 'zap', 11, 'venomnip', 16, 'glowpulse', 22, 'digclaw', 28, 'glidespark', 34, 'sandblast', 40, 'thunderclap'),
     dex: 'It hangs from cave ceilings and lowers glowing threads to catch midges. A cave full of them looks like a starry sky.' }],
-  ['neckling', { name: 'Neckling', types: ['Reef'], base: { hp: 50, atk: 44, def: 58, spd: 32 }, evo: [28, 'mirelong'], art: ['longneck', 0], catch: 170, xp: 58,
+  ['neckling', { name: 'Neckling', types: ['Reef'], base: { hp: 50, atk: 44, def: 58, spd: 32 }, evo: [34, 'mirelong'], art: ['longneck', 0], catch: 170, xp: 58,
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'leafflick', 17, 'necksnap', 22, 'sapdrain', 28, 'gumleaf', 34, 'riptide', 40, 'vinelash'),
     dex: 'It hides its long neck sideways under its shell. In dry years it walks miles to find a new pond.' }],
   ['mirelong', { name: 'Mirelong', types: ['Reef', 'Bush'], base: { hp: 84, atk: 74, def: 98, spd: 50 }, art: ['longneck', 1], catch: 45, xp: 180, mystic: '#c0ff90',
@@ -8733,7 +9179,7 @@ addSpecies([
   ['citadclaw', { name: 'Citadclaw', types: ['Reef', 'Earth'], base: { hp: 80, atk: 98, def: 112, spd: 40 }, art: ['mudcrab', 1], catch: 40, xp: 190, mystic: '#a0d8ff',
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'pincergrip', 18, 'mudsplash', 24, 'shellguard', 30, 'clawlance', 36, 'burrowbash', 42, 'monolith'),
     dex: 'Its shell is shaped like a fortress with glowing towers. It defends its stretch of mangroves from all comers.' }],
-  ['nudiling', { name: 'Nudiling', types: ['Venom'], base: { hp: 42, atk: 46, def: 44, spd: 44 }, evo: [30, 'opaluster'], art: ['nudibranch', 0], catch: 160, xp: 60,
+  ['nudiling', { name: 'Nudiling', types: ['Venom'], base: { hp: 42, atk: 46, def: 44, spd: 44 }, evo: [36, 'opaluster'], art: ['nudibranch', 0], catch: 160, xp: 60,
     learn: L(1, 'venomnip', 1, 'hunker', 6, 'bubblejet', 11, 'toxicooze', 16, 'billsplash', 22, 'toxicfrill', 28, 'moonbeam', 34, 'riptide', 40, 'deathbite'),
     dex: 'A soft sea slug with frilly gills on its back. Its bright colours warn fish that it tastes terrible.' }],
   ['opaluster', { name: 'Opaluster', types: ['Venom', 'Reef'], base: { hp: 72, atk: 92, def: 70, spd: 84 }, art: ['nudibranch', 1], catch: 45, xp: 180, mystic: '#ff9ad8',
@@ -8926,7 +9372,7 @@ Object.assign(MOVE_INFO, {
 });
 
 addSpecies([
-  ['rangling', { name: 'Rangling', types: ['Brawl'], base: { hp: 44, atk: 56, def: 40, spd: 62 }, evo: [20, 'wallarang'], art: ['boomerang', 0], catch: 130, xp: 64,
+  ['rangling', { name: 'Rangling', types: ['Brawl'], base: { hp: 44, atk: 56, def: 40, spd: 62 }, evo: [25, 'wallarang'], art: ['boomerang', 0], catch: 130, xp: 64,
     learn: L(1, 'jab', 1, 'stare', 6, 'quickhop', 10, 'rangback', 15, 'tailkick', 20, 'swoop', 26, 'flockrush', 32, 'starpunch', 38, 'dartdive', 44, 'skystrike'),
     dex: 'It carries a little boomerang everywhere and practises throwing it all day. Most throws end with it hopping off to fetch it.' }],
   ['wallarang', { name: 'Wallarang', types: ['Brawl', 'Sky'], base: { hp: 62, atk: 80, def: 56, spd: 86 }, evo: [36, 'crescentail'], art: ['boomerang', 1], catch: 60, xp: 140,
@@ -9332,7 +9778,7 @@ Object.assign(MOVE_INFO, {
   turbinespin: 'Spins its blades into a crackling blur and slams into the foe.'
 });
 addSpecies([
-  ['billet', { name: 'Billet', types: ['Blaze'], base: { hp: 48, atk: 54, def: 56, spd: 44 }, evo: [32, 'billyblaze'], art: ['billy', 0], catch: 120, xp: 68,
+  ['billet', { name: 'Billet', types: ['Blaze'], base: { hp: 48, atk: 54, def: 56, spd: 44 }, evo: [37, 'billyblaze'], art: ['billy', 0], catch: 120, xp: 68,
     learn: L(1, 'bump', 1, 'hunker', 6, 'embersp', 11, 'heathaze', 16, 'flashhop', 21, 'frillflare', 26, 'billyboil', 32, 'cinderrush', 38, 'kilnheat', 44, 'inferno'),
     dex: 'A dented billy can that hops around old campsites on charred-stick legs, rattling its lid. Whatever is brewing inside smells of smoke and gum leaves.' }],
   ['billyblaze', { name: 'Billyblaze', types: ['Blaze'], base: { hp: 82, atk: 96, def: 88, spd: 66 }, art: ['billy', 1], catch: 45, xp: 195, mystic: '#ffb060',
@@ -10282,7 +10728,7 @@ const GOANNA_LEARN = L(1, 'swipe', 1, 'stare', 8, 'digclaw', 14, 'venomnip', 20,
 const EMU_LEARN = L(1, 'bump', 1, 'stare', 8, 'quickhop', 14, 'jab', 20, 'tailkick', 26, 'bowlover', 32, 'stompdance', 38, 'rampage', 42, 'thunderstomp', 48, 'aeoncrush');
 Object.assign(SPECIES.goanlet, { evo: [24, 'goannox'], learn: GOANNA_LEARN });
 Object.assign(SPECIES.goannox, { base: { hp: 68, atk: 84, def: 68, spd: 72 }, evo: [44, 'megalanox'], catch: 90, xp: 140, learn: GOANNA_LEARN });
-Object.assign(SPECIES.emulet, { evo: [22, 'emurge'], learn: EMU_LEARN });
+Object.assign(SPECIES.emulet, { evo: [25, 'emurge'], learn: EMU_LEARN });
 Object.assign(SPECIES.emurge, { base: { hp: 66, atk: 80, def: 58, spd: 88 }, evo: [42, 'dromornox'], catch: 90, xp: 140, learn: EMU_LEARN });
 delete SPECIES.goannox.mystic; delete SPECIES.emurge.mystic;
 addSpecies([
@@ -10599,7 +11045,7 @@ MAPS.gorge = {
     { id: 'gorgeranger', x: 12, y: 15, dir: 'left', look: 'ranger', cond: () => G.flags.thylarion,
       text: ['Ranger: The rangers are making Ancient Gorge a protected sanctuary, thanks to you. No snares will ever come here again.'] }
   ],
-  triggers: [{ x: 9, y: 12, w: 6, h: 1, cond: () => !G.flags.gorgeCrake, run: () => gorgeEvent() }]
+  triggers: [{ x: 6, y: 11, w: 10, h: 1, cond: () => !G.flags.gorgeCrake, run: () => gorgeEvent() }]
 };
 
 /* Retired Wildlings: the mallee fowl, fairy-wren, lorikeet, budgie, willie wagtail,
@@ -10668,9 +11114,10 @@ function clearGorgeCast() { for (const id of ['crakeG', 'kitA', 'kitB', 'duskG']
 
 async function gorgeEvent() {
   const p = World.player;
-  const c = World.addEnt({ id: 'crakeG', x: 11, y: 5, dir: 'up', look: 'boss' });
-  World.addEnt({ id: 'kitA', x: 9, y: 5, dir: 'up', mon: 'thylakit', still: true });
-  World.addEnt({ id: 'kitB', x: 13, y: 5, dir: 'up', mon: 'thylakit', still: true });
+  // staged a few rows up from the trigger so Crake and the cages are on screen when he starts shouting
+  const c = World.addEnt({ id: 'crakeG', x: 11, y: 7, dir: 'up', look: 'boss' });
+  World.addEnt({ id: 'kitA', x: 9, y: 7, dir: 'up', mon: 'thylakit', still: true });
+  World.addEnt({ id: 'kitB', x: 13, y: 7, dir: 'up', mon: 'thylakit', still: true });
   Sound.play('boss');
   await wait(20);
   await say('Crake: Come out! I know you\'re in there! I kept a few of your little descendants back from the docks. Can\'t you hear them crying?');
@@ -10714,10 +11161,14 @@ async function gorgeEvent() {
   await say('The Thylarion bares its fangs. Crake turns and runs, straight into the rangers waiting at the gorge mouth!');
   await fadeOut(16); World.removeEnt('crakeG'); await fadeIn(16);
   await say('Dusk: I\'ll get these Thylakits out of their cages.');
-  await fadeOut(12); World.removeEnt('kitA'); World.removeEnt('kitB'); await fadeIn(12);
+  await fadeOut(12); World.removeEnt('kitA'); await fadeIn(12);
   await say('The freed Thylakits bolt off into the red dust... except one, which trots straight back to you.');
+  const kb = World.ent('kitB');
+  if (kb) await approach(kb);
   await say('The Thylakit sniffs your hand and wags its stiff striped tail.');
-  if (await ask('Take the Thylakit with you?') === 0) {
+  const takeKit = await ask('Take the Thylakit with you?') === 0;
+  World.removeEnt('kitB');
+  if (takeKit) {
     const where = giveMon(makeMon('thylakit', 42));
     await Sound.jingle('j_item');
     await say(where === 'party' ? 'The Thylakit joined your team!' : 'Your party is full, so the Thylakit was sent to the Sanctuary.');
@@ -10748,15 +11199,18 @@ async function thylarionTalk() {
     await say('Banksia: Crake chased the wrong family tree for years. Every Thylakit he snared is free now, and he\'s behind bars for good.');
     await say('Banksia: And the old rangers\' tellings finally make sense. The Three keep the seasons. The Thylarion is the first age, from before there were seasons at all. And now it walks with you.');
     await say('Banksia: Look after that Thylarion, Legend Ranger. It chose you.');
+    // a Chapter 3 milestone; it's the end of the game only if you're already the Champion
+    const last = !!G.flags.champion;
     await fadeOut(40);
     const prev = Game.scene;
-    Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 3; Sound.play('ending');
+    Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 3; EndScene.last = last; Sound.play('ending');
     await fadeIn(40);
     await waitPress();
     await fadeOut(30);
     Game.scene = prev; Sound.play(MAPS[World.id].music);
     await fadeIn(30);
-    await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+    if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+    else await say('One journey is left: the Ranger Council waits on Ranger\'s Summit, high in the Snowy Mountains. Beat them all to become Champion!');
   } else if (res === 'win') {
     await say('The Thylarion staggers back into the shadows of its den... but you can still feel its eyes on you. It is waiting for you to try again.');
   } else if (res === 'run') {
@@ -11085,6 +11539,7 @@ const EXTRA_ROUTES = [
       await say('Something is thrashing about in the grass beside the track...');
       faceTo(World.player, q); cry('quokkit');
       await say('A Quokkit is caught in a wire snare! It\'s too frightened to move.');
+      await walkUpTo(q);
       await say('You kneel down and carefully work the wire loose...');
       sfx('heal'); await wait(20);
       await say('The Quokkit is free! It flashes you an enormous grin, then hops off into the bush.');
@@ -11097,8 +11552,8 @@ const EXTRA_ROUTES = [
   { id: 'foothills', name: 'Galah Foothills', theme: 'forest', bg: 'forest', music: 'forest', seed: 202, lv: [7, 9], from: 'woods', to: 'galah',
     extras: ['sugaspark', 'numbling'], items: [['tonic', 2], ['charm', 3], ['balm', 1]],
     trainers: [
-      { cls: 'Hiker', name: 'Bluey', look: 'hiker', before: 'Bluey: These hills are steep, but my Wildlings are steeper! ...That didn\'t come out right.', win: 'Bluey: All downhill from here.', post: 'Bluey: Galah Heights is just over the rise. Leader Corella trains Sky Wildlings.' },
-      { cls: 'Lodge Trainee', name: 'Rosie', look: 'gymA', before: 'Rosie: I train at the Galah Lodge! Corella says I need more practice. You\'ll do!', win: 'Rosie: More practice it is...', post: 'Rosie: Tip for the Lodge: Volt moves zap Sky Wildlings right out of the air.' }
+      { cls: 'Hiker', name: 'Bluey', look: 'hiker', before: 'Bluey: These hills are steep, but my Wildlings are steeper! ...That didn\'t come out right.', win: 'Bluey: All downhill from here.', post: 'Bluey: Galah Heights is just over the rise. Leader Myrtle trains Bush Wildlings.' },
+      { cls: 'Lodge Trainee', name: 'Rosie', look: 'gymA', before: 'Rosie: I train at the Galah Lodge! Myrtle says I need more practice. You\'ll do!', win: 'Rosie: More practice it is...', post: 'Rosie: Tip for the Lodge: fire and wings cut right through Bush Wildlings. The Fluttles round here flap up a good gust!' }
     ],
     beat: { flag: 'beatRadio', async run() {
       const p = World.player;
@@ -11176,15 +11631,16 @@ const EXTRA_ROUTES = [
       { cls: 'Botanist', name: 'Hazel', look: 'botanist', before: 'Hazel: Mind the strangler figs! And mind my Wildlings!', win: 'Hazel: Pruned right back to the stump.', post: 'Hazel: Some of these fig trees are older than Fernvale itself.' },
       { cls: 'Bushwalker', name: 'Kai', look: 'hiker', before: 'Kai: It\'s so dark under the canopy I nearly walked right past you. Battle?', win: 'Kai: Lost in the leaves.', post: 'Kai: Cassowlets follow their dads everywhere. Don\'t get between them.' }
     ],
+    // Fernvale's Lodge Leader is Corella now (the flag keeps its old name so older saves still remember this beat)
     beat: { flag: 'beatMyrtle', async run() {
-      const m = spawnNear('myrtleG', { look: 'myrtle' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
+      const m = spawnNear('corellaG', { look: 'corella' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
       await approach(m);
-      await say('Myrtle: Shh. Come and look at this old fig tree with me.');
-      await say('Myrtle: The Snare Gang had their saws in a fig just like it on the Rainforest Walk. This one\'s eight hundred years old, and hundreds of Wildlings live in it.');
-      await say('Myrtle: I look after the Canopy Lodge in Fernvale, and this forest too. I hear you\'ve been giving the Snare Gang a hard time.');
-      await gift('super', 2, 'Myrtle: Take these, for the road. {P} received 2 Super Tonics!');
-      await say('Myrtle: Come and see me at the Lodge when you\'re ready. I won\'t go easy on you.');
-      await vanish('myrtleG');
+      await say('Corella: Shh. Look up, into the old fig tree. See them?');
+      await say('Corella: The Snare Gang had their saws in a fig just like it on the Rainforest Walk. This one\'s eight hundred years old, and half the birds in the forest nest in it.');
+      await say('Corella: I\'m Corella. I look after the Canopy Lodge in Fernvale, and this forest too. I hear you\'ve been giving the Snare Gang a hard time.');
+      await gift('super', 2, 'Corella: Take these, for the road. {P} received 2 Super Tonics!');
+      await say('Corella: Come and see me at the Lodge when you\'re ready. I won\'t go easy on you.');
+      await vanish('corellaG');
       G.flags.beatMyrtle = true;
     } } },
 
@@ -11320,11 +11776,16 @@ async function kestrelLookout() {
 addTrigger('route3', { x: 22, y: 2, w: 1, h: 10, cond: () => !G.flags.evKestrel1, run: () => kestrelLookout() });
 
 /* --- Coral > Opal: Old Nell's campfire on the Red Sand Track --------------- */
+// Nell and her fire sit in a clearing just west of the track (camps.js builds the campsite);
+// crossing row 8, or walking up to her, starts the yarn and you sit down across the fire from her
 async function droverYarn() {
-  const n = spawnNear('drover', { look: 'drover' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
+  if (G.flags.evDrover) return;
+  const n = World.ent('drover'), p = World.player;
   await say('The sun is sinking behind the dunes. Someone has lit a campfire beside the track.');
-  await approach(n);
-  await say('Old Nell: Evening, young ranger. Sit yourself down. The billy\'s just boiled.');
+  if (n) { faceTo(n, p); await emote(n); }
+  await say('Old Nell: Evening, young ranger! Come over here and sit yourself down. The billy\'s just boiled.');
+  await walkPlayerTo(13, 9, 'left');
+  if (n) n.dir = 'right';
   await say('Old Nell: I\'ve droved cattle across this country for sixty years. You hear all sorts round a fire.');
   await fadeOut(20); await wait(30); await fadeIn(20);
   await say('Old Nell: My nan used to tell me about the Thylarion. Not a tiger, mind. Spotted like a quoll and heavy as a wombat.');
@@ -11335,8 +11796,7 @@ async function droverYarn() {
   healParty(); await Sound.jingle('j_heal');
   await say('Your Wildlings dozed off by the fire. They look completely rested!');
   await gift('super', 2, 'Old Nell: Take these for the road. {P} received 2 Super Tonics!');
-  await say('Old Nell: Go on, then. Opal Ridge is just up the track.');
-  await vanish('drover');
+  await say('Old Nell: Go on, then. Opal Ridge is just up the track. I\'ll keep the fire going for anyone passing through.');
   G.flags.evDrover = true;
 }
 addTrigger('route4', { x: 2, y: 8, w: 18, h: 1, cond: () => !G.flags.evDrover, run: () => droverYarn() });
@@ -11356,6 +11816,7 @@ async function stormRescue() {
   sfx('run'); await vanish('stormGrunt');
   faceTo(World.player, s);
   await say('The Sugasparks glide up into a tree that\'s still standing. One of them stays behind...');
+  await approach(s);
   await say('It scampers up your arm and curls round your neck, crackling happily.');
   World.removeEnt('stormSpark');
   if (await ask('The little Sugaspark wants to come with you. Take it along?') === 0) await giftMon('sugaspark', 25, 'The Sugaspark chirps and snuggles into your collar!');
@@ -11401,7 +11862,7 @@ async function banksiaVisit() {
     await say('Banksia: I think it\'s been waiting for you.');
     await giftMon(evolvedFor(third, 30), 30, `{P} received ${SPECIES[evolvedFor(third, 30)].name} from Banksia!`);
   }
-  await say('Banksia: Myrtle\'s Lodge is just up the hill. Give her my best!');
+  await say('Banksia: Corella\'s Lodge is just up the hill. Give her my best!');
   await vanish('banksiaF');
   G.flags.evBanksia = true;
 }
@@ -11472,15 +11933,27 @@ async function dockRaid() {
   if (!await beatBattle('qmaster', ['qmaster'].concat(kits))) return;
   if (G.flags.raidAsh) await say('Quartermaster: Ha! Too late anyway. The special cargo went up the Alpine Way hours ago. The boss is waiting at Divide Peak!');
   sfx('run'); await vanish('qmaster');
-  await say('{P} used the Cage Key! The crate doors swing open one by one...');
-  for (const id of kits) { cry('thylakit'); await wait(18); World.removeEnt(id); }
-  await say('The Thylakits scramble out and scatter through the streets towards the bush.');
+  await say('{P} took out the Cage Key and went from crate to crate...');
+  // walk up to each crate in turn and open it; the last little one stays put
+  const lastKit = kits[kits.length - 1];
+  for (const id of kits) {
+    const k = World.ent(id); if (!k) continue;
+    await walkUpTo(k); sfx('door'); cry('thylakit'); await wait(18);
+    if (id !== lastKit) World.removeEnt(id);
+  }
+  await say('The crate doors swing open one by one. The Thylakits scramble out and scatter through the streets towards the bush.');
   await say('All except one. It sits at your feet, its striped tail thumping on the boards.');
-  if (await ask('The Thylakit doesn\'t want to leave you. Take it along?') === 0) await giftMon('thylakit', 38, 'The Thylakit yips and bounds to your side!');
+  const take = await ask('The Thylakit doesn\'t want to leave you. Take it along?') === 0;
+  World.removeEnt(lastKit);
+  if (take) await giftMon('thylakit', 38, 'The Thylakit yips and bounds to your side!');
   else await say('You point it towards the bush. It looks back once, then trots away.');
+  const r = spawnNear('dockRanger', { look: 'ranger' }, [[0, -3], [2, -3], [-2, -3], [3, 0], [-3, 0]]);
+  await say('A ranger comes running down the wharf.');
+  await emote(r); await approach(r);
   await say(G.flags.raidAsh && !G.flags.crakeFinal
     ? 'Ranger: Good work, {P}! We\'ll impound that ship. Rocco went up the Alpine Way after the Keeper truck. The west road is open now. Go and help him!'
     : 'Ranger: Good work, {P}! We\'ll impound that ship. Rocco will want to hear about this. His Lodge is just up the street.');
+  await vanish('dockRanger');
   G.flags.evDocks = true;
 }
 addTrigger('harbour', { x: 2, y: 17, w: 20, h: 1, cond: () => !G.flags.evDocks && !!G.flags.evDuskTip, run: () => dockRaid() });
@@ -11882,16 +12355,22 @@ async function championTalk() {
   } else {
     await say('Kestrel: Still the Champion. I\'d expect nothing less.');
   }
-  await hallOfFame();
+  // becoming Champion ends Chapter 3 and the game, unless the Thylarion is still waiting
+  // in Ancient Gorge: then its screen gets THE END instead
+  const last = first && !!G.flags.thylarion;
+  await hallOfFame(last);
   World.removeEnt('banksiaH'); World.removeEnt('jarrahH');
   await warpTo('summit', 11, 7, 'down');
   await say(first ? 'Ranger: Champion {P}! The whole Reach is talking about you. Come back and defend your title any time!' : 'Ranger: Another win for the Champion!');
+  if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+  else if (first) await say(G.flags.gorgeCrake ? 'Far away past the Red Centre, the Thylarion is still waiting for you in Ancient Gorge.'
+    : 'One journey is left: Crake is still loose, and he\'s heading for Ancient Gorge and the Thylarion. Take the Red Centre Track north of Harbour Heights!');
 }
 
-async function hallOfFame() {
+async function hallOfFame(last) {
   await fadeOut(40);
   const prev = Game.scene;
-  Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 4; Sound.play('ending');
+  Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 'hof'; EndScene.last = !!last; Sound.play('ending');
   await fadeIn(40);
   await waitPress();
   await fadeOut(30);
@@ -11900,20 +12379,24 @@ async function hallOfFame() {
 }
 const _endDraw = EndScene.draw;
 EndScene.draw = function () {
-  if (this.chapter !== 4) return _endDraw.call(this);
+  if (this.chapter !== 'hof') return _endDraw.call(this);
   for (let y = 0; y < H; y++) { const t = y / H; ctx.fillStyle = rgb2hex(Math.round(lerp(42, 20, t)), Math.round(lerp(34, 22, t)), Math.round(lerp(72, 40, t))); ctx.fillRect(0, y, W, 1); }
   for (let i = 0; i < 40; i++) { const x = (i * 131) % W, y = (i * 71) % 190; if (((this.t >> 3) + i) % 7) { ctx.fillStyle = i % 4 ? '#f8e070' : '#ffffff'; ctx.fillRect(x, y, 1, 1); } }
   drawTextC('HALL OF FAME', 128, 10, '#f8e070', '#2a1418');
   drawTextC('Champion ' + G.name + '!', 128, 30, '#f6e8d0', null, FONT_SM);
   G.party.forEach((m, i) => {
-    const cx = 48 + (i % 3) * 80, cy = 44 + Math.floor(i / 3) * 52;
+    const cx = 48 + (i % 3) * 80, cy = 40 + Math.floor(i / 3) * 52;
     ctx.drawImage(monIcon(m.sp), cx - 16, cy + (((this.t >> 4) + i) & 1));
     drawTextC(SPECIES[m.sp].name, cx, cy + 34, '#f6e8d0', null, FONT_SM);
     drawTextC('Lv. ' + m.lvl, cx, cy + 42, '#c8c0e0', null, FONT_SM);
   });
-  drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 154, '#c8c0e0', null, FONT_SM);
-  drawTextC(G.flags.champWins > 1 ? `Title defences: ${G.flags.champWins - 1}` : 'The Southern Reach has a new Champion!', 128, 166, '#f4b840', null, FONT_SM);
-  if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 180, '#b8a8c8', null, FONT_SM);
+  drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 148, '#c8c0e0', null, FONT_SM);
+  const defences = G.flags.champWins > 1;
+  drawTextC(defences ? `Title defences: ${G.flags.champWins - 1}` : 'The Southern Reach has a new Champion!', 128, 159, '#f4b840', null, FONT_SM);
+  // the end of Chapter 3 and of the game, or a pointer to the legend still waiting
+  if (this.last) drawTextC('THE END', 128, 170, '#f4b840', '#2a1418');
+  else if (!defences && !G.flags.thylarion) drawTextC('A legend still waits in Ancient Gorge...', 128, 171, '#f6e8d0', null, FONT_SM);
+  if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 182, '#b8a8c8', null, FONT_SM);
 };
 
 /* --- Ranger's Summit --------------------------------------------------------- */
@@ -13197,57 +13680,64 @@ const digCost = m => Math.max(1, Math.floor(maxHP(m) / 8));
    - Every table has 4 to 6 Wildlings, and each form counts as one.
    - Wildlings turn up exactly as listed (wildEncounter no longer evolves them by level).
    - Before the third Lodge, tables are mostly first stages; a second stage may turn up
-     as a rare (2-5%) low-level find. From Lodge 4 on, first and second stages mix, and
+     as a rare (2-5%) find on routes whose levels reach its evolution level. From Lodge 4 on, first and second stages mix, and
      third stages are rare finds from Lodge 6 on.
    - The pseudo-legendary lines (roster3.js) are 1-3% finds, Cumulet as early as the
      Galah Foothills.
    - Each line turns up in no more than three places.
+   - An evolved form only turns up where it could really have evolved: never below the
+     level its earlier stage evolves at. applyEncTables drops an entry whose levels are
+     all too low and lifts the bottom of one that's partly too low.
+   - Likewise a Wildling never turns up at or above the level it would have evolved at:
+     applyEncTables trims the top of a range that goes too high. Where a zone sits past
+     a line's evolution level, list the evolved form instead (test/checks.js flags any
+     entry that gets dropped).
    Entry: [species, weight] or [species, weight, minLv, maxLv]. Weights are turned into
    percentages that total 100 (normEnc). Species not in the game are skipped.
    ========================================================= */
 const ENC_TABLE = {
   // the start: bush tracks and woods (before Lodge 1)
-  route1: [[2, 5], ['quokkit', 35], ['swooplet', 30], ['kookit', 20], ['larvel', 12], ['grinokka', 3, 4, 5]],
+  route1: [[2, 5], ['quokkit', 35], ['swooplet', 30], ['kookit', 20], ['larvel', 12]],
   creek: [[4, 6], ['toxoad', 30], ['fronglet', 25], ['nymphlet', 20], ['squirmlet', 15], ['skinklet', 10]],
-  woods: [[5, 8], ['redbit', 30], ['sugaspark', 25], ['stickle', 20], ['flitlet', 12], ['dangleglow', 10], ['redfang', 3, 7, 8]],
+  woods: [[5, 8], ['redbit', 30], ['sugaspark', 25], ['stickle', 20], ['flitlet', 12], ['dangleglow', 10]],
   foothills: [[7, 9], ['numbling', 30], ['spikidna', 25], ['fluttle', 20], ['stumplet', 13], ['skinklet', 10], ['cumulet', 2]],
-  wattlegully: [[16, 19], ['kookit', 35], ['fluttle', 25], ['spikidna', 20], ['stickle', 15], ['cackaburra', 5, 16, 18]],
-  lagoonwalk: [[6, 9], ['toxoad', 28], ['nymphlet', 25], ['squirmlet', 20], ['turtleaf', 14], ['larvel', 10], ['canebrute', 3, 8, 9]],
+  wattlegully: [[16, 19], ['kookit', 35], ['fluttle', 25], ['spikidna', 20], ['stickle', 15], ['cackaburra', 5, 18, 19]],
+  lagoonwalk: [[6, 9], ['toxoad', 28], ['nymphlet', 25], ['squirmlet', 20], ['turtleaf', 14], ['larvel', 10], ['chrysalim', 3, 8, 9]],
   // the coast (Lodge 2): Saltbush Trail, Windmill Rise, Banksia Heath and the Saltpan Flats
-  route3: [[12, 15], ['pipguin', 30], ['scoopling', 25], ['turtleaf', 20], ['peglet', 12], ['seadrift', 10], ['faerguin', 3, 14, 15]],
-  windmill: [[13, 15], ['vanelet', 32], ['swooplet', 28], ['emulet', 20], ['sugaspark', 17], ['magswoop', 3, 15, 15]],
-  banksiaheath: [[14, 17], ['quokkit', 28], ['skinklet', 24], ['numbling', 20], ['seadrift', 15], ['spikidna', 10], ['grinokka', 3, 16, 17]],
-  saltpan: [[16, 18], ['cuttlet', 28], ['spinestar', 24], ['anemite', 20], ['inkygnet', 13], ['icelid', 12], ['anemonarch', 3, 17, 18]],
+  route3: [[12, 15], ['pipguin', 30], ['scoopling', 25], ['turtleaf', 20], ['peglet', 12], ['seadrift', 10]],
+  windmill: [[13, 15], ['vanelet', 32], ['swooplet', 28], ['emulet', 20], ['sugaspark', 17]],
+  banksiaheath: [[14, 17], ['quokkit', 28], ['skinklet', 24], ['numbling', 20], ['seadrift', 15], ['spikidna', 10], ['redfang', 3, 16, 17]],
+  saltpan: [[16, 18], ['cuttlet', 28], ['spinestar', 24], ['anemite', 20], ['inkygnet', 13], ['icelid', 12]],
   // red dirt country (Lodge 3)
   route4: [[18, 22], ['thornit', 30], ['bilbit', 25], ['goanlet', 20], ['antick', 13], ['emulet', 8], ['spearling', 4, 18, 20]],
   willyflats: [[21, 24], ['dinglet', 30], ['rangling', 25], ['hisslet', 20], ['geckopal', 12], ['mindle', 9], ['ochrelet', 4, 19, 22]],
-  stockyard: [[22, 25], ['emulet', 32], ['bilbit', 24], ['dinglet', 20], ['antick', 15], ['emurge', 5], ['soaklet', 4, 20, 22]],
-  dingofence: [[22, 25], ['rangling', 28], ['bilbit', 24], ['mindle', 20], ['goanlet', 15], ['antick', 10], ['wallarang', 3, 22, 23]],
+  stockyard: [[22, 25], ['emulet', 32], ['bilbit', 24], ['dinglet', 20], ['antick', 15], ['emurge', 5, 25, 25], ['soaklet', 4, 20, 22]],
+  dingofence: [[22, 25], ['rangling', 28], ['bilbit', 24], ['mindle', 20], ['goanlet', 15], ['antick', 10], ['wallarang', 3, 25, 25]],
   // the gibber plains and the first crossing of the Great Divide (after Lodge 3)
-  gibbertrack: [[24, 26], ['dustling', 32], ['hisslet', 25], ['didgelet', 20], ['chirrup', 18], ['ochrelet', 5, 24, 25]],
+  gibbertrack: [[24, 26], ['dustling', 32], ['hisslet', 25], ['didgelet', 20], ['chirrup', 18], ['ochrewalk', 5, 24, 25]],
   saltlake: [[25, 27], ['mindle', 34], ['scoopling', 26], ['dustling', 22], ['magswoop', 18]],
   'divwest1,divwest2': [[25, 28], ['flitlet', 30], ['squirmlet', 25], ['geckopal', 20], ['redfang', 15, 26, 29], ['ghostwing', 10, 27, 29]],
   // the monsoon tropics (Lodge 4)
   route5: [[24, 28], ['chirrup', 30], ['didgelet', 23], ['coilet', 18], ['pteroo', 15], ['barrafry', 12], ['kindlet', 2, 24, 27]],
   stormridge: [[26, 29], ['vanelet', 30], ['fanlet', 25], ['boomble', 20], ['voltglider', 15], ['spectrafan', 7], ['joeling', 3, 26, 28]],
-  stormgorge: [[27, 30], ['glintle', 30], ['pteroo', 25], ['chirrup', 20], ['thornphasm', 13], ['aurocarab', 10], ['cumulet', 2, 27, 29]],
+  stormgorge: [[27, 30], ['glintle', 30], ['pteroo', 25], ['cicadrone', 20], ['thornphasm', 13], ['aurocarab', 10], ['cumulet', 2, 27, 29]],
   // rainforest (Lodge 5)
   route6: [[28, 32], ['cassowarden', 30], ['gumshade', 23], ['glintle', 20], ['coilet', 15], ['aurocarab', 10], ['yowlet', 2, 28, 30]],
-  canopygully: [[30, 33], ['fronglet', 28], ['cassowarden', 22], ['hollowmaw', 20], ['mothalune', 17], ['gumshade', 10], ['wedgling', 3, 30, 31]],
-  'grotto1,grotto2': [[28, 31], ['glimmet', 33], ['flitlet', 22], ['stripestral', 18], ['geckopal', 15], ['ghostwing', 10], ['glintseed', 2, 28, 29]],
-  lyrebird: [[31, 34], ['dropcub', 28], ['spectrafan', 22], ['pteroo', 20], ['stumplet', 18], ['gumshade', 12]],
+  canopygully: [[30, 33], ['fronglet', 28], ['cassowarden', 22], ['hollowmaw', 20], ['mothalune', 17], ['gumshade', 10], ['wedgling', 3, 28, 29]],
+  'grotto1,grotto2': [[28, 31], ['glimmet', 33], ['ghostwing', 32], ['stripestral', 18], ['geckopal', 15], ['glintseed', 2, 28, 29]],
+  lyrebird: [[31, 34], ['dropcub', 28], ['spectrafan', 22], ['pteroo', 20], ['hollowmaw', 18], ['gumshade', 12], ['canebrute', 3, 31, 33]],
   // the heart of the Great Divide, and down the escarpment (after Lodge 5)
   'divheart1,divheart2': [[33, 36], ['floelet', 32], ['tazzle', 26], ['frostpole', 22], ['thylakit', 20]],
-  escarpment: [[34, 37], ['cassowarden', 28], ['coilet', 24, 34, 36], ['aurocarab', 20], ['cackaburra', 16], ['frondfrog', 10], ['joeling', 2, 34, 35]],
+  escarpment: [[34, 37], ['cassowarden', 28], ['tapestrix', 24, 34, 36], ['aurocarab', 20], ['cackaburra', 16], ['frondfrog', 10], ['boxaroo', 2, 34, 35]],
   // mangroves (Lodge 6)
-  route7: [[30, 35], ['mudnip', 28], ['kraitlet', 22], ['neckling', 20, 30, 33], ['jellbox', 15], ['nudiling', 12], ['snapling', 3, 30, 32]],
+  route7: [[30, 35], ['mudnip', 28], ['kraitlet', 22], ['neckling', 20, 30, 33], ['jellbox', 15], ['nudiling', 12], ['snapling', 3, 28, 29]],
   tidalcreek: [[33, 36], ['ringling', 28], ['flipup', 22], ['raylet', 20], ['calfin', 15], ['dropcub', 12], ['mirelong', 3]],
-  croccrossing: [[34, 37], ['mudnip', 28], ['mirelong', 22], ['citadclaw', 20], ['flipup', 15], ['raylet', 12], ['snapling', 3, 31, 33]],
+  croccrossing: [[34, 37], ['citadclaw', 48], ['mirelong', 22], ['tidemane', 15], ['raylet', 12], ['snapling', 3, 28, 29]],
   // fire country (Lodge 7)
   route8: [[36, 39], ['beardlet', 30], ['termound', 22], ['goldig', 20, 33, 37], ['billet', 15, 33, 36], ['scorchemist', 10], ['smoulderkite', 3]],
   'lava1,lava2': [[37, 40], ['thornmoloch', 28], ['goannox', 25], ['aurumole', 21], ['beardlet', 20], ['ochrewalk', 4], ['pyrobeard', 2, 38, 40]],
-  obsidianpass: [[38, 41], ['thornmoloch', 28], ['scorchemist', 22], ['glimmet', 20, 36, 40], ['cathedrite', 18], ['auralet', 10], ['lumiflare', 2]],
-  basaltsteps: [[40, 43], ['billyblaze', 25], ['cathedrite', 20], ['aurumole', 18], ['pyrobeard', 18], ['auralet', 15], ['torchgrass', 4]],
+  obsidianpass: [[38, 41], ['thornmoloch', 33], ['scorchemist', 28], ['cathedrite', 22], ['auralet', 15], ['lumiflare', 2]],
+  basaltsteps: [[40, 43], ['billyblaze', 25], ['cathedrite', 20], ['aurumole', 18], ['pyrobeard', 18], ['auralet', 15], ['pyroxanth', 4]],
   burntcountry: [[39, 42], ['dronewood', 33], ['torchgrass', 26], ['tapestrix', 22], ['billyblaze', 17], ['pyroxanth', 2, 41, 42]],
   // the south coast (Lodge 8)
   route9: [[38, 43], ['tazzle', 27], ['dugling', 22], ['speckling', 20], ['wombastion', 15], ['relicub', 13], ['devilash', 3, 40, 43]],
@@ -13259,16 +13749,26 @@ const ENC_TABLE = {
   'peak1,peak2,peak3': [[46, 49], ['coolabox', 30], ['millstorm', 26], ['funnelord', 24], ['barrascald', 20]],
   // the high country, on the way to the Council
   route12: [[44, 49], ['snoozum', 25], ['snowsprig', 22], ['wombastion', 18], ['dingorra', 15], ['bergalith', 15], ['frostpole', 5]],
-  summittrack: [[50, 53], ['hibernox', 25], ['frostbark', 22], ['frostpole', 18], ['bergalith', 17], ['wombolith', 15], ['yowlurk', 3, 50, 52]],
+  summittrack: [[50, 53], ['hibernox', 25], ['frostbark', 22], ['frostpole', 18], ['bergalith', 17], ['wombolith', 15], ['yowrath', 3, 50, 52]],
   'ascent1,ascent2,ascent3': [[50, 53], ['hibernox', 25], ['frostbark', 22], ['aeonox', 18], ['crescentail', 18], ['australis', 15], ['yowrath', 2]],
   // post-game
-  route10: [[44, 50], ['dustling', 30], ['thylakit', 25, 40, 44], ['fiercoil', 24], ['aeonox', 15], ['wellkeep', 4], ['gibberfang', 2]],
+  route10: [[44, 50], ['dustling', 30], ['thylaspectre', 25, 40, 44], ['fiercoil', 24, 40, 43], ['aeonox', 15], ['springwarden', 4], ['gibberfang', 2]],
   route11: [[45, 50], ['barrascald', 25], ['mantaurora', 20], ['anemonarch', 15], ['thornacle', 15], ['opaluster', 15], ['starmaw', 10]]
 };
+// the level each evolved form first becomes possible at: { canebrute: 22, ... }
+function evoFloor() {
+  const f = {};
+  for (const s of Object.values(SPECIES)) if (s.evo) f[s.evo[1]] = s.evo[0];
+  return f;
+}
+// the highest level a Wildling can be before it would have evolved: { toxoad: 21, ... }
+function evoCeiling(sp) { const s = SPECIES[sp]; return s && s.evo ? s.evo[0] - 1 : Infinity; }
 function applyEncTables() {
+  const floor = evoFloor();
   for (const [ids, [lv, ...list]] of Object.entries(ENC_TABLE)) for (const id of ids.split(',')) {
     const m = MAPS[id]; if (!m) continue;
-    const E = list.filter(([sp]) => SPECIES[sp]).map(([sp, w, lo, hi]) => ({ sp, min: lo ?? lv[0], max: hi ?? lv[1], w }));
+    const E = list.filter(([sp]) => SPECIES[sp]).map(([sp, w, lo, hi]) => ({ sp, min: Math.max(lo ?? lv[0], floor[sp] || 0), max: Math.min(hi ?? lv[1], evoCeiling(sp)), w }))
+      .filter(e => e.min <= e.max);
     normEnc(E); m.encounters = E;
   }
 }
@@ -13480,7 +13980,11 @@ function openSide(routeId, side, gy, toMap, arrive, lantana) {
   if (gy < 1 || gy + 1 > H - 2) return null;
   const L = side === 'left', ex = L ? 0 : W - 1, ix = L ? 1 : W - 2, step = L ? 1 : -1;
   for (const y of [gy, gy + 1]) for (let x = ex; x >= 0 && x < W && g[y][x] !== '='; x += step) g[y][x] = '=';
-  if (lantana) { g[gy][ix + step] = '$'; g[gy + 1][ix + step] = '$'; }
+  if (lantana) {
+    g[gy][ix + step] = '$'; g[gy + 1][ix + step] = '$';
+    // an item the route already had where the thicket now grows moves one step back onto the track
+    for (const it of M.items || []) if (it.x === ix + step && (it.y === gy || it.y === gy + 1)) it.x += step;
+  }
   M.rows = g.map(r => r.join(''));
   arrive.forEach(([tx, ty], i) => M.warps.push({ x: ex, y: gy + i, to: toMap, tx, ty, dir: L ? 'left' : 'right' }));
   return [[ix, gy], [ix, gy + 1]];
@@ -14092,9 +14596,10 @@ async function ravenEvent() {
   for (const id of ['raven', 'wmpn0', 'wmpn1']) World.removeEnt(id);
   G.flags.pumpFree = true;
   await fadeIn(14);
-  await say('{P} untied the farmer from the pipes.');
+  // walk over to the farmer before untying him
   const h = World.ent('hollisP');
-  if (h) await approach(h);
+  if (h) await walkUpTo(h);
+  await say('{P} untied the farmer from the pipes.');
   await say('Hollis: Strewth, thank you! I\'m Hollis. I run the honey farm in Wildflower Flat.');
   await say('Hollis: That lot had the bore pumping flat out for days, with the water just running off into the dirt. The whole flat has been going dry.');
   await say('Hollis: I\'ll set the pump right, then I\'m off home. Drop by the farm, ranger. I owe you one.');
@@ -14518,6 +15023,8 @@ async function ewAlarm() {
   G.flags.ewAlarm = true;
 }
 async function ewBlock() {
+  const r = World.ent('ewGuard'), p = World.player;
+  if (r) { faceTo(r, p); faceTo(p, r); }
   await say('Ranger: Sorry, the road down the escarpment is closed while the Snare Gang is in town!');
   await say('Ranger: The Archive is up on the right. Please, they need help in there!');
   await moveEnt(World.player, 'down');
@@ -14832,6 +15339,9 @@ const mural = (text) => () => say(text);
         [19, 8, 'right', 1, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 34], ['redfang', 35]], 'Grunt: Nobody gets into the Archive while the boss is reading!', 'Grunt: Shelved.', 'Grunt: The boss is in there with Admin Raven. Good luck. You\'ll need it.'],
         [21, 9, 'left', 1, 'Snare Gang', 'Grunt', 'grunt', [['hisslet', 35], ['canebrute', 35]], 'Grunt: Shh! This is a library. Battle quietly!', 'Grunt: Overdue.', 'Grunt: Old scrolls, old stones, old legends. The boss is mad for anything old.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.ewDone })),
+      // the ranger keeping the escarpment road shut (see ewBlock)
+      { id: 'ewGuard', x: 12, y: 1, dir: 'down', look: 'ranger', cond: () => !G.flags.ewDone && !G.flags.badge6,
+        talk: () => ewBlock() },
       { id: 'ewman', x: 10, y: 13, dir: 'down', look: 'man', wander: true, text: ['Elderwood was a rangers\' camp before it was a town. Some of the huts are older than the Reach\'s cities.'] },
       { id: 'ewkid', x: 20, y: 13, dir: 'down', look: 'kid', wander: true, text: ['It snows here even when it\'s hot down in Fernvale. That\'s what being up high does!'] },
       { id: 'ewold', x: 3, y: 10, dir: 'right', look: 'old', text: () => G.flags.ewDone
@@ -15118,7 +15628,7 @@ async function peakRocco() {
   sfx('hit'); Game.shake = 8; await wait(20);
   await say('The grunt goes sprawling into the snow, then scrambles off down the mountain.');
   await vanish('pkGrunt');
-  faceTo(r, World.player); await emote(r);
+  faceTo(r, World.player); await emote(r); await approach(r);
   await say('Rocco: Ha! The famous junior ranger! Kestrel said you\'d come. I\'m Rocco, Leader of the Iron Lodge.');
   await say('Rocco: Sorry about the shut Lodge. Can\'t hand out badges while some crook is chaining up the seasons, eh?');
   await say('Rocco: Crake\'s up top with the cages, and his Admin is guarding him. I\'ll stop any more grunts getting up here. Go!');
@@ -15590,6 +16100,684 @@ MAPS.ashenheart.npcs.push({ id: 'pg_ashbloom', x: 10, y: 7, dir: 'down', mon: 'a
   'Ashbloom curls up in your hands, warm as a campfire coal. The Keeper of the Burn is travelling with you now.') });
 // Kestrel only waits at Dry Lake until the climax; after that the Champion is back at the Council
 { const k = MAPS.drylake.npcs.find(n => n.id === 'kestrelDL'); if (k) { const c = k.cond; k.cond = () => (!c || c()) && !postGame(); } }
+
+/* ---- camps.js ---- */
+'use strict';
+/* =========================================================
+   CAMPFIRES: little rest stops out on the routes
+   - A campfire sits in a small dirt clearing, with a log or two to sit on.
+   - Resting there gives every Wildling that's still standing half its HP and half
+     its Grit back. It doesn't wake a fainted Wildling, cure a status or refill PP:
+     that's still a Ranger Station's job.
+   - After one rest the fire burns down to embers. It's lit again the next time you
+     come back to that route (leaving the map relights it).
+   - Old Nell's fire on the Red Sand Track is a campfire too: she tells her story
+     there the first time you pass, and stays by the fire afterwards.
+   Also here: walkPlayerTo / walkUpTo, which walk the player along a real path in a
+   script (used to put the player beside whoever they're talking to).
+   ========================================================= */
+
+/* --- walking the player in scripts --------------------------------------------- */
+// the shortest walkable way from the player to (tx, ty), as a list of directions (null if there isn't one)
+function pathTo(tx, ty, who) {
+  const p = who || World.player, key = (x, y) => x + ',' + y, prev = { [key(p.x, p.y)]: null }, q = [[p.x, p.y]];
+  for (let n = 0; q.length && n < 4000; n++) {
+    const [x, y] = q.shift();
+    if (x === tx && y === ty) {
+      const dirs = []; let k = key(x, y);
+      while (prev[k]) { dirs.unshift(prev[k][2]); k = key(prev[k][0], prev[k][1]); }
+      return dirs;
+    }
+    for (const d of ['up', 'down', 'left', 'right']) {
+      const [dx, dy] = DIRS[d], nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (k in prev || !World.passable(nx, ny, p) || World.warps.some(w => w.x === nx && w.y === ny)) continue;
+      prev[k] = [x, y, d]; q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+async function walkPlayerTo(tx, ty, face) {
+  const p = World.player, dirs = p.x === tx && p.y === ty ? [] : pathTo(tx, ty);
+  if (dirs) await walkPath(p, dirs);
+  if (face) p.dir = face;
+  return !!dirs;
+}
+// walk the player up beside an entity (whichever free side is nearest), then face it
+async function walkUpTo(e) {
+  const p = World.player;
+  if (!e) return false;
+  if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) !== 1) {
+    let best = null;
+    for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
+      const d = World.passable(e.x + dx, e.y + dy, p) ? pathTo(e.x + dx, e.y + dy) : null;
+      if (d && (!best || d.length < best.length)) best = d;
+    }
+    if (!best) return false;
+    await walkPath(p, best);
+  }
+  faceTo(p, e); faceTo(e, p);
+  return true;
+}
+// approach() walks straight at the player and can stall behind a crate or a wall. When it does, finish
+// the walk along a real path so whoever is talking ends up right beside the player.
+{
+  const _approach = approach;
+  approach = async function (e) {
+    await _approach(e);
+    const p = World.player;
+    if (!e || Math.abs(e.x - p.x) + Math.abs(e.y - p.y) <= 1) return;
+    let best = null;
+    for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {
+      const d = World.passable(p.x + dx, p.y + dy, e) ? pathTo(p.x + dx, p.y + dy, e) : null;
+      if (d && (!best || d.length < best.length)) best = d;
+    }
+    if (best) await walkPath(e, best);
+    faceTo(e, p); faceTo(p, e);
+  };
+}
+
+/* --- the log seat tile ------------------------------------------------------------ */
+Object.assign(TILE, { '≡': {} });
+const _campBaseTileImg = tileImg;
+tileImg = function (ch, theme, frame = 0, variant = 0) {
+  if (ch !== '≡') return _campBaseTileImg(ch, theme, frame, variant);
+  const key = 'camplog' + theme;
+  if (TILE_CACHE[key]) return TILE_CACHE[key];
+  const c = mkCanvas(16, 16), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  g.drawImage(_campBaseTileImg('=', theme, 0, 0), 0, 0);
+  // a split log lying on its side: bark, a sat-smooth top and a pale cut end
+  R(1, 13, 14, 2, 'rgba(0,0,0,0.22)');
+  R(1, 7, 14, 6, '#6e4a2a'); R(1, 7, 14, 2, '#9a6c42'); R(2, 7, 12, 1, '#b8885a');
+  R(4, 10, 3, 1, '#553820'); R(9, 11, 4, 1, '#553820'); R(7, 12, 2, 1, '#553820');
+  R(0, 7, 2, 6, '#d8b07a'); R(0, 8, 1, 4, '#b88a58'); R(1, 9, 1, 2, '#c89a64');
+  R(14, 7, 2, 6, '#d8b07a'); R(15, 8, 1, 4, '#b88a58'); R(14, 9, 1, 2, '#c89a64');
+  return TILE_CACHE[key] = c;
+};
+
+/* --- the fire itself ------------------------------------------------------------- */
+// fires whose wood has burned down on this visit, by map id (not saved: a reload relights them)
+const CAMP_OUT = {};
+const CAMP_IMG = {};
+// 16x24: the tile is the bottom 16 rows, the flames lick up into the 8 above
+function campImg(f, out) {
+  const key = (out ? 'out' : 'lit') + f;
+  if (CAMP_IMG[key]) return CAMP_IMG[key];
+  const c = mkCanvas(16, 24), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const o = 8;
+  R(2, o + 13, 12, 2, 'rgba(0,0,0,0.25)');
+  R(3, o + 9, 10, 4, out ? '#4a4440' : '#2e221c');                          // the ash bed
+  // crossed logs
+  R(3, o + 10, 10, 2, out ? '#2a201a' : '#6a4424'); R(3, o + 10, 1, 2, out ? '#4a3a2e' : '#c8a070'); R(12, o + 10, 1, 2, out ? '#4a3a2e' : '#c8a070');
+  R(7, o + 8, 2, 5, out ? '#241a14' : '#5a3a1e');
+  if (out) {
+    // embers: a few coals glowing on and off, and a thin curl of smoke
+    for (const [x, y, k] of [[5, 11, 0], [9, 10, 1], [7, 12, 1], [11, 11, 0]]) R(x, o + y, 1, 1, k === f ? '#f08030' : '#a03818');
+    const s = f ? 1 : 0;
+    R(8 + s, o + 5, 1, 2, 'rgba(210,210,210,0.55)'); R(7 + s, o + 2, 1, 3, 'rgba(210,210,210,0.4)'); R(8 - s, o - 1, 1, 3, 'rgba(210,210,210,0.25)');
+  } else {
+    // flames in three shades, flickering between three frames
+    const base = [3, 6, 9, 10, 7, 4], wob = [[0, 1, 0, -1, 1, 0], [1, 0, -1, 1, 0, 1], [-1, 0, 1, 0, -1, 0]][f % 3];
+    base.forEach((h0, i) => {
+      const x = 5 + i, h = h0 + wob[i];
+      R(x, o + 10 - h, 1, h, '#f07828');
+      const m = Math.round(h * 0.65); if (i > 0 && i < 5) R(x, o + 10 - m, 1, m, '#f8b030');
+      const k = Math.round(h * 0.35); if (i > 1 && i < 4) R(x, o + 10 - k, 1, k, '#fff0a0');
+    });
+    for (const [x, y] of [[[4, -1], [11, 1]], [[10, -2], [6, 0]], [[7, -3], [12, -1]]][f % 3]) R(x, o + y, 1, 1, '#f8d060');
+  }
+  // a ring of stones round the edge
+  for (const [x, y] of [[0, 10], [2, 12], [5, 13], [9, 13], [12, 12], [13, 9], [1, 8], [12, 7]]) {
+    R(x, o + y, 3, 2, '#8a8478'); R(x, o + y, 2, 1, '#bcb6a8'); R(x, o + y + 2, 3, 1, 'rgba(0,0,0,0.2)');
+  }
+  return CAMP_IMG[key] = c;
+}
+const _campDrawEnt = World.drawEnt;
+World.drawEnt = function (e, camX, camY, th) {
+  if (!e.camp) return _campDrawEnt.call(this, e, camX, camY, th);
+  const sx = Math.round(e.px - camX), sy = Math.round(e.py - camY);
+  if (sx < -24 || sy < -32 || sx > W + 8 || sy > H + 24) return;
+  const out = !!CAMP_OUT[this.id];
+  if (!out) {
+    // a soft warm glow on the ground round a lit fire
+    ctx.fillStyle = 'rgba(255,170,70,0.13)'; ctx.beginPath(); ctx.ellipse(sx + 8, sy + 11, 15, 8, 0, 0, 7); ctx.fill();
+  }
+  ctx.drawImage(campImg(out ? (Game.frame >> 5) & 1 : (Game.frame >> 3) % 3, out), sx, sy - 8);
+};
+// leaving a map relights every fire except the one on the map you're now on
+const _campLoad = World.load;
+World.load = function (id, x, y, dir) {
+  _campLoad.call(this, id, x, y, dir);
+  for (const k in CAMP_OUT) if (k !== id) delete CAMP_OUT[k];
+};
+
+async function campfireRest() {
+  if (CAMP_OUT[World.id]) { await say('The campfire has burned down to glowing embers. It\'ll be going again the next time you pass this way.'); return; }
+  const fainted = G.party.some(m => m.hp <= 0);
+  const tired = G.party.some(m => m.hp > 0 && (m.hp < maxHP(m) || gritOf(m) < gritMax(m)));
+  if (!tired) {
+    await say(fainted
+      ? 'A campfire crackles beside the track. Your other Wildlings are fighting fit, but a fainted one needs a Ranger Station.'
+      : 'A campfire crackles beside the track. Your Wildlings are already fighting fit.');
+    return;
+  }
+  if (await ask('A campfire crackles beside the track. Sit down and rest a while?') !== 0) return;
+  await fadeOut(16);
+  for (const m of G.party) if (m.hp > 0) { const mx = maxHP(m); m.hp = Math.min(mx, m.hp + Math.ceil(mx / 2)); gainGrit(m, 50); }
+  CAMP_OUT[World.id] = true;
+  await wait(24);
+  await fadeIn(16);
+  await Sound.jingle('j_heal');
+  await say('{P} rested by the fire for a while. Your Wildlings got back half their HP and Grit.');
+  if (fainted) await say('A campfire can\'t wake a fainted Wildling, though. That needs a Ranger Station.');
+  await say('The fire slowly burns down to embers.');
+  if (!G.flags.campTip) {
+    G.flags.campTip = true;
+    await say('Campfires only last for one rest. Come back to this route later and somebody will have it going again.');
+  }
+}
+
+/* --- the campsites ----------------------------------------------------------------- */
+// a fire at (fx, fy), log seats, and the ground in the clearing worn to bare dirt
+// (only grass, tall grass and flowers are cleared, so nothing important gets paved over)
+function addCamp(mapId, fx, fy, logs, clear, talk) {
+  const M = MAPS[mapId]; if (!M) return;
+  const g = M.rows.map(r => r.split(''));
+  const [x0, y0, x1, y1] = clear;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ('.,*'.includes(g[y][x])) g[y][x] = '=';
+  for (const [x, y] of logs) g[y][x] = '≡';
+  g[fy][fx] = '=';
+  M.rows = g.map(r => r.join(''));
+  M.npcs = (M.npcs || []).concat([{ id: 'camp', x: fx, y: fy, dir: 'down', camp: true, still: true, talk: talk || (() => campfireRest()) }]);
+}
+for (const [id, fx, fy, logs, clear] of [
+  ['woods', 13, 19, [[12, 19], [14, 19]], [12, 19, 14, 20]],
+  ['route3', 9, 5, [[8, 5], [10, 5]], [8, 4, 10, 6]],
+  ['banksiaheath', 22, 13, [[21, 13], [23, 13]], [21, 12, 23, 14]],
+  ['gibbertrack', 21, 18, [[21, 17], [21, 19]], [20, 17, 22, 19]],
+  ['route5', 16, 27, [[15, 27], [17, 27]], [15, 26, 17, 28]],
+  ['route6', 5, 28, [[4, 28], [6, 28]], [4, 27, 6, 29]],
+  ['route7', 5, 24, [[4, 24], [6, 24]], [4, 23, 6, 25]],
+  ['route8', 16, 26, [[15, 26], [17, 26]], [15, 25, 17, 27]],
+  ['route9', 5, 27, [[4, 27], [6, 27]], [4, 26, 6, 28]],
+  ['alpineway', 11, 27, [[10, 27], [12, 27]], [10, 26, 12, 28]],
+  ['route12', 16, 27, [[15, 27], [17, 27]], [15, 26, 17, 28]]
+]) addCamp(id, fx, fy, logs, clear);
+
+// Old Nell's fire on the Red Sand Track: she sits on the west side of it, with the rocks
+// behind and a log on the far side; you sit down on the east side to hear her story
+addCamp('route4', 12, 9, [[12, 8]], [10, 8, 15, 9], () => G.flags.evDrover ? campfireRest() : droverYarn());
+MAPS.route4.npcs.push({ id: 'drover', x: 11, y: 9, dir: 'right', look: 'drover', talk: () => G.flags.evDrover
+  ? say('Old Nell: Sit by the fire as long as you like, love. I\'ll keep it going for anyone passing through.')
+  : droverYarn() });
+
+/* ---- shortcuts.js ---- */
+'use strict';
+/* =========================================================
+   SHORTCUTS: six tracks that link towns across the Reach
+     Southern Coast Track   Wattle Creek <> Coral Cove
+     Paddock Track          Billabong Bend <> Wildflower Flat
+     Stony Creek Track      Gibber Springs <> Thunderhead
+     Treefern Track         Jacaranda City <> Fernvale
+     Outback Highway        Opal Ridge <> Cinder Plains      (west of the Reach to the east)
+     Inland Track           Cinder Plains <> Harbour Heights (one side of the east to the other)
+   Each has a stock gate near the end that belongs to the later town. The gate is
+   latched on that side, so it can only be opened once you've reached that town the
+   long way round; after that it stays open both ways (G.flags[gate.flag]).
+   ========================================================= */
+
+/* --- the gates ---------------------------------------------------------------------- */
+// scGate: { flag, tiles: [[x, y], [x, y]], far: the side the latch is on, farName, nearName }
+function scApplyGate(d) {
+  const S = d.scGate;
+  if (S && G.flags[S.flag]) for (const [x, y] of S.tiles) World.grid[y][x] = '/';
+}
+function scOnFarSide(S, gx, gy) {
+  const p = World.player;
+  return S.far === 'right' ? p.x > gx : S.far === 'left' ? p.x < gx : S.far === 'up' ? p.y < gy : p.y > gy;
+}
+async function scGateTalk(S, gx, gy) {
+  if (!scOnFarSide(S, gx, gy)) {
+    await say('A heavy stock gate, latched shut from the other side. You can\'t reach the latch from here.');
+    await say(`It must open from the ${S.farName} end.`);
+    return;
+  }
+  if (await ask('A stock gate, latched on this side. Lift the latch and open it?') !== 0) return;
+  G.flags[S.flag] = true; scApplyGate(World.def);
+  sfx('bump'); Game.shake = 3;
+  await say(`{P} swung the gate open. Now there's a shortcut between ${S.farName} and ${S.nearName}!`);
+}
+const _scLoad = World.load;
+World.load = function (id, x, y, dir) {
+  _scLoad.call(this, id, x, y, dir);
+  scApplyGate(this.def);
+};
+const _scInteract = World.interact;
+World.interact = function () {
+  const p = this.player, [dx, dy] = DIRS[p.dir], fx = p.x + dx, fy = p.y + dy, S = this.def.scGate;
+  if (S && this.tile(fx, fy) === '|' && S.tiles.some(([x, y]) => x === fx && y === fy) && !this.entAt(fx, fy, p)) {
+    runScript(() => scGateTalk(S, fx, fy)); return;
+  }
+  return _scInteract.call(this);
+};
+
+/* --- opening up the towns ------------------------------------------------------------- */
+function scCarve(id, boxes, ch = '=') {
+  const M = MAPS[id], g = M.rows.map(r => r.split(''));
+  for (const [x0, y0, x1, y1] of boxes) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = ch;
+  M.rows = g.map(r => r.join(''));
+}
+function scSign(id, x, y, text) {
+  const M = MAPS[id];
+  M.rows[y] = M.rows[y].slice(0, x) + 'S' + M.rows[y].slice(x + 1);
+  (M.signs = M.signs || {})[x + ',' + y] = text;
+}
+function scWarps(id, list) { MAPS[id].warps = (MAPS[id].warps || []).concat(list); }
+// a pair of edge warps from map `id` into a track, and the pair back
+function scLink(id, edge, trackId, arrive, dir) {
+  scWarps(id, edge.map(([x, y], i) => ({ x, y, to: trackId, tx: arrive[i][0], ty: arrive[i][1], dir })));
+}
+
+/* --- the tracks ------------------------------------------------------------------------- */
+const scMap = (g, o) => trailMap(g, Object.assign({ music: 'route', bg: 'grass' }, o));
+
+// Southern Coast Track: west end at Wattle Creek, east end (and the latch) at Coral Cove
+{
+  const g = trGrid(34, 14, 'T');
+  trBox(g, 1, 2, 8, 10, '.');
+  trBox(g, 12, 3, 20, 7, '.');
+  trBox(g, 11, 10, 22, 10, '.'); trBox(g, 11, 11, 22, 11, 'n'); trBox(g, 10, 12, 23, 13, '~');   // a little beach
+  trBox(g, 30, 3, 32, 5, '.');                                                                  // a lookout past the gate
+  trBox(g, 0, 6, 10, 7, '='); trBox(g, 9, 6, 10, 9, '='); trBox(g, 9, 8, 24, 9, '='); trBox(g, 23, 6, 24, 9, '='); trBox(g, 23, 6, 33, 7, '=');
+  trPut(g, [[3, 3], [6, 9], [14, 4], [18, 6], [31, 4]], '*');
+  trPut(g, [[5, 4], [17, 10], [20, 4]], 'o');
+  trPut(g, [[29, 6], [29, 7]], '|');
+  MAPS.sc_coast = scMap(g, {
+    id: 'sc_coast', name: 'Southern Coast Track', theme: 'coast', border: 'T',
+    warps: [
+      { x: 0, y: 6, to: 'wattle', tx: 20, ty: 13, dir: 'left' }, { x: 0, y: 7, to: 'wattle', tx: 20, ty: 14, dir: 'left' },
+      { x: 33, y: 6, to: 'coral', tx: 1, ty: 14, dir: 'right' }, { x: 33, y: 7, to: 'coral', tx: 1, ty: 15, dir: 'right' }
+    ],
+    items: [{ id: 'a', x: 13, y: 4, item: 'charm', n: 2 }],
+    scGate: { flag: 'scCoast', tiles: [[29, 6], [29, 7]], far: 'right', farName: 'Coral Cove', nearName: 'Wattle Creek' }
+  });
+  scSign('sc_coast', 2, 5, 'SOUTHERN COAST TRACK\nEast: Coral Cove\nWest: Wattle Creek');
+  scSign('sc_coast', 31, 5, 'SOUTHERN COAST TRACK\nEast: Coral Cove\nWest: Wattle Creek');
+  scCarve('wattle', [[16, 13, 21, 13], [15, 14, 21, 14]]);
+  scLink('wattle', [[21, 13], [21, 14]], 'sc_coast', [[1, 6], [1, 7]], 'right');
+  scSign('wattle', 19, 15, 'EAST: Southern Coast Track\nto Coral Cove');
+  scCarve('coral', [[0, 14, 4, 15]]);
+  scLink('coral', [[0, 14], [0, 15]], 'sc_coast', [[32, 6], [32, 7]], 'left');
+  scSign('coral', 2, 13, 'WEST: Southern Coast Track\nto Wattle Creek');
+}
+
+// Paddock Track: west end at Billabong Bend, north end (and the latch) at Wildflower Flat
+{
+  const g = trGrid(24, 18, 'T');
+  trBox(g, 2, 8, 13, 15, '.');                       // an old paddock
+  trBox(g, 19, 6, 22, 10, '.'); trBox(g, 18, 8, 18, 9, '.');   // a shady corner east of the track
+  trBox(g, 0, 12, 17, 13, '='); trBox(g, 16, 0, 17, 13, '=');
+  trBox(g, 3, 9, 12, 9, '6');                        // the paddock's tumbledown fence
+  trPut(g, [[4, 14], [8, 11], [12, 15], [20, 9]], '*');
+  trPut(g, [[22, 10]], 'o');
+  trPut(g, [[16, 3], [17, 3]], '|');
+  MAPS.sc_paddock = scMap(g, {
+    id: 'sc_paddock', name: 'Paddock Track', theme: 'lush', border: 'T',
+    warps: [
+      { x: 0, y: 12, to: 'billabong', tx: 22, ty: 8, dir: 'left' }, { x: 0, y: 13, to: 'billabong', tx: 22, ty: 9, dir: 'left' },
+      { x: 16, y: 0, to: 'wildflower', tx: 10, ty: 20, dir: 'up' }, { x: 17, y: 0, to: 'wildflower', tx: 11, ty: 20, dir: 'up' }
+    ],
+    items: [{ id: 'a', x: 21, y: 7, item: 'tea', n: 2 }],
+    scGate: { flag: 'scPaddock', tiles: [[16, 3], [17, 3]], far: 'up', farName: 'Wildflower Flat', nearName: 'Billabong Bend' }
+  });
+  scSign('sc_paddock', 2, 11, 'PADDOCK TRACK\nNorth: Wildflower Flat\nWest: Billabong Bend');
+  scSign('sc_paddock', 15, 1, 'PADDOCK TRACK\nNorth: Wildflower Flat\nWest: Billabong Bend');
+  scCarve('billabong', [[16, 8, 23, 9]]);
+  scLink('billabong', [[23, 8], [23, 9]], 'sc_paddock', [[1, 12], [1, 13]], 'right');
+  scSign('billabong', 20, 7, 'EAST: Paddock Track\nto Wildflower Flat');
+  scCarve('wildflower', [[10, 12, 11, 21]]);
+  scLink('wildflower', [[10, 21], [11, 21]], 'sc_paddock', [[16, 1], [17, 1]], 'down');
+  scSign('wildflower', 12, 13, 'SOUTH: Paddock Track\nto Billabong Bend');
+}
+
+// Stony Creek Track: east end at Gibber Springs, west end (and the latch) at Thunderhead
+{
+  const g = trGrid(30, 16, 'R');
+  trBox(g, 16, 2, 27, 9, '.');                       // the creek flats
+  trBox(g, 2, 7, 13, 13, '.');                       // a stony hollow
+  trBox(g, 20, 1, 21, 8, '~');                       // Stony Creek
+  trBox(g, 14, 10, 29, 11, '='); trBox(g, 14, 4, 15, 11, '='); trBox(g, 0, 4, 15, 5, '=');
+  trPut(g, [[5, 9], [10, 12], [18, 4], [24, 6], [26, 3]], 'o');
+  trPut(g, [[7, 10], [17, 7]], '*');
+  trPut(g, [[4, 4], [4, 5]], '|');
+  MAPS.sc_stony = scMap(g, {
+    id: 'sc_stony', name: 'Stony Creek Track', theme: 'dry', border: 'R', bg: 'dry',
+    warps: [
+      { x: 29, y: 10, to: 'gibbersprings', tx: 1, ty: 10, dir: 'right' }, { x: 29, y: 11, to: 'gibbersprings', tx: 1, ty: 11, dir: 'right' },
+      { x: 0, y: 4, to: 'thunder', tx: 22, ty: 8, dir: 'left' }, { x: 0, y: 5, to: 'thunder', tx: 22, ty: 9, dir: 'left' }
+    ],
+    items: [{ id: 'a', x: 25, y: 3, item: 'damper', n: 2 }],
+    scGate: { flag: 'scStony', tiles: [[4, 4], [4, 5]], far: 'left', farName: 'Thunderhead', nearName: 'Gibber Springs' }
+  });
+  scSign('sc_stony', 27, 9, 'STONY CREEK TRACK\nWest: Thunderhead\nEast: Gibber Springs');
+  scSign('sc_stony', 2, 3, 'STONY CREEK TRACK\nWest: Thunderhead\nEast: Gibber Springs');
+  scCarve('gibbersprings', [[0, 10, 1, 11]]);
+  scLink('gibbersprings', [[0, 10], [0, 11]], 'sc_stony', [[28, 10], [28, 11]], 'left');
+  scSign('gibbersprings', 2, 9, 'WEST: Stony Creek Track\nto Thunderhead');
+  scCarve('thunder', [[19, 8, 23, 9]]);
+  scLink('thunder', [[23, 8], [23, 9]], 'sc_stony', [[1, 4], [1, 5]], 'right');
+  scSign('thunder', 21, 7, 'EAST: Stony Creek Track\nto Gibber Springs');
+}
+
+// Treefern Track: west end at Jacaranda City, east end (and the latch) at Fernvale
+{
+  const g = trGrid(30, 18, 'T');
+  trBox(g, 2, 7, 11, 15, '.');                       // a fern glade
+  trBox(g, 14, 7, 26, 14, '.'); trBox(g, 19, 9, 23, 12, '~');   // a clearing round a pond
+  trBox(g, 0, 12, 13, 13, '='); trBox(g, 12, 4, 13, 13, '='); trBox(g, 12, 4, 29, 5, '=');
+  trPut(g, [[4, 9], [8, 14], [17, 8], [25, 13]], '*');
+  trPut(g, [[24, 8], [6, 8]], 'o');
+  trPut(g, [[25, 4], [25, 5]], '|');
+  MAPS.sc_treefern = scMap(g, {
+    id: 'sc_treefern', name: 'Treefern Track', theme: 'forest', border: 'T', bg: 'forest',
+    warps: [
+      { x: 0, y: 12, to: 'jacaranda', tx: 42, ty: 17, dir: 'left' }, { x: 0, y: 13, to: 'jacaranda', tx: 42, ty: 18, dir: 'left' },
+      { x: 29, y: 4, to: 'fernvale', tx: 1, ty: 8, dir: 'right' }, { x: 29, y: 5, to: 'fernvale', tx: 1, ty: 9, dir: 'right' }
+    ],
+    items: [{ id: 'a', x: 16, y: 13, item: 'super', n: 1 }],
+    scGate: { flag: 'scTreefern', tiles: [[25, 4], [25, 5]], far: 'right', farName: 'Fernvale', nearName: 'Jacaranda City' }
+  });
+  scSign('sc_treefern', 2, 11, 'TREEFERN TRACK\nEast: Fernvale\nWest: Jacaranda City');
+  scSign('sc_treefern', 27, 3, 'TREEFERN TRACK\nEast: Fernvale\nWest: Jacaranda City');
+  scCarve('jacaranda', [[42, 17, 43, 18]], 'h');
+  scLink('jacaranda', [[43, 17], [43, 18]], 'sc_treefern', [[1, 12], [1, 13]], 'right');
+  scSign('jacaranda', 41, 16, 'EAST: Treefern Track\nto Fernvale');
+  scCarve('fernvale', [[0, 8, 4, 9]]);
+  scLink('fernvale', [[0, 8], [0, 9]], 'sc_treefern', [[28, 4], [28, 5]], 'left');
+  scSign('fernvale', 2, 7, 'WEST: Treefern Track\nto Jacaranda City');
+}
+
+// Outback Highway: west end at Opal Ridge, east end (and the latch) at Cinder Plains
+{
+  const g = trGrid(44, 14, 'R');
+  trBox(g, 1, 1, 37, 12, '.');                       // open desert
+  trBox(g, 0, 6, 43, 7, '=');                        // the highway, dead straight
+  trBox(g, 8, 2, 10, 3, 'R'); trBox(g, 25, 10, 28, 11, 'R'); trBox(g, 32, 2, 34, 3, 'R');   // rocky outcrops
+  trPut(g, [[5, 3], [14, 10], [22, 2], [30, 11], [36, 9]], 'o');
+  trPut(g, [[40, 6], [40, 7]], '|');
+  MAPS.sc_highway = scMap(g, {
+    id: 'sc_highway', name: 'Outback Highway', theme: 'dry', border: 'R', bg: 'dry', music: 'desert',
+    warps: [
+      { x: 0, y: 6, to: 'opal', tx: 24, ty: 8, dir: 'left' }, { x: 0, y: 7, to: 'opal', tx: 24, ty: 9, dir: 'left' },
+      { x: 43, y: 6, to: 'cinder', tx: 1, ty: 8, dir: 'right' }, { x: 43, y: 7, to: 'cinder', tx: 1, ty: 9, dir: 'right' }
+    ],
+    items: [{ id: 'a', x: 35, y: 11, item: 'super', n: 2 }],
+    scGate: { flag: 'scHighway', tiles: [[40, 6], [40, 7]], far: 'right', farName: 'Cinder Plains', nearName: 'Opal Ridge' }
+  });
+  scSign('sc_highway', 2, 5, 'OUTBACK HIGHWAY\nEast: Cinder Plains\nWest: Opal Ridge');
+  scSign('sc_highway', 41, 5, 'OUTBACK HIGHWAY\nEast: Cinder Plains\nWest: Opal Ridge');
+  addCamp('sc_highway', 18, 3, [[17, 3], [19, 3]], [17, 2, 19, 4]);   // a roadside rest stop
+  scCarve('opal', [[20, 8, 25, 9]], 'd');
+  scLink('opal', [[25, 8], [25, 9]], 'sc_highway', [[1, 6], [1, 7]], 'right');
+  scSign('opal', 23, 7, 'EAST: Outback Highway\nto Cinder Plains');
+  scCarve('cinder', [[0, 8, 4, 9]]);
+  scLink('cinder', [[0, 8], [0, 9]], 'sc_highway', [[42, 6], [42, 7]], 'left');
+  scSign('cinder', 2, 7, 'WEST: Outback Highway\nto Opal Ridge');
+}
+
+// Inland Track: a horseshoe from Cinder Plains' east edge round to Harbour Heights' east edge,
+// with the latch at the Harbour Heights end
+{
+  const g = trGrid(24, 26, 'T');
+  trBox(g, 2, 7, 15, 17, '.'); trBox(g, 16, 11, 17, 12, '.');   // a clearing inside the bend
+  trBox(g, 20, 6, 22, 18, '.');                                  // a strip along the east side
+  trBox(g, 0, 3, 19, 4, '='); trBox(g, 18, 3, 19, 22, '='); trBox(g, 0, 21, 19, 22, '=');
+  trPut(g, [[10, 10], [6, 14], [12, 8]], 'T');
+  trPut(g, [[5, 9], [12, 15], [21, 10]], 'o');
+  trPut(g, [[8, 12], [21, 16], [4, 16]], '*');
+  trPut(g, [[4, 21], [4, 22]], '|');
+  MAPS.sc_inland = scMap(g, {
+    id: 'sc_inland', name: 'Inland Track', theme: 'coast', border: 'T',
+    warps: [
+      { x: 0, y: 3, to: 'cinder', tx: 22, ty: 15, dir: 'left' }, { x: 0, y: 4, to: 'cinder', tx: 22, ty: 16, dir: 'left' },
+      { x: 0, y: 21, to: 'harbour', tx: 22, ty: 8, dir: 'left' }, { x: 0, y: 22, to: 'harbour', tx: 22, ty: 9, dir: 'left' }
+    ],
+    items: [{ id: 'a', x: 21, y: 17, item: 'charm', n: 3 }],
+    scGate: { flag: 'scInland', tiles: [[4, 21], [4, 22]], far: 'left', farName: 'Harbour Heights', nearName: 'Cinder Plains' }
+  });
+  scSign('sc_inland', 2, 2, 'INLAND TRACK\nNorth arm: Cinder Plains\nSouth arm: Harbour Heights');
+  scSign('sc_inland', 2, 20, 'INLAND TRACK\nNorth arm: Cinder Plains\nSouth arm: Harbour Heights');
+  scCarve('cinder', [[19, 15, 23, 16]]);
+  scLink('cinder', [[23, 15], [23, 16]], 'sc_inland', [[1, 3], [1, 4]], 'right');
+  scSign('cinder', 21, 14, 'EAST: Inland Track\nto Harbour Heights');
+  scCarve('harbour', [[19, 8, 23, 9]]);
+  scLink('harbour', [[23, 8], [23, 9]], 'sc_inland', [[1, 21], [1, 22]], 'right');
+  scSign('harbour', 21, 7, 'EAST: Inland Track\nto Cinder Plains');
+}
+
+/* --- the region map ------------------------------------------------------------------------ */
+for (const [after, place, roads] of [
+  ['Coral Cove', { at: [66, 134], name: 'Southern Coast Track', maps: ['sc_coast'], blurb: 'A coast walk from Coral Cove back to Wattle Creek. Its gate opens from the Coral Cove end.' },
+    [['wattle', [66, 134]], [[66, 134], 'coral']]],
+  ['Wildflower Flat', { at: [52, 108], name: 'Paddock Track', maps: ['sc_paddock'], blurb: 'Old paddocks between Billabong Bend and Wildflower Flat. Its gate opens from the Wildflower Flat end.' },
+    [['billabong', [52, 108]], [[52, 108], 'wildflower']]],
+  ['Thunderhead', { at: [104, 60], name: 'Stony Creek Track', maps: ['sc_stony'], blurb: 'A creek track from Gibber Springs up to Thunderhead. Its gate opens from the Thunderhead end.' },
+    [['gibbersprings', [104, 60]], [[104, 60], 'thunder']]],
+  ['Fernvale', { at: [136, 50], name: 'Treefern Track', maps: ['sc_treefern'], blurb: 'Tree ferns between Jacaranda City and Fernvale. Its gate opens from the Fernvale end.' },
+    [['jacaranda', [136, 50]], [[136, 50], 'fernvale']]],
+  ['Cinder Plains', { at: [130, 92], name: 'Outback Highway', maps: ['sc_highway'], blurb: 'Dead straight across the desert, from Opal Ridge to Cinder Plains. Its gate opens from the Cinder Plains end.' },
+    [['opal', [118, 92]], [[118, 92], [150, 92]], [[150, 92], [196, 72]], [[196, 72], 'cinder']]],
+  ['Harbour Heights', { at: [206, 86], name: 'Inland Track', maps: ['sc_inland'], blurb: 'The back road from Cinder Plains down to Harbour Heights. Its gate opens from the Harbour Heights end.' },
+    [['cinder', [206, 86]], [[206, 86], 'harbour']]]
+]) {
+  const i = REACH_PLACES.findIndex(p => p.name === after);
+  REACH_PLACES.splice(i < 0 ? REACH_PLACES.length : i + 1, 0, place);
+  REACH_ROADS.push(...roads);
+}
+
+/* ---- flight.js ---- */
+'use strict';
+/* =========================================================
+   FAST TRAVEL: the Sky Whistle
+   Leader Corella gives it with the Wing Badge (Lodge 5, Fernvale). Choose FLY from
+   the field menu anywhere under the open sky, pick a town on the map, and an Aquilarch
+   from the Canopy Lodge flock carries you there. You land outside the town's Ranger
+   Station (outside the Sanctuary in Wattle Creek, which has no station).
+   It never gets you past the story:
+     - only towns you've already been to are on the map, so nothing that opens later
+       can be reached early (the Jacaranda blockade, Elderwood's escarpment, the Summit)
+     - it can't reach you indoors (houses, stations, Lodges) or underground
+     - while Banksia's raid call is on ("Ashen Heart first") it only flies to Cinder Plains
+     - while Crake has the Three on Divide Peak it only flies to Harbour Heights, and it
+       won't come for you on the mountain itself
+   A landing runs the town's arrival events, the same as walking in.
+   Old saves: the fifth badge brings the whistle, and the towns behind your badges count
+   as visited, along with the town you saved in and your last Ranger Station.
+   ========================================================= */
+
+/* --- the whistle ----------------------------------------------------------------------- */
+ITEMS.whistle = { name: 'Sky Whistle', kind: 'tool',
+  desc: 'Corella\'s gift. Blow it outdoors and an Aquilarch will fly you to a town.',
+  use: 'Choose FLY from the menu when you\'re outdoors, then pick a town you\'ve visited.' };
+TOOL_FLAGS.whistle = 'skyWhistle';
+// a silver whistle on a green cord (itemIcon draws anything in BADGE_ART first)
+BADGE_ART.whistle = (p) => {
+  p.ln([2, 3, 4, 8, 6, 11], 1, '#3a8a4a'); p.ln([14, 3, 12, 7], 1, '#3a8a4a');
+  p.b(9, 10, 5, 3.4, '#9aa4b0'); p.b(9, 9.5, 4.2, 2.6, '#d8dee6'); p.r(4, 8, 4, 3, '#b8c0ca'); p.r(4, 8, 4, 1, '#eef2f6');
+  p.ci(10, 10, 1.4, '#5a6470'); p.r(8, 8, 2, 1, '#ffffff');
+};
+async function giveWhistle() {
+  if (G.flags.skyWhistle) return;
+  await say('Corella: And one more thing. This is a Sky Whistle. Blow it anywhere under the open sky and an Aquilarch from my flock will come for you.');
+  G.flags.skyWhistle = true;
+  await Sound.jingle('j_item');
+  await say('{P} received the Sky Whistle!');
+  await say('Corella: It\'ll fly you to any town you\'ve already been to, and set you down outside the Ranger Station. Choose FLY from your menu.');
+  await say('Corella: It won\'t come into caves or buildings, mind. Too cramped for those wings!');
+}
+function whistleSound() {
+  if (!Sound.ac || Sound.muted) return;
+  Sound.tone(1568, 2093, 0.16, 'p25', 0.05); Sound.tone(2093, 1760, 0.24, 'p25', 0.05, 0.18);
+}
+
+/* --- where it can land ------------------------------------------------------------------ */
+// each town's Ranger Station (the Sanctuary in Wattle Creek); you land on the tile its door lets out onto
+const FLY_STATION = {
+  wattle: 'lab', billabong: 'stationB', galah: 'stationG', wildflower: 'stationWF', coral: 'stationC', opal: 'stationO',
+  gibbersprings: 'stationGS', jacaranda: 'jcS', thunder: 'thunderS', fernvale: 'fernvaleS', elderwood: 'stationEW',
+  mangrove: 'mangroveS', cinder: 'cinderS', gannet: 'stationGP', harbour: 'harbourS', summit: 'summitS'
+};
+const FLY_TOWN_OF = {};
+for (const t in FLY_STATION) { FLY_TOWN_OF[t] = t; FLY_TOWN_OF[FLY_STATION[t]] = t; }
+function flySpot(town) {
+  const st = MAPS[FLY_STATION[town]], w = st && (st.warps || []).find(w => w.to === town);
+  return w && MAPS[town] ? { map: town, x: w.tx, y: w.ty } : null;
+}
+// the town a region-map place stands for (Ranger's Summit is a post-game place, not a 't' town)
+const flyKey = pl => pl.t || (pl.town && FLY_STATION[pl.maps[0]] ? pl.maps[0] : null);
+const flyVisited = () => G.visited || (G.visited = {});
+
+/* --- the story gates ---------------------------------------------------------------------- */
+// Crake has the Three on Divide Peak: from the dock raid until he's beaten
+const climaxOn = () => !!(G.flags.evDocks && G.flags.raidAsh && !G.flags.crakeFinal && !G.flags.badge8);
+const FLY_MOUNTAIN = ['alpineway', 'peak1', 'peak2', 'peak3', 'dividepeak'];
+// when the story needs you somewhere, the one town the Aquilarch will still fly to
+function flyOnly() {
+  if (raidOn()) return { town: 'cinder', why: 'Banksia\'s orders: Ashen Heart first! Until you\'ve checked on the Burn Keeper, the Aquilarch will only fly you to Cinder Plains.' };
+  if (climaxOn()) return { town: 'harbour', why: 'Crake has the Three on Divide Peak! Until he\'s stopped, the Aquilarch will only fly you to Harbour Heights, at the foot of the Alpine Way.' };
+  return null;
+}
+// why the whistle can't be used right here, or null
+function flyHereBlock() {
+  const d = World.def;
+  if (climaxOn() && FLY_MOUNTAIN.includes(World.id)) return 'Crake has the Three at the top of Divide Peak, and Rocco and Kestrel are counting on you. This is no time to fly away!';
+  if (d.indoor) return 'There\'s no room for an Aquilarch in here. Go outside first.';
+  if (d.cave || CAVE_BG.includes(d.bg)) return 'The whistle echoes off the rock, but no Aquilarch can reach you down here. Get back out under the sky first.';
+  return null;
+}
+
+/* --- the map: pick a town ------------------------------------------------------------------- */
+class FlyMapUI {
+  constructor(start, only) {
+    this.post = !!(G.flags.crakeFinal && G.flags.badge8);
+    const all = REACH_PLACES.filter(pl => !pl.post || this.post);
+    this.here = all[placeOfMap(all, World.id)] || null;
+    this.only = only;
+    this.towns = all.filter(pl => { const k = flyKey(pl); return k && flyVisited()[k] && flySpot(k); });
+    // the ring moves freely and picks up the visited towns; it starts on the town you're nearest
+    const spots = this.towns.map(placePos);
+    this.cur = new ReachPointer(spots, spots[Math.max(0, this.towns.findIndex(pl => flyKey(pl) === start))]);
+  }
+  // the town inside the ring (-1 for none)
+  get i() { return this.cur.i; }
+  set i(k) { this.cur.jump(k); }
+  blocked(pl) { return !!this.only && flyKey(pl) !== this.only.town; }
+  update() {
+    this.cur.update();
+    if (inp.ok()) {
+      const pl = this.towns[this.i];
+      // nowhere picked, a closed town or the one you're in: say why over the map and stay on it
+      if (!pl) sfx('deny');
+      else if (this.blocked(pl)) { sfx('deny'); say(this.only.why); }
+      else if (World.id === flyKey(pl)) { sfx('deny'); say(`You're already in ${pl.name}!`); }
+      else { sfx('blip'); closeUI(this, this.i); }
+    } else if (inp.back()) { sfx('back'); closeUI(this, -1); }
+  }
+  draw() {
+    paperBg('SKY WHISTLE: WHERE TO?');
+    drawBox(2, 20, 252, 128, { fill: '#5a9ad0' });
+    drawReachMap(this.post);
+    const blink = (Game.frame >> 4) & 1;
+    // visited towns, in their usual colours, or grey when the story says not now
+    this.towns.forEach(pl => reachMarker(...placePos(pl), reachKind(pl), this.blocked(pl) ? '#a8a098' : null));
+    // where you're standing now blinks white
+    if (this.here && blink) reachMarker(...placePos(this.here), reachKind(this.here), '#ffffff');
+    this.cur.draw();
+    const pl = this.towns[this.i];
+    drawBox(2, 150, 252, 40);
+    if (!pl) {
+      drawText('Arrows: move the ring', 12, 158, C.soft, null);
+      drawText('Put it on a town you\'ve visited.', 12, 171, C.soft, null, FONT_SM);
+      return;
+    }
+    drawText(pl.name, 12, 158, C.ink, C.shadow);
+    const tag = World.id === flyKey(pl) ? 'YOU ARE HERE' : this.blocked(pl) ? 'NOT NOW' : 'A: FLY';
+    drawTextR(tag, 244, 159, this.blocked(pl) ? '#b84a3a' : C.sel, null, FONT_SM);
+    wrapText(pl.blurb, 232, FONT_SM).slice(0, 2).forEach((l, k) => drawText(l, 12, 171 + k * 8, C.soft, null, FONT_SM));
+  }
+}
+
+/* --- FLY, from the field menu: true once you've flown (the menu closes) --------------------- */
+async function flyWhistle() {
+  const no = flyHereBlock();
+  if (no) { await say(no); return false; }
+  const only = flyOnly();
+  if (only && World.id === only.town) { await say(only.why); return false; }
+  const start = only ? only.town : FLY_TOWN_OF[World.id];
+  const ui = new FlyMapUI(start, only);
+  if (!ui.towns.length) { await say('The Aquilarch doesn\'t know any towns to take you to yet.'); return false; }
+  if (only && !ui.towns.some(pl => flyKey(pl) === only.town)) { await say(only.why); return false; }
+  const k = await openUI(ui);
+  if (k < 0) return false;
+  const pl = ui.towns[k];
+  await flyTo(flyKey(pl), pl.name);
+  return true;
+}
+async function flyTo(town, name) {
+  const s = flySpot(town), p = World.player;
+  p.walking = false; p.frame = 0;
+  whistleSound();
+  await say('{P} blew the Sky Whistle!');
+  await wait(16);
+  spawnNear('flyBird', { mon: 'aquilarch', still: true, dir: 'down' }, [[1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [0, 1]]);
+  cry('aquilarch'); Game.shake = 4; sfx('run');
+  await wait(24);
+  await say('An Aquilarch swooped down out of the sky! {P} climbed onto its back...');
+  await fadeOut(16);
+  World.load(s.map, s.x, s.y, 'down');
+  spawnNear('flyBird', { mon: 'aquilarch', still: true, dir: 'down' }, [[1, 0], [-1, 0], [1, 1], [-1, 1], [0, 1]]);
+  await wait(12);
+  await fadeIn(16);
+  cry('aquilarch');
+  await say(`...and the Aquilarch set {P} down in ${name}.`);
+  sfx('run'); World.removeEnt('flyBird');
+  await say('With a gust of its great wings, it wheeled away into the sky.');
+  const d = MAPS[s.map];
+  if (d.onEnter) await d.onEnter();
+}
+
+/* --- visited towns ------------------------------------------------------------------------- */
+// a town counts as visited once you've stood in it or its Ranger Station
+const _flyLoad = World.load;
+World.load = function (id, x, y, dir) {
+  _flyLoad.call(this, id, x, y, dir);
+  const t = FLY_TOWN_OF[id];
+  if (t && G) flyVisited()[t] = true;
+};
+
+/* --- old saves -------------------------------------------------------------------------- */
+// each badge means you've walked through these towns to earn it
+const FLY_BY_BADGE = {
+  badge1: ['wattle', 'billabong', 'galah'], badge2: ['wildflower', 'coral'], badge3: ['opal'],
+  badge4: ['gibbersprings', 'jacaranda', 'thunder'], badge5: ['fernvale'], badge6: ['elderwood', 'mangrove'],
+  badge7: ['cinder'], badge8: ['gannet', 'harbour']
+};
+function flyCatchUp(g) {
+  const v = g.visited || (g.visited = {}), f = g.flags || {};
+  for (const b in FLY_BY_BADGE) if (f[b]) for (const t of FLY_BY_BADGE[b]) v[t] = true;
+  if (f.champion) v.summit = true;
+  for (const id of [g.map, g.lastHeal && g.lastHeal.map]) { const t = FLY_TOWN_OF[id]; if (t) v[t] = true; }
+  if (f.badge5) f.skyWhistle = true;
+  // the Lodge swap: the Lodge 5 leader is Corella now (she was Myrtle), so carry the win across
+  if (g.trainers && g.trainers.myrtle) { g.trainers.corella = true; delete g.trainers.myrtle; }
+}
+(function migrateFlight() {
+  const load0 = loadSave;
+  loadSave = function () {
+    const g = load0();
+    if (g) flyCatchUp(g);
+    return g;
+  };
+})();
 
 /* ---- hdart.js ---- */
 'use strict';
@@ -17771,20 +18959,21 @@ for (const [id, hd] of [
    finals that lost their glow in batch 1.
    Loaded after hdart3.js, so it wraps the finished ART and ART_HD.
    ========================================================= */
-(() => {
-  // swap in a new drawing for one stage of a family, in both the base art and the hand-detailed art
-  const redrawStage = (sp, artFn, hdFn, fit, dex) => {
-    const S = SPECIES[sp]; if (!S) return;
-    const [fam, st] = S.art, oldA = ART[fam], oldH = ART_HD[fam];
-    ART[fam] = (p, s) => s === st ? artFn(p) : oldA(p, s);
-    ART_HD[fam] = (p, s) => {
-      if (s !== st) return oldH ? oldH(p, s) : hdBase(p, () => ART[fam](p, s));
-      hdBase(p, () => artFn(p));
-      if (hdFn) hdFn(at64(p));
-    };
-    if (fit) ART_FIT[sp] = fit; else delete ART_FIT[sp];
-    if (dex) S.dex = dex;
+// swap in a new drawing for one stage of a family, in both the base art and the hand-detailed art
+// (starters.js uses it too)
+function redrawStage(sp, artFn, hdFn, fit, dex) {
+  const S = SPECIES[sp]; if (!S) return;
+  const [fam, st] = S.art, oldA = ART[fam], oldH = ART_HD[fam];
+  ART[fam] = (p, s) => s === st ? artFn(p) : oldA(p, s);
+  ART_HD[fam] = (p, s) => {
+    if (s !== st) return oldH ? oldH(p, s) : hdBase(p, () => ART[fam](p, s));
+    hdBase(p, () => artFn(p));
+    if (hdFn) hdFn(at64(p));
   };
+  if (fit) ART_FIT[sp] = fit; else delete ART_FIT[sp];
+  if (dex) S.dex = dex;
+}
+(() => {
 
   /* Boomeroo: a hulking boxer braced on its tail, fists bound in river stone */
   redrawStage('boomeroo', p => {
@@ -18604,6 +19793,461 @@ for (const [id, hd] of [
   }, q => {
     q.eye(27, 39.4, 1.8, '#c84a1a'); q.eye(36, 39.4, 1.8, '#c84a1a');
   }, null, 'A soot-black billy that stomps from camp to camp with a fire roaring out of its top and a burning branch held high. Drovers say its whistle carries to the next station.');
+})();
+
+/* ---- starters.js ---- */
+'use strict';
+/* =========================================================
+   WILDBOUND — starters.js
+   The three starter lines redrawn so each one has a look of its own from the first stage:
+     Koalip, Gumbark   a koala with a collar of gum leaves and a sprout on its head that
+                       branches into twigs, then into Eucalorn's gum-tree antlers
+     Frillit line      a frill-neck whose frill opens round its neck like a ring of flame
+     Platypup line     a platypus with a curl of water on its head that grows into a crest along
+                       the back, then a mane of river water; glowing sense-spots on its bill and
+                       venom spurs that grow with it
+   The finals share a level of detail (something underfoot: haze, scorched earth, river water; a marking
+   down the back; claws and glowing eyes) but each has its own pose: Eucalorn standing guard with a staff,
+   Pyrofrill lunging with claws dug in, Torrentypus upright raising a water orb.
+   Loaded after finals.js (uses redrawStage).
+   ========================================================= */
+(() => {
+  // a tapering stroke (tails): pts is a path [x0, y0, x1, y1, ...], w0 and w1 the widths at each end
+  const taper = (p, pts, w0, w1, c) => {
+    const n = pts.length / 2, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const x = pts[i * 2], y = pts[i * 2 + 1], a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+      let dx = pts[b * 2] - pts[a * 2], dy = pts[b * 2 + 1] - pts[a * 2 + 1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const w = (w0 + (w1 - w0) * i / (n - 1)) / 2;
+      L.push(x - dy * w, y + dx * w); R.unshift(x + dy * w, y - dx * w);
+    }
+    p.p([...L, ...R], c);
+  };
+  // leaves set round a centre like a collar: one leaf per angle (radians, 0 = right, PI/2 = down)
+  const leafRing = (p, cx, cy, rx, ry, angles, len, cols) => angles.forEach((a, i) =>
+    p.e(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, len, len * 0.48, cols[i % cols.length], a));
+  // the frill: a ring of flame tongues that grows out of the neck. Three flame colours from the edge in,
+  // then the lizard's own skin at the root, so it reads as part of the neck; dark ribs fan out from the root.
+  // rot tilts the whole ring (positive leans the top back)
+  const frill = (p, cx, cy, rx, ry, n, cols, skin, rib, rot = 0, swirl = 0.24) => {
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const at = (a, k) => { const x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k; return [cx + x * c - y * s, cy + x * s + y * c]; };
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) { const tip = !(i & 1); pts.push(...at(i / (n * 2) * Math.PI * 2 + (tip ? swirl : 0), tip ? 1 : 0.72)); }
+    p.p(pts, cols[0]);
+    p.e(cx, cy, rx * 0.8, ry * 0.8, cols[1], rot);
+    p.e(cx, cy, rx * 0.52, ry * 0.52, cols[2], rot);
+    p.e(cx, cy, rx * 0.3, ry * 0.3, skin, rot);
+    for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; p.ln([...at(a, 0.12), ...at(a, 0.86)], 1, rib); }
+  };
+
+  /* ---------------- Koalip ---------------- */
+  const KO = { fu: '#97a1ad', fd: '#6c7685', fs: '#7c8694', lt: '#eef0f2', lts: '#cdd2da', ear: '#fbf7f2', earS: '#d6ccce', no: '#3a333d', ck: '#f4a2b2',
+    lf: '#6dae58', ld: '#47853b', lv: '#a8d890', bs: '#ea4a62',bk: '#8a6646', bkd: '#5e4430', bl: '#b08a60', cl: '#f2ead8' };
+  redrawStage('koalip', p => {
+    const { fu, fd, lt, ear, no, ck, lf, ld } = KO;
+    // feet, the round sitting body and a pale tummy, the far arm
+    p.b(24, 58, 5.5, 3.2, fd); p.b(42, 58, 5.5, 3.2, fd);
+    p.b(34, 48, 13, 11.5, fu); p.e(31, 51, 8, 8, lt);
+    p.b(45.5, 47, 4, 6, fd);
+    // a collar of gum leaves round its neck
+    leafRing(p, 31, 33, 14, 10.5, [0.2, 0.33, 0.46, 0.59, 0.72, 0.85].map(k => k * Math.PI), 4, [lf, ld]);
+    // the gum leaf it hugs, held in both paws
+    p.e(19, 50, 3.6, 8.5, lf, -0.45); p.ln([22.5, 57.5, 15.6, 42.6], 1, ld); p.ln([22.6, 57.8, 24, 61], 1, ld);
+    p.b(21.5, 46, 4, 3.4, fu); p.b(25.5, 52, 4, 3.4, fu);
+    // a sprout on its head: two gum leaves and a new one unfurling at the top
+    p.ln([31, 18, 31.5, 11], 1.4, ld);
+    p.e(26.5, 10, 4, 1.8, lf, -0.5); p.e(35.5, 10, 4, 1.8, ld, 0.45);
+    p.e(31.6, 8, 1.6, 3, lf, 0.15);
+    // big fluffy ears
+    p.b(16, 19, 8.5, 8.5, fu); p.e(16, 20, 5.5, 5.5, ear);
+    p.b(46, 17, 8.5, 8.5, fu); p.e(46, 18, 5.5, 5.5, ear);
+    // the head: rosy cheeks, big eyes, the big koala nose and a small smile
+    p.b(31, 29, 15, 12.5, fu);
+    p.e(19.5, 34, 3, 2, ck); p.e(41.5, 33, 3, 2, ck);
+    p.eye(23.5, 28, 2.4); p.eye(37.5, 27.5, 2.4);
+    p.e(30, 32.5, 4.2, 4.6, no); p.e(28.6, 30.4, 1.5, 1.2, '#6a6272');
+    p.ln([27.6, 38.6, 30, 39.6, 32.4, 38.6], 1, '#4a3a44');
+  }, q => {
+    const { fu, fs, lts, earS, ld, lv, cl } = KO;
+    q.tufts(16, 19, 8.5, 8.5, fu, 2.3, 4.9, 6, 2.2); q.tufts(46, 17, 8.5, 8.5, fu, -1.7, 0.6, 6, 2.2);
+    q.strands(16, 20, 5.5, 5.5, earS, 2.3, 4.6, 5, 2, 0.95); q.strands(46, 18, 5.5, 5.5, earS, -1.7, 0.6, 5, 2, 0.95);
+    q.tufts(31, 29, 15, 12.5, fu, 2.75, 3.4, 2, 2); q.tufts(31, 29, 15, 12.5, fu, -0.2, 0.5, 2, 2);
+    q.strands(31, 29, 15, 12.5, fs, -0.1, 0.9, 3, 2.4);
+    q.tufts(34, 48, 13, 11.5, fu, -0.6, 0.5, 3, 2); q.strands(34, 48, 13, 11.5, fs, 0.1, 1.2, 4, 2.6);
+    q.strands(31, 51, 8, 8, lts, 1.5, 2.9, 3, 2);
+    q.eye(23.5, 28, 2.6, '#4a3024'); q.eye(37.5, 27.5, 2.6, '#4a3024');
+    // leaf veins on the collar
+    for (const k of [0.2, 0.46, 0.72]) { const a = k * Math.PI, x = 31 + Math.cos(a) * 14, y = 33 + Math.sin(a) * 10.5; q.ln([x - Math.cos(a) * 2.6, y - Math.sin(a) * 2.6, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6], 1, lv); }
+    for (const k of [0.33, 0.59, 0.85]) { const a = k * Math.PI, x = 31 + Math.cos(a) * 14, y = 33 + Math.sin(a) * 10.5; q.ln([x - Math.cos(a) * 2.6, y - Math.sin(a) * 2.6, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6], 1, ld); }
+    q.claws([[18.6, 57.6, 2.6, 1.3], [20.2, 59.4, 2.3, 1.3], [36.6, 57.6, 2.6, 1.3]], cl);
+    q.claws([[17.8, 45.4, 2.7, 1.2], [21.8, 51.6, 2.7, 1.2]], cl);
+  });
+
+  /* ---------------- Gumbark ---------------- */
+  redrawStage('gumbark', p => {
+    const { fu, fd, lt, ear, no, lf, ld, bs, bk, bl } = KO;
+    // big feet, the far arm in its bark bracer
+    p.b(25, 57, 6.5, 4.5, fd); p.b(45, 57, 6.5, 4.5, fd);
+    p.b(49.5, 44, 5, 9, fd);
+    // stocky body and pale front
+    p.b(35, 43, 16, 15, fu); p.e(31, 47, 9, 10.5, lt);
+    // the bark plate growing over its back
+    p.p([40, 28, 53, 31, 57.5, 46, 50, 54, 44, 41], bk); p.ln([45, 33, 50, 47], 1, bl); p.ln([50.5, 35, 54, 46], 1, bl);
+    // a mantle of gum leaves over its shoulders
+    leafRing(p, 30, 30, 18, 11, [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92].map(k => k * Math.PI), 4.8, [ld, lf]);
+    // twigs budding into antlers, with leaves and blossoms
+    p.ln([26, 14, 24, 7, 20, 2.5], 2.2, bk); p.ln([24, 7, 27, 2.5], 1.5, bk);
+    p.ln([35, 13, 38, 6, 43, 2.5], 2.2, bk); p.ln([38, 6, 36, 1.5], 1.5, bk);
+    for (const [x, y, a, c] of [[17.5, 2.6, -0.3, lf], [28.5, 1.5, 0.6, ld], [45.5, 2.4, 0.3, lf], [34.5, 1, -0.6, ld]]) p.e(x, y, 3, 1.5, c, a);
+    p.ci(20.5, 2.5, 1.7, bs); p.ci(42.5, 2.5, 1.7, bs);
+    // ears and head, with a firmer brow than Koalip
+    p.b(15, 14, 8.5, 8.5, fu); p.e(15, 15, 5.5, 5.5, ear);
+    p.b(46, 13, 8.5, 8.5, fu); p.e(46, 14, 5.5, 5.5, ear);
+    p.b(30, 23, 14, 12, fu);
+    p.eye(22.5, 21.5, 2.3); p.eye(36, 20.5, 2.3);
+    p.ln([19, 18, 25.5, 19.4], 1.4, fd); p.ln([33.5, 18.4, 39.5, 17.2], 1.4, fd);
+    p.e(28, 27.5, 4.8, 5.4, no); p.e(26.5, 25.2, 1.6, 1.3, '#6a6272');
+    p.ln([25.5, 34, 28, 34.8, 30.5, 34], 1, '#4a3a44');
+    // the near arm, curved climbing claws ready
+    p.b(18, 44, 5, 9, fu);
+  }, q => {
+    const { fu, fs, lts, earS, lv, ld, bkd, bl, cl } = KO;
+    q.tufts(15, 14, 8.5, 8.5, fu, 2.2, 4.9, 6, 2.4); q.tufts(46, 13, 8.5, 8.5, fu, -1.8, 0.7, 6, 2.4);
+    q.strands(15, 15, 5.5, 5.5, earS, 2.3, 4.6, 5, 2.2, 0.95); q.strands(46, 14, 5.5, 5.5, earS, -1.7, 0.6, 5, 2.2, 0.95);
+    q.tufts(30, 23, 14, 12, fu, 2.7, 3.4, 2, 2.2); q.tufts(30, 23, 14, 12, fu, -0.25, 0.4, 2, 2.2);
+    q.strands(35, 43, 16, 15, fs, 0.9, 1.9, 4, 3); q.strands(31, 47, 9, 10.5, lts, 1.5, 2.9, 4, 2.4);
+    q.eye(22.5, 21.5, 2.5, '#4a3024'); q.eye(36, 20.5, 2.5, '#4a3024');
+    // bark knots and grain, leaf veins
+    q.e(51, 41, 1.6, 1.2, bkd); q.e(51, 41, 0.7, 0.5, bl); q.ln([42, 31, 52, 33], 1, bl);
+    for (let i = 0; i < 8; i++) { const a = (0.08 + i * 0.12) * Math.PI, x = 30 + Math.cos(a) * 18, y = 30 + Math.sin(a) * 11; q.ln([x - Math.cos(a) * 3.2, y - Math.sin(a) * 3.2, x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2], 1, i & 1 ? ld : lv); }
+    q.claws([[12, 51, 2.3, 1.6], [14.4, 52.4, 2.0, 1.6], [17.2, 53, 1.8, 1.6]], cl);
+    q.claws([[19, 60, 2.8, 1.4], [21.6, 61, 2.4, 1.4], [39, 60, 2.8, 1.4]], cl);
+  });
+
+  /* Eucalorn: a guardian of the old gum forests standing watch in a pool of blue eucalyptus haze, roots
+     spreading from its feet, both paws resting on a gum-branch staff planted in front of it that breathes
+     out the blue haze. Gum-tree antlers in leaf and blossom crown it; a mantle of gum leaves and bark
+     armour cover its shoulders */
+  redrawStage('eucalorn', p => {
+    const { fu, fd, lt, ear, no, lf, ld, bs, bk, bl } = KO;
+    const hz = '#9ccaf4', hzl = '#d8eeff', eye = '#9affb0', gn = '#b08040';
+    // the blue haze pooled round its feet, roots spreading into the ground
+    p.e(34, 61, 27, 3.2, hz); p.ln([10, 61.2, 22, 60.2, 34, 60, 46, 60.2, 58, 61.2], 1, hzl);
+    for (const L of [[28, 61, 22, 63, 16, 62.6], [48, 60.6, 54, 62.8, 59, 62.4], [38, 61, 39, 63.6]]) p.ln(L, 1.4, bk);
+    // the bark plate grown over its back
+    p.p([42, 24, 54, 28, 57.5, 44, 51, 52, 46, 39], bk); p.ln([47, 29, 51.4, 45], 1, bl); p.ln([52, 31, 55, 43], 1, bl);
+    // legs set apart on big feet
+    p.b(43.5, 52, 5.5, 6, fd); p.b(46.5, 59, 6, 2.8, fd);
+    p.b(31, 52, 6.5, 6.5, fu); p.b(27.5, 59.2, 6.5, 3, fd);
+    // hips, then a broad chest with a pale front
+    p.b(37.5, 47, 10.5, 8, fu);
+    p.b(36, 34, 12, 13, fu); p.e(32.5, 38, 7, 10, lt);
+    // the far arm hanging easy at its side
+    p.ln([46, 30, 48.4, 38.5, 46, 45], 4.2, fd); p.b(45, 46, 3, 2.6, fd);
+    // a mantle of gum leaves round its shoulders (solid underneath, so no fur shows between the leaves),
+    // a bark pauldron on the near one
+    p.e(32, 28.5, 15.5, 8.5, ld);
+    leafRing(p, 32, 26, 18, 10.5, [0.02, 0.14, 0.26, 0.38, 0.5, 0.62, 0.74, 0.86, 0.98].map(k => k * Math.PI), 5, [ld, lf]);
+    p.p([19.6, 26, 28, 22.8, 32.4, 28.4, 25, 33, 19, 31.4], bk); p.ln([21.4, 28, 28, 25.6], 1, bl);
+    // the gum-branch staff planted out to the side, crowned with leaves and a blossom, blue haze curling off the top
+    p.ln([14, 62, 15, 53, 13.6, 44, 14.6, 34], 3, bk); p.ln([14.6, 58, 14.2, 46], 1, bl);
+    p.e(10.6, 51, 3, 1.4, lf, -0.6); p.e(18, 54, 2.6, 1.3, ld, 0.6);
+    p.e(11, 33.4, 3, 1.4, lf, -0.5); p.e(18.2, 33, 2.8, 1.3, ld, 0.5); p.e(14.6, 31, 1.6, 2.8, lf); p.ci(14.6, 33.8, 1.5, bs);
+    p.wisp(13.4, 30, 8, -2.3, hz); p.ci(5.4, 21, 1.1, hzl); p.ci(3.8, 17, 0.8, hzl);
+    // the near paw gripping the staff
+    p.ln([26, 31, 21, 37.4, 17, 39.4], 4.6, fu); p.b(15.2, 39.6, 3.4, 3, fu);
+    // gum-tree antlers in leaf and blossom, with gumnuts
+    p.ln([26, 12, 22.5, 6, 17, 2.2], 2.8, bk); p.ln([22.5, 6, 25.5, 0.8], 1.8, bk); p.ln([17, 2.2, 11.5, 3.2], 1.5, bk);
+    p.ln([36, 11, 40.5, 5, 47, 1.6], 2.8, bk); p.ln([40.5, 5, 38.4, 0.6], 1.8, bk); p.ln([47, 1.6, 53, 3.6], 1.5, bk);
+    for (const [x, y, a, c] of [[10, 3.6, -0.3, lf], [15, 0.8, 0.4, ld], [27, 0.6, 0.6, lf], [37, 0.4, -0.6, ld], [49.6, 0.6, -0.3, lf], [54.6, 4.6, 0.4, ld]]) p.e(x, y, 2.8, 1.4, c, a);
+    for (const [x, y] of [[17.4, 2.4], [46.6, 1.8]]) p.ci(x, y, 1.7, bs);
+    for (const [x, y] of [[22, 5], [41, 4.6]]) p.ci(x, y, 1.2, gn);
+    // ears and a broad head: glowing green eyes under a heavy brow, the big nose
+    p.b(16, 15, 8, 8, fu); p.e(16, 16, 5, 5, ear);
+    p.b(47, 14, 8, 8, fu); p.e(47, 15, 5, 5, ear);
+    p.b(31, 21, 13.5, 11, fu);
+    p.glowEye(23.5, 19.5, 2.3, eye); p.glowEye(37, 18.5, 2.3, eye);
+    p.ln([19.4, 16.2, 26.6, 17.6], 1.6, fd); p.ln([34, 16.8, 41, 15.6], 1.6, fd);
+    p.e(29, 25.2, 4.2, 5, no); p.e(27.6, 23, 1.5, 1.2, '#6a6272');
+    p.ln([26.6, 31.4, 29, 32.2, 31.4, 31.4], 1, '#4a3a44');
+  }, q => {
+    const { fu, fs, lts, earS, ld, lv, bkd, bl, cl } = KO;
+    q.tufts(16, 15, 8, 8, fu, 2.2, 4.9, 6, 2.4); q.tufts(47, 14, 8, 8, fu, -1.8, 0.7, 6, 2.4);
+    q.strands(16, 16, 5, 5, earS, 2.3, 4.6, 5, 2.2, 0.95); q.strands(47, 15, 5, 5, earS, -1.7, 0.6, 5, 2.2, 0.95);
+    q.tufts(31, 21, 13.5, 11, fu, -0.25, 0.4, 2, 2.2);
+    q.strands(36, 34, 12, 13, fs, 0.3, 1.3, 4, 3); q.strands(32.5, 38, 7, 10, lts, 1.5, 2.9, 4, 2.4);
+    q.strands(37.5, 47, 10.5, 8, fs, 0.4, 1.4, 3, 2.2);
+    // the thighs' front edges, so the legs stand apart from the body
+    q.ln([25, 50.4, 27, 47, 30.6, 45.8, 34.4, 46.8], 1, '#565e6c'); q.ln([40.4, 49.6, 42.8, 47.2, 46.4, 47.4], 1, '#565e6c');
+    q.glow(23.5, 19.5, 2.4, '#9affb0'); q.glow(37, 18.5, 2.4, '#9affb0');
+    // bark knots, leaf veins on the mantle
+    q.e(52.4, 40, 1.6, 1.2, bkd); q.e(52.4, 40, 0.7, 0.5, bl); q.e(14.6, 56, 1, 1.4, bkd);
+    for (let i = 0; i < 9; i++) { const a = (0.02 + i * 0.12) * Math.PI, x = 32 + Math.cos(a) * 18, y = 26 + Math.sin(a) * 10.5; q.ln([x - Math.cos(a) * 3.2, y - Math.sin(a) * 3.2, x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2], 1, i & 1 ? ld : lv); }
+    // claws curled round the staff, and on the feet
+    q.claws([[12.6, 38.6, 2.2, 1.3], [12.6, 40.6, 2.0, 1.3]], cl);
+    q.claws([[21.6, 59, 2.8, 1.4], [22.6, 60.8, 2.5, 1.4], [41, 59, 2.8, 1.3]], cl);
+  }, 0.94);
+
+  /* ---------------- Frillit, Cindrill, Pyrofrill ---------------- */
+  const FR = { sk: '#d47a3c', sd: '#985028', be: '#f6d8a0', bd: '#6e3420', f1: '#ffd040', f2: '#f6802c', f3: '#d63a2e', rib: '#8a1e22', mo: '#ffb46a', cl: '#f6ecd8', em: '#fff2a0' };
+  redrawStage('frillit', p => {
+    const { sk, sd, be, bd, f1, f2, f3, rib, mo } = FR;
+    // long thin tail curling up at the tip
+    taper(p, [40, 50, 48, 54.5, 55, 55.5, 60, 52.5, 62, 47], 6, 1, sk);
+    // far legs
+    p.ln([44, 53, 47, 58], 2.4, sd); p.e(48.5, 59.6, 3, 1.3, sd);
+    p.ln([30.5, 47, 31.5, 57], 2.2, sd); p.e(30.5, 58.8, 2.6, 1.2, sd);
+    // body with its chest pushed up, and a row of little spines down the back
+    p.b(37, 49, 11, 6.5, sk, 0.35); p.e(35, 52.6, 8, 2.6, be, 0.35);
+    for (let i = 0; i < 5; i++) { const x = 32 + i * 3.6, y = 42.6 + i * 1.3; p.p([x - 1.3, y + 1, x + 0.6, y - 1.8, x + 1.4, y + 1], bd); }
+    // near legs: a long-toed hind foot and a straight front leg
+    p.b(43, 52, 5, 4.5, sk); p.ln([42, 55, 40, 59], 2.6, sk); p.p([41.5, 58.4, 34, 60.4, 41.5, 61.2], sk);
+    p.ln([28, 46, 25, 58], 3, sk); p.p([26.4, 57, 19.5, 59.6, 26.4, 60.6], sk);
+    // the frill opened round its neck, and the neck rising from the chest into it
+    frill(p, 28, 32, 10.5, 13.5, 9, [f1, f2, f3], sk, rib, 0.2);
+    taper(p, [31, 45, 28.5, 38.5, 26.5, 32], 7.5, 6, sk);
+    // head: a rounded crown, a short snout and a gaping mouth, as frill-necks do to look scary
+    p.b(23, 28.5, 6.5, 5.5, sk, -0.2); p.e(15.5, 31, 5.5, 3.4, sk, -0.15);
+    p.p([10.6, 32, 20, 32.6, 12.4, 34.6], mo);
+    p.ln([17, 25.6, 24, 25.4], 1.2, sd);
+    p.eye(21, 28.2, 2.4);
+  }, q => {
+    const { sd, bd, em, cl } = FR;
+    q.eye(21, 28.2, 2.6, '#e8a030');
+    q.scales(37, 49, 9, 5, 16, '#e8995a', sd); q.scales(23, 28.5, 5, 4, 5, '#e8995a', sd);
+    for (const [x, y] of [[46, 54.6], [51, 56], [55.5, 55.5], [59, 53]]) q.ln([x, y - 1.6, x + 0.6, y + 1.4], 1, bd);
+    q.px(11.2, 30.4, '#5a3020');
+    for (const [x, y] of [[13, 19], [39, 18], [40, 40]]) q.px(x, y, em);
+    q.claws([[19.6, 59.6, 2.8, 1.3], [34, 60.4, 2.8, 1.3]], cl);
+  });
+
+  redrawStage('cindrill', p => {
+    const { sk, sd, be, bd, f1, f2, f3, rib, mo, em } = FR;
+    // whip tail held out for balance
+    taper(p, [44, 49, 51, 51.5, 57, 50, 61, 45.5, 62.5, 39], 6.5, 1, sk);
+    // the far leg pushing off behind
+    p.b(45, 49.5, 5, 5, sd); p.ln([46.5, 52.5, 50.5, 57.5], 2.8, sd); p.p([48.6, 57, 56, 59.6, 49.4, 60.6], sd);
+    // the frill, flared wide, embers spilling off the tips
+    frill(p, 29, 26, 12.5, 15.5, 10, [f1, f2, f3], sk, rib, 0.35);
+    // the far arm reaching forward under the frill
+    p.ln([34, 39, 28.4, 43, 23.8, 41.4], 2.6, sd); p.e(22.6, 41.2, 1.9, 1.5, sd, -0.3);
+    // body leaning into a sprint, back spines
+    p.b(37, 41, 8.5, 12.5, sk, -0.6); p.e(34, 43.4, 4.6, 9.5, be, -0.6);
+    for (let i = 0; i < 5; i++) { const x = 39.6 + i * 2.1, y = 30.2 + i * 3.1; p.p([x - 1.2, y + 1.4, x + 1.8, y - 1.2, x + 1.6, y + 2.2], bd); }
+    // near leg striding forward
+    p.b(39, 49.5, 6, 6, sk); p.ln([37, 53, 31, 57.5], 3, sk); p.p([32.4, 56.4, 23.5, 59.6, 32, 61], sk);
+    // the near arm pumping forward, claws out
+    p.ln([35, 41.5, 30.4, 47.6, 25.6, 47.4], 3, sk); p.e(24.2, 47.2, 2.2, 1.7, sk, -0.2);
+    // the neck reaching forward out of the frill
+    taper(p, [32, 34, 28, 28.5, 25, 24.5], 8, 6.5, sk);
+    // head out front, jaws open
+    p.b(21, 23.5, 7.5, 6, sk, -0.15); p.e(12.5, 26, 6.5, 3.8, sk, -0.1);
+    p.p([6.6, 26.8, 18, 27.6, 8.8, 30.4], mo);
+    p.ln([14.5, 20, 23, 19.6], 1.3, sd);
+    p.eye(18.5, 22.6, 2.5);
+    for (const [x, y, r] of [[8, 11, 1.8], [44, 9, 1.6], [47.5, 22, 1.4], [5, 18, 1.2]]) p.star(x, y, r, em);
+  }, q => {
+    const { sd, bd, em, cl } = FR;
+    q.eye(18.5, 22.6, 2.7, '#e8a030', true);
+    q.scales(37, 41, 6, 10, 18, '#e8995a', sd); q.scales(21, 23.5, 6, 4.5, 6, '#e8995a', sd);
+    for (const [x, y] of [[49, 51.5], [54, 51.4], [58.5, 48.4], [61.4, 43.6]]) q.ln([x - 0.8, y - 1.8, x + 0.8, y + 1.8], 1, bd);
+    q.px(7.6, 25, '#5a3020');
+    q.claws([[23.2, 59.4, 2.8, 1.5], [26.4, 60.4, 2.5, 1.5]], cl);
+    // claws on both hands, and an underside line so the near arm stands off the body
+    q.claws([[21, 40.6, 2.9, 1.8], [21.2, 42.4, 2.6, 1.6], [22.4, 46.4, 2.9, 2], [22.6, 48.4, 2.6, 1.8]], cl);
+    q.ln([33.6, 44, 30.6, 49, 26, 49.2], 1, sd);
+  });
+
+  /* Pyrofrill: crouched low in a lunge on scorched earth, roaring with its jaws wide, its frill a blazing
+     corona round its head, a charcoal ridge down its back cracked with ember light, its tail raised like a
+     whip, and flames licking up off the claws it has dug into the ground */
+  redrawStage('pyrofrill', p => {
+    const sk = '#b4502a', leg = '#9a4424', sd = '#742c18', be = '#f8d08a', bd = '#4e1c10', ch = '#3a2622', ash = '#4e3430',
+      f1 = '#ffdc50', f2 = '#ff8a2a', f3 = '#e0342a', rib = '#7a141e', mo = '#8a2020', iv = '#f4ead8', em = '#ffa030';
+    // scorched ground round its feet, cracked and glowing
+    p.e(34, 61, 28, 3.2, ash); p.ln([8, 61.4, 15, 60.6, 21, 61.6], 1, em); p.ln([42, 60.6, 50, 61.6, 58, 61], 1, em);
+    // the tail raised behind it like a whip, with charcoal spikes red-hot at the tips
+    taper(p, [45, 44, 53, 43, 58.5, 38, 61, 30.5, 60, 23], 7.5, 1.4, sk);
+    for (const [x, y, a] of [[52, 40.4, -1.4], [57, 36.6, -0.9], [59.4, 30, -0.3]]) {
+      const ca = Math.cos(a), sa = Math.sin(a);
+      p.p([x - sa * 1.6, y + ca * 1.6, x + ca * 3, y + sa * 3, x + sa * 1.6, y - ca * 1.6], ch); p.ci(x + ca * 2.2, y + sa * 2.2, 0.6, em);
+    }
+    // the far legs, crouched
+    p.b(48, 50, 5, 5, sd); p.ln([49, 53, 52, 58.5], 3.4, sd); p.p([50, 57.4, 57, 60.6, 50.6, 61.6], sd);
+    p.ln([31, 46, 29, 53, 27.5, 58.5], 3.4, sd); p.p([28.6, 57.4, 22, 60.4, 28.4, 61.4], sd);
+    // the body crouched low, hips higher than the shoulders, with a pale belly
+    p.b(37, 45, 13, 8, sk, -0.18); p.e(35.4, 49.8, 10, 3, be, -0.18);
+    // a charcoal ridge down its back, cracked with ember light
+    taper(p, [27, 38.6, 34, 36.8, 40, 35.6, 46, 35, 51, 37], 3.6, 2.4, ch);
+    for (const [x, y] of [[31, 37.6], [37, 36.2], [43, 35.2], [48.6, 35.6]]) p.ci(x, y, 0.9, em);
+    // the near hind leg, coiled to spring
+    p.b(43, 51, 6.5, 6, leg); p.ln([42, 55, 40, 58.6], 3.8, leg); p.p([41.4, 57.6, 32.6, 60.4, 41, 61.8], leg);
+    // a blazing corona of a frill round its head, the neck thrust out of it
+    frill(p, 23, 32, 19.5, 21, 12, [f1, f2, f3], sk, rib, 0.25);
+    taper(p, [30, 42, 25, 38.6, 20, 35.6], 9, 7, sk);
+    // the near front leg planted, claws dug into the ground with flames licking up off them
+    p.ln([26, 43, 21, 51, 17.5, 57.5], 4.6, sk);
+    p.b(16.5, 58, 3.4, 2.6, sk);
+    const claws = [[14.4, 57, 9.4, 56.6, 8.6, 58.4], [14, 59, 8.6, 60.4, 8.8, 61.8], [17.6, 59.6, 14, 62.2, 15.4, 62.6]];
+    for (const [, , tx, ty] of claws) { p.wisp(tx + 0.4, ty - 1, 6, -1.75, f2); p.wisp(tx + 0.4, ty - 1.2, 3.6, -1.75, f1); }
+    for (const [bx, by, tx, ty, hx, hy] of claws) p.p([bx, by - 1.4, tx, ty, hx, hy, bx, by + 1.4], iv);
+    // the head thrust forward, charcoal horns swept back, roaring with its jaws wide
+    p.p([21, 29, 28, 24.4, 23.4, 31], ch); p.p([19, 28.4, 24.4, 21.8, 21.8, 29.6], ch);
+    p.b(18, 33, 7, 6, sk, -0.25);
+    p.e(10.5, 31, 6.5, 2.8, sk, -0.35); p.e(11.2, 37.6, 6, 2.4, sk, 0.32);
+    p.p([5, 32.4, 16.6, 34.4, 6, 37.2], mo);
+    for (const [x, y] of [[7, 32.6], [10.4, 33.2], [13.6, 33.8]]) p.r(x, y, 1, 1.4, iv);
+    for (const [x, y] of [[8, 35.8], [11.6, 35.6]]) p.r(x, y, 1, 1.2, iv);
+    p.ln([12.6, 28.4, 20.4, 27.2], 1.6, bd);
+    p.glowEye(17, 30.6, 2.4, '#fff0a0');
+  }, q => {
+    q.scales(37, 45, 10, 5, 16, '#e48650', '#86381c'); q.scales(18, 33, 5, 4, 5, '#e48650', '#86381c');
+    for (let x = 28; x <= 44; x += 3.6) q.ln([x, 48.6 - (x - 36) * 0.18, x + 0.6, 51.4 - (x - 36) * 0.18], 1, '#d8b070');
+    // the hind thigh's front edge, so the leg stands apart from the body
+    q.ln([37.4, 52, 38.6, 48, 42, 45.8, 46, 46], 1, '#5e2414');
+    q.px(5.4, 30.6, '#4a1a10');
+    q.claws([[33, 60.6, 2.9, 1.4], [35.6, 61.4, 2.6, 1.4], [22.6, 60.4, 2.9, 1.2]], '#f6ecd8');
+  }, 0.96);
+
+  /* ---------------- Platypup, Plashbill ---------------- */
+  const PL = { fu: '#8c5a38', fd: '#64402a', fs: '#704628', be: '#dcb48a', bes: '#c09a72', bi: '#566a8c', bh: '#90a6c8', nd: '#262a34', ft: '#5a6070', fts: '#444a56',
+    wa: '#5ab8ec', wl: '#c4ecff', se: '#8af8ff', sp: '#c890f0', tail: '#523420' };
+  redrawStage('platypup', p => {
+    const { fu, fd, be, bi, bh, nd, ft, wa, wl, se, sp } = PL;
+    // the flat paddle tail on the ground behind it
+    p.b(50, 57, 11, 4.6, fd, 0.08);
+    // sitting up: round body, pale tummy, the far paw raised
+    p.b(36, 46, 11.5, 12, fu); p.e(33, 49.5, 7, 8, be);
+    p.b(44.5, 38.5, 3.4, 4, fd); p.e(46, 35.4, 3, 2, ft, 0.3);
+    // webbed hind feet out in front, with little venom spurs
+    p.e(26, 59.4, 5.5, 2.4, ft); p.e(41, 60, 5.5, 2.4, ft);
+    p.p([30, 57.4, 32.4, 54.6, 31.6, 58.4], sp); p.p([45, 58, 47.4, 55.2, 46.6, 59], sp);
+    // a curl of water riding on its head
+    p.p([26, 18.5, 28.5, 13, 33.5, 9.5, 39, 10.5, 41.5, 15, 38.2, 13.6, 35, 13.8, 32.6, 17.5], wa);
+    p.p([28.6, 16.4, 30.8, 13, 34.6, 11.2, 37.8, 11.8, 35, 12.4, 32.2, 15], wl);
+    // big round head
+    p.b(31, 28, 12.5, 11, fu);
+    // the wide soft bill with glowing sense-spots
+    p.e(15, 32, 8.5, 4.4, bi, 0.12); p.e(14, 30.5, 7, 2, bh, 0.12);
+    p.r(8, 30, 1, 1, nd); p.r(10.6, 29.6, 1, 1, nd);
+    for (const [x, y] of [[9, 33.4], [12.6, 34], [16.4, 34.2]]) p.ci(x, y, 0.8, se);
+    p.eye(26, 26, 2.4);
+    // the near paw up, ready to go
+    p.b(23, 42, 3.6, 4.2, fu); p.e(20.6, 39.4, 3.2, 2.2, ft, -0.3);
+    // bubbles
+    p.ci(6.5, 24, 1.8, wa); p.ci(9.5, 19, 1.2, wa); p.ci(4.5, 17.5, 0.8, wl);
+  }, q => {
+    const { fu, fs, bes, fts, tail, wl } = PL;
+    // cross-hatched tail, fur tufts and strands
+    for (let k = -3; k <= 3; k++) q.ln([50 + k * 3 - 1.5, 54.4, 50 + k * 3 + 1.5, 59.6], 1, tail);
+    q.tufts(31, 28, 12.5, 11, fu, -2.4, -0.9, 4, 2); q.tufts(31, 28, 12.5, 11, fu, -0.4, 0.4, 2, 2);
+    q.tufts(36, 46, 11.5, 12, fu, -0.5, 0.6, 3, 1.8); q.strands(36, 46, 11.5, 12, fs, -0.2, 1.1, 5, 2.6);
+    q.strands(33, 49.5, 7, 8, bes, 1.6, 2.9, 3, 2);
+    q.eye(26, 26, 2.6, '#3a2418');
+    q.ln([7.6, 34.6, 19.4, 35.6], 1, '#262a34');
+    for (const x of [22, 24.6, 27.2]) q.ln([x, 58, x - 1, 61], 1, fts);
+    for (const x of [37, 39.6, 42.2]) q.ln([x, 58.6, x - 1, 61.6], 1, fts);
+    for (const [x, y] of [[33, 12], [7, 23]]) q.px(x, y, '#ffffff');
+    q.px(39.6, 12.6, wl);
+  });
+
+  redrawStage('plashbill', p => {
+    const { fu, fd, be, bi, bh, nd, ft, wa, wl, se, sp } = PL;
+    // tail lifted behind, far legs
+    p.b(54, 46.5, 10, 5.5, fd, 0.35);
+    p.e(47.5, 58.6, 4.6, 2.2, fd); p.e(27.5, 58.6, 4.4, 2.2, fd);
+    // the crest of water riding along its back, breaking at the top
+    p.p([21, 39, 24, 30, 30, 23.5, 37.5, 20, 45, 20.5, 51, 24.5, 53, 30, 49.4, 27.4, 45.4, 26.4, 42.6, 29.6, 45.4, 34.4, 49, 39], wa);
+    p.p([25, 33, 30, 26, 37, 22.4, 44.4, 22.6, 49.6, 25.6, 45.6, 24.8, 40, 25.4, 34, 28.4, 28.4, 34], wl);
+    // long body and pale underside, glowing sense-spots down the side
+    p.b(36, 46, 17, 10.5, fu, 0.05); p.e(33, 52.5, 13, 3.6, be, 0.05);
+    for (const [x, y] of [[29, 45], [34, 46.6], [39, 47.4], [44, 47.2], [31.6, 41.6], [41.4, 43]]) p.ci(x, y, 0.85, se);
+    // near legs with webbed feet; a venom spur on the hind ankle
+    p.ln([24, 51, 21, 57], 3.4, fu); p.e(18.4, 58.4, 4.6, 2.2, ft, -0.1);
+    p.ln([45, 52, 44, 57], 3.6, fu); p.e(41, 59, 5, 2.3, ft);
+    p.p([46, 56.4, 50.4, 52.6, 48, 57.6], sp);
+    // head and wide bill
+    p.b(18, 39, 10, 8.5, fu);
+    p.e(5.5, 43, 7.5, 4, bi, 0.25); p.e(4.6, 41.4, 6, 1.8, bh, 0.25);
+    p.r(1, 40, 1, 1, nd); p.r(3.4, 40.2, 1, 1, nd);
+    for (const [x, y] of [[2.4, 44], [6, 45.2], [9.6, 46]]) p.ci(x, y, 0.8, se);
+    p.eye(16, 36, 2.2);
+    // droplets thrown off the crest
+    for (const [x, y, r] of [[56, 21, 1.5], [59, 27, 1.1], [17, 25, 1.3], [12, 30, 0.9]]) p.ci(x, y, r, wa);
+  }, q => {
+    const { fu, fs, bes, fts, tail, wl } = PL;
+    for (let k = -2; k <= 2; k++) { const x = 54 + k * 3.4, y = 46.5 + k * 1.2; q.ln([x - 1, y - 3.6, x + 1, y + 3.6], 1, tail); }
+    q.tufts(36, 46, 17, 10.5, fu, 0.3, 1.2, 4, 1.8); q.strands(36, 46, 17, 10.5, fs, 0.2, 1.2, 6, 2.8);
+    q.tufts(18, 39, 10, 8.5, fu, -2.6, -1.2, 3, 1.8);
+    q.strands(33, 52.5, 13, 3.6, bes, 1.2, 2.2, 3, 1.6);
+    q.eye(16, 36, 2.4, '#3a2418');
+    q.ln([12, 34, 19, 33.4], 1, fs);
+    q.ln([0.4, 45.4, 11.4, 47.6], 1, '#262a34');
+    for (const x of [15, 17.4]) q.ln([x, 58, x - 1, 60.6], 1, fts);
+    for (const x of [38, 40.4, 42.8]) q.ln([x, 58.6, x - 1, 61.2], 1, fts);
+    for (const [x, y] of [[38, 21.4], [47, 23], [27, 30]]) q.px(x, y, '#ffffff');
+  });
+
+  /* Torrentypus: a river knight standing tall on its paddle tail in a pool of its own river, a mane of
+     water streaming from its crown down its back, sense-spots glowing along its broad bill, venom spurs
+     on both heels, and a ball of river water spinning above one webbed hand */
+  redrawStage('torrentypus', p => {
+    const { fd, be, bi, bh, nd, ft, wa, wl, se, sp } = PL;
+    const fur = '#7c4c30', leg = '#6a3e26', tl = '#2e8a86', wd = '#2c7cc4', spl = '#f0c8ff';
+    // a pool of river water round its feet
+    p.e(34, 61, 27, 3.2, wa); p.ln([10, 61.2, 22, 60.2, 34, 60, 46, 60.2, 58, 61.2], 1, wl);
+    // the broad paddle tail laid flat behind it
+    p.b(53, 55.5, 10, 5, fd, -0.25);
+    // the mane of river water, streaming from its crown down its back, breaking in a curl at the top
+    p.p([27, 14, 31, 7, 38, 3.5, 46, 3.5, 53, 8, 57, 16, 59, 26, 61, 37, 59, 46, 54.5, 50, 55, 42, 52.5, 33, 47.5, 26, 41.5, 21, 35, 18], wa);
+    p.p([31, 12.4, 36, 7.4, 43.6, 6.4, 50, 10, 54, 17, 56, 27, 57.6, 37, 54.8, 31, 51.6, 22.6, 46.6, 15.6, 40.6, 11.8, 35, 12.4], wl);
+    p.p([44, 4.4, 50, 1.4, 56, 2.6, 58.4, 7, 55.6, 6.4, 52.6, 5, 49, 5.4], wd);
+    // the far leg set back, the far arm
+    p.b(44, 52, 5, 5, leg); p.ln([45, 54, 47, 58], 3.4, leg); p.e(49, 59.8, 5.5, 2.2, ft);
+    p.ln([40, 29, 45, 36, 44, 43], 3.8, fd); p.e(43.4, 44.6, 2.6, 1.9, ft);
+    // hips, then a broad chest with a pale front
+    p.b(38, 48, 9.5, 8, fur);
+    p.b(35, 35, 11.5, 12.5, fur); p.e(31, 39, 6.5, 10, be);
+    // a teal stripe down its back, studded with glowing sense-spots
+    taper(p, [33, 15, 41, 22, 45.5, 32, 46.5, 42, 45, 50], 3.6, 2.4, tl);
+    for (const [x, y] of [[38.6, 19.6], [43, 26], [45.6, 33], [46.4, 40], [45.6, 47]]) p.ci(x, y, 0.95, se);
+    // the near leg striding forward on a big webbed foot
+    p.b(30, 51.5, 6, 6, leg); p.ln([28.5, 54, 26, 58], 3.8, leg); p.e(22.5, 59.8, 7, 2.6, ft);
+    // venom spurs jutting back from both heels, glowing and dripping
+    p.p([27, 56.2, 38.6, 51.8, 36.8, 55.4, 28.6, 59.2], sp); p.p([28.6, 56.8, 37, 53, 30, 58.2], spl);
+    p.p([46.6, 56, 57.6, 51.6, 55.8, 55.2, 47.8, 58.8], sp); p.p([48, 56.6, 56, 52.8, 49.4, 57.8], spl);
+    p.ci(37.4, 57.6, 0.9, sp); p.ci(37.8, 60, 0.7, sp); p.ci(56.4, 57.4, 0.8, sp);
+    // a big head and the broad bill, sense-spots glowing in two rows along it
+    p.b(27, 19, 9.5, 8.5, fur);
+    p.e(12.5, 22.5, 10, 4.8, bi, 0.12); p.e(11.5, 20.8, 8.5, 2.1, bh, 0.12);
+    p.r(4, 19.6, 1, 1, nd); p.r(6.6, 19.4, 1, 1, nd);
+    for (const [x, y] of [[4.8, 23.4], [8.6, 24.2], [12.4, 24.8], [16.2, 25.2], [10.4, 22.2], [14.4, 22.8], [18.2, 23.2]]) p.ci(x, y, 0.75, se);
+    p.ln([21, 13.6, 28.5, 14.2], 1.4, fd);
+    p.glowEye(25, 16.8, 2.3, se);
+    // the near arm held out, a ball of river water spinning above its webbed claws
+    p.ln([30, 29, 25, 36, 19, 37], 4.4, fur); p.e(16.5, 36.6, 3.8, 2.4, ft, -0.15);
+    p.ci(10.5, 32.6, 4.8, wa); p.ln([7.4, 31.2, 10, 29.2, 13.6, 30.2, 14.2, 34, 11.6, 36, 9, 34.6], 1.2, wl); p.ci(8.2, 30, 1, '#ffffff');
+    for (const [x, y, r] of [[5, 38, 1], [17, 30, 0.8], [4.4, 31.4, 0.8]]) p.ci(x, y, r, wa);
+  }, q => {
+    const { fs, bes, fts, tail, wl } = PL;
+    const fur = '#7c4c30';
+    for (let k = -2; k <= 2; k++) { const x = 53 + k * 3.4, y = 55.5 - k * 0.85; q.ln([x - 1.2, y - 3, x + 1.2, y + 3], 1, tail); }
+    q.tufts(35, 35, 11.5, 12.5, fur, 2.6, 3.4, 2, 1.8); q.strands(35, 35, 11.5, 12.5, fs, 0.2, 1.3, 4, 2.6);
+    q.strands(31, 39, 6.5, 10, bes, 1.6, 2.9, 4, 2.2);
+    q.strands(38, 48, 9.5, 8, fs, 0.4, 1.4, 3, 2.2);
+    // the thighs' front edges, so the legs stand apart from the body
+    q.ln([24.6, 50, 26.6, 46.8, 30, 45.6, 33.6, 46.6], 1, '#4a2a18'); q.ln([39.4, 49.6, 42, 47.2, 45.6, 47.4], 1, '#4a2a18');
+    q.tufts(27, 19, 9.5, 8.5, fur, -2.6, -1.4, 3, 1.8);
+    q.glow(25, 16.8, 2.4, '#8af8ff');
+    q.ln([3, 26, 21.6, 27.8], 1, '#262a34');
+    for (const x of [18, 20.6, 23.2]) q.ln([x, 58.6, x - 1, 61.6], 1, fts);
+    for (const x of [46.6, 49.2, 51.8]) q.ln([x, 58.8, x - 1, 61.4], 1, fts);
+    q.claws([[16, 59, 2.8, 1.4], [18.6, 60.6, 2.6, 1.4], [13.4, 35.6, 3.3, 1.3], [13.4, 37.8, 2.8, 1.3]], '#f2ead8');
+    // foam on the mane
+    for (const [x, y] of [[33, 9], [40, 5.6], [52, 9], [57.4, 20], [59.6, 32], [58.4, 42]]) q.px(x, y, '#ffffff');
+    q.px(47, 4, wl);
+  });
 })();
 
 /* ---- main.js ---- */

@@ -343,21 +343,32 @@ const World = {
       if (out && ch === ',' && this.tile(tx, ty - 1) !== ',') ctx.drawImage(tipsImg(th), sx, sy - 4);
       if (ch === 'O') { const sp = STARTERS[tx - 4]; if (sp && !G.taken[sp]) ctx.drawImage(itemIcon('charm'), sx, sy - 1); }
     }
-    // tree canopies, top row first so each row overlaps the one behind it, each with a shadow at its foot
-    for (const [tx, ty] of trees) {
-      const sx = tx * 16 - camX - 3, sy = ty * 16 - camY - 10;
-      ctx.fillStyle = 'rgba(16,40,16,0.25)'; ctx.fillRect(sx + 5, sy + 23, 12, 2); ctx.fillRect(sx + 7, sy + 25, 8, 1);
-      ctx.drawImage(treeImg(th, (((tx * 3 + ty * 7) % 3) + 3) % 3), sx, sy);
-    }
     // buildings cast a soft shadow down and to the right
     for (const b of this.def.buildings || []) {
       const bd = BUILDINGS[b.type]; if (!out || !bd) continue;
       ctx.fillStyle = 'rgba(16,24,16,0.2)';
       ctx.fillRect(b.x * 16 - camX + 6, (b.y + bd.h) * 16 - camY - 2, bd.w * 16 - 4, 3); ctx.fillRect((b.x + bd.w) * 16 - camX - 1, b.y * 16 - camY + 14, 3, bd.h * 16 - 13);
     }
-    for (const b of this.def.buildings || []) ctx.drawImage(buildingImg(b.type, b.roof, b.emblem), b.x * 16 - camX, b.y * 16 - camY);
-    const list = this.ents.slice().sort((a, b) => (a.py - b.py) || (a.isPlayer ? 1 : -1));
-    for (const e of list) this.drawEnt(e, camX, camY, th);
+    // trees, buildings and everyone on the map, back to front by the row they stand on. A tree's canopy rises
+    // into the row above it, so someone standing there is behind it, not on top of it. On the same row a tree
+    // goes first, then a building (so the trees beside it stay behind its walls), then people (so anyone in a
+    // doorway stays in front of the building).
+    const list = [];
+    for (const [tx, ty] of trees) list.push({ k: ty * 16, tree: [tx, ty] });
+    for (const b of this.def.buildings || []) { const bd = BUILDINGS[b.type]; list.push({ k: (b.y + (bd ? bd.h : 1) - 1) * 16 + 0.25, b }); }
+    // items lying on the ground stay in view: they go over the tree on the row below rather than under its canopy
+    for (const e of this.ents) list.push({ k: e.py + (e.kind === 'item' ? 16.25 : 0.5), e });
+    list.sort((a, b) => (a.k - b.k) || (a.e && b.e ? (a.e.isPlayer ? 1 : b.e.isPlayer ? -1 : 0) : 0));
+    for (const it of list) {
+      if (it.e) this.drawEnt(it.e, camX, camY, th);
+      else if (it.b) ctx.drawImage(buildingImg(it.b.type, it.b.roof, it.b.emblem), it.b.x * 16 - camX, it.b.y * 16 - camY);
+      else {
+        // a tree canopy with a shadow at its foot (trees on one row overlap left to right, rows overlap top down)
+        const [tx, ty] = it.tree, sx = tx * 16 - camX - 3, sy = ty * 16 - camY - 10;
+        ctx.fillStyle = 'rgba(16,40,16,0.25)'; ctx.fillRect(sx + 5, sy + 23, 12, 2); ctx.fillRect(sx + 7, sy + 25, 8, 1);
+        ctx.drawImage(treeImg(th, (((tx * 3 + ty * 7) % 3) + 3) % 3), sx, sy);
+      }
+    }
     if (this.bannerT > 0) {
       const name = this.def.name, off = this.bannerT > 130 ? (this.bannerT - 130) * 2 : this.bannerT < 20 ? (20 - this.bannerT) * 2 : 0;
       const w = textW(name) + 24;
@@ -451,5 +462,5 @@ async function wildEncounter() {
   for (const e of tbl) { if (r < e.p) { pick = e; break; } r -= e.p; }
   const lvl = pick.min + rnd(pick.max - pick.min + 1);
   World.player.walking = false; World.player.frame = 0;
-  await startBattle({ wild: makeMon(evolvedFor(pick.sp, lvl), lvl) });
+  await startBattle({ wild: makeMon(pick.sp, lvl) });
 }

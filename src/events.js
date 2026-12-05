@@ -33,12 +33,12 @@ async function giftMon(sp, lvl, msg) {
 
 /* --- trainers -------------------------------------------------------------- */
 TRAINERS.kestrelA = { cls: 'Ace Ranger', name: 'Kestrel', look: 'kestrel', money: 40, team: [['wedgling', 15], ['dinglet', 16]], win: 'Kestrel: Ha! Now that\'s a ranger.' };
-TRAINERS.kestrelB = { cls: 'Ace Ranger', name: 'Kestrel', look: 'kestrel', money: 70, items: ['super'], team: [['dingorra', 39], ['crescentail', 40], ['aquilarch', 41]], win: 'Kestrel: You\'ve been busy since the coast road.' };
+TRAINERS.kestrelB = { cls: 'Ace Ranger', name: 'Kestrel', look: 'kestrel', money: 70, items: ['super'], team: [['dingorra', 39], ['crescentail', 40], ['wedgetalon', 41]], win: 'Kestrel: You\'ve been busy since the coast road.' };
 TRAINERS.stormGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 50, team: [['redfang', 26], ['canebrute', 27]], win: 'Grunt: Lightning AND a ranger. Worst. Shift. Ever.' };
 TRAINERS.foreman = { cls: 'Snare Foreman', name: 'Gus', look: 'foreman', money: 60, items: ['super'], team: [['canebrute', 30], ['redfang', 30], ['saltjaw', 31]], win: 'Foreman: Timber... for real this time.' };
 TRAINERS.banksiaB = { cls: 'Ranger', name: 'Banksia', look: 'banksia', money: 50, leader: true, items: ['super'], team: [['thornmoloch', 32], ['echidrill', 33], ['cackaburra', 34]],
   win: 'Banksia: My word, you\'ve grown strong!', lose: 'Banksia: Ha! The old ranger\'s still got it. Come and try again!' };
-TRAINERS.qmaster = { cls: 'Snare Gang', name: 'Quartermaster', look: 'quarter', money: 90, items: ['super'], team: [['canebrute', 43], ['devilash', 44], ['crocodread', 45]], win: 'Quartermaster: The ship can sail without me!' };
+TRAINERS.qmaster = { cls: 'Snare Gang', name: 'Quartermaster', look: 'quarter', money: 90, items: ['super'], team: [['canebrute', 43], ['devilash', 44], ['saltjaw', 45]], win: 'Quartermaster: The ship can sail without me!' };
 
 /* --- Galah > Coral: Kestrel's test on the Saltbush Trail ------------------- */
 async function kestrelLookout() {
@@ -59,11 +59,16 @@ async function kestrelLookout() {
 addTrigger('route3', { x: 22, y: 2, w: 1, h: 10, cond: () => !G.flags.evKestrel1, run: () => kestrelLookout() });
 
 /* --- Coral > Opal: Old Nell's campfire on the Red Sand Track --------------- */
+// Nell and her fire sit in a clearing just west of the track (camps.js builds the campsite);
+// crossing row 8, or walking up to her, starts the yarn and you sit down across the fire from her
 async function droverYarn() {
-  const n = spawnNear('drover', { look: 'drover' }, [[2, -2], [-2, -2], [0, -3], [3, 0], [-3, 0]]);
+  if (G.flags.evDrover) return;
+  const n = World.ent('drover'), p = World.player;
   await say('The sun is sinking behind the dunes. Someone has lit a campfire beside the track.');
-  await approach(n);
-  await say('Old Nell: Evening, young ranger. Sit yourself down. The billy\'s just boiled.');
+  if (n) { faceTo(n, p); await emote(n); }
+  await say('Old Nell: Evening, young ranger! Come over here and sit yourself down. The billy\'s just boiled.');
+  await walkPlayerTo(13, 9, 'left');
+  if (n) n.dir = 'right';
   await say('Old Nell: I\'ve droved cattle across this country for sixty years. You hear all sorts round a fire.');
   await fadeOut(20); await wait(30); await fadeIn(20);
   await say('Old Nell: My nan used to tell me about the Thylarion. Not a tiger, mind. Spotted like a quoll and heavy as a wombat.');
@@ -74,8 +79,7 @@ async function droverYarn() {
   healParty(); await Sound.jingle('j_heal');
   await say('Your Wildlings dozed off by the fire. They look completely rested!');
   await gift('super', 2, 'Old Nell: Take these for the road. {P} received 2 Super Tonics!');
-  await say('Old Nell: Go on, then. Opal Ridge is just up the track.');
-  await vanish('drover');
+  await say('Old Nell: Go on, then. Opal Ridge is just up the track. I\'ll keep the fire going for anyone passing through.');
   G.flags.evDrover = true;
 }
 addTrigger('route4', { x: 2, y: 8, w: 18, h: 1, cond: () => !G.flags.evDrover, run: () => droverYarn() });
@@ -95,6 +99,7 @@ async function stormRescue() {
   sfx('run'); await vanish('stormGrunt');
   faceTo(World.player, s);
   await say('The Sugasparks glide up into a tree that\'s still standing. One of them stays behind...');
+  await approach(s);
   await say('It scampers up your arm and curls round your neck, crackling happily.');
   World.removeEnt('stormSpark');
   if (await ask('The little Sugaspark wants to come with you. Take it along?') === 0) await giftMon('sugaspark', 25, 'The Sugaspark chirps and snuggles into your collar!');
@@ -140,7 +145,7 @@ async function banksiaVisit() {
     await say('Banksia: I think it\'s been waiting for you.');
     await giftMon(evolvedFor(third, 30), 30, `{P} received ${SPECIES[evolvedFor(third, 30)].name} from Banksia!`);
   }
-  await say('Banksia: Myrtle\'s Lodge is just up the hill. Give her my best!');
+  await say('Banksia: Corella\'s Lodge is just up the hill. Give her my best!');
   await vanish('banksiaF');
   G.flags.evBanksia = true;
 }
@@ -209,14 +214,29 @@ async function dockRaid() {
   await emote(q); await approach(q);
   await say('Quartermaster: The ranger brat! The boss said you\'d turn up. Last crew, last shipment, and you are NOT ruining it!');
   if (!await beatBattle('qmaster', ['qmaster'].concat(kits))) return;
+  if (G.flags.raidAsh) await say('Quartermaster: Ha! Too late anyway. The special cargo went up the Alpine Way hours ago. The boss is waiting at Divide Peak!');
   sfx('run'); await vanish('qmaster');
-  await say('{P} used the Cage Key! The crate doors swing open one by one...');
-  for (const id of kits) { cry('thylakit'); await wait(18); World.removeEnt(id); }
-  await say('The Thylakits scramble out and scatter through the streets towards the bush.');
+  await say('{P} took out the Cage Key and went from crate to crate...');
+  // walk up to each crate in turn and open it; the last little one stays put
+  const lastKit = kits[kits.length - 1];
+  for (const id of kits) {
+    const k = World.ent(id); if (!k) continue;
+    await walkUpTo(k); sfx('door'); cry('thylakit'); await wait(18);
+    if (id !== lastKit) World.removeEnt(id);
+  }
+  await say('The crate doors swing open one by one. The Thylakits scramble out and scatter through the streets towards the bush.');
   await say('All except one. It sits at your feet, its striped tail thumping on the boards.');
-  if (await ask('The Thylakit doesn\'t want to leave you. Take it along?') === 0) await giftMon('thylakit', 38, 'The Thylakit yips and bounds to your side!');
+  const take = await ask('The Thylakit doesn\'t want to leave you. Take it along?') === 0;
+  World.removeEnt(lastKit);
+  if (take) await giftMon('thylakit', 38, 'The Thylakit yips and bounds to your side!');
   else await say('You point it towards the bush. It looks back once, then trots away.');
-  await say('Ranger: Good work, {P}! We\'ll impound that ship. Rocco will want to hear about this. His Lodge is just up the street.');
+  const r = spawnNear('dockRanger', { look: 'ranger' }, [[0, -3], [2, -3], [-2, -3], [3, 0], [-3, 0]]);
+  await say('A ranger comes running down the wharf.');
+  await emote(r); await approach(r);
+  await say(G.flags.raidAsh && !G.flags.crakeFinal
+    ? 'Ranger: Good work, {P}! We\'ll impound that ship. Rocco went up the Alpine Way after the Keeper truck. The west road is open now. Go and help him!'
+    : 'Ranger: Good work, {P}! We\'ll impound that ship. Rocco will want to hear about this. His Lodge is just up the street.');
+  await vanish('dockRanger');
   G.flags.evDocks = true;
 }
 addTrigger('harbour', { x: 2, y: 17, w: 20, h: 1, cond: () => !G.flags.evDocks && !!G.flags.evDuskTip, run: () => dockRaid() });

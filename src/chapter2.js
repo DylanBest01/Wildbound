@@ -5,9 +5,10 @@
    Ranger Station, two houses and a Lodge) is built from
    shared templates, so a new gym is just a data entry.
    ========================================================= */
+// Lodge 1 (Galah Heights, Myrtle) is the Bush Lodge and Lodge 5 (Fernvale, Corella) the Sky Lodge
 const BADGES = [
-  ['badge1', 'badge', 'BOUND'], ['badge2', 'badge2', 'TIDE'], ['badge3', 'badge3', 'OPAL'], ['badge4', 'badge4', 'SPARK'],
-  ['badge5', 'badge5', 'LEAF'], ['badge6', 'badge6', 'FANG'], ['badge7', 'badge7', 'FLAME'], ['badge8', 'badge8', 'IRON']
+  ['badge1', 'badge', 'LEAF'], ['badge2', 'badge2', 'TIDE'], ['badge3', 'badge3', 'OPAL'], ['badge4', 'badge4', 'SPARK'],
+  ['badge5', 'badge5', 'WING'], ['badge6', 'badge6', 'FANG'], ['badge7', 'badge7', 'FLAME'], ['badge8', 'badge8', 'IRON']
 ];
 
 Object.assign(THEMES, {
@@ -27,10 +28,19 @@ const BG_EXTRA = {
   lava: { sky: ['#3a1a1a', '#a84a2a'], far: '#5a2a1e', ground: '#7a5a4a', stripe: '#6e4e40', plat: '#5a3e32', rim: '#3a2620', hi: '#8a6a58',
     deco(R) { for (let x = 0; x < W; x += 64) { R(x + 10, 40, 40, 32, '#4a2418'); R(x + 24, 34, 12, 6, '#4a2418'); R(x + 27, 30, 6, 4, '#f87a30'); } } },
   dojo: { sky: ['#e8d8b8', '#f4ead4'], far: '#a87a4a', ground: '#c8a070', stripe: '#b89060', plat: '#a87a4a', rim: '#7a5432', hi: '#d4ac7c',
-    deco(R) { for (let x = 8; x < W; x += 48) { R(x, 8, 30, 40, '#f8f0e0'); R(x + 14, 8, 2, 40, '#a87a4a'); R(x, 26, 30, 2, '#a87a4a'); } R(0, 56, W, 16, '#7a5432'); } }
+    deco(R) { for (let x = 8; x < W; x += 48) { R(x, 8, 30, 40, '#f8f0e0'); R(x + 14, 8, 2, 40, '#a87a4a'); R(x, 26, 30, 2, '#a87a4a'); } R(0, 56, W, 16, '#7a5432'); } },
+  // the Bush Lodge at Galah Heights: warm timber walls lined with potted saltbush and wattle
+  scrub: { sky: ['#e8d4a8', '#f4e8cc'], far: '#7a9a4a', ground: '#b4c07a', stripe: '#a8b46e', plat: '#8aa05a', rim: '#6a8040', hi: '#a6ba72',
+    deco(R) {
+      for (let x = 0; x < W; x += 6) R(x, 0, 1, 50, '#dcc49a');
+      for (let x = 14; x < W; x += 44) { R(x - 2, 40, 18, 12, '#b0683a'); R(x - 3, 38, 20, 3, '#c87a48'); for (const [dx, dy, r] of [[2, 30, 7], [10, 26, 8], [6, 20, 6]]) R(x + dx - r, dy, r * 2, r + 6, '#5a8a3a'); R(x + 6, 22, 3, 3, '#f0c830'); R(x + 1, 30, 3, 3, '#f0c830'); }
+      R(0, 52, W, 20, '#9aa864');
+    } }
 };
 
 const LODGE_EMBLEMS = {
+  // a white bird with spread wings in front of the sun: the Sky Lodge
+  wing: pp => { pp.p([20, 20, 2, 6, 6, 4, 12, 9, 10, 2, 16, 6, 18, 0, 22, 8, 26, 2, 28, 8, 34, 4, 38, 6], '#ffffff'); pp.ci(20, 15, 4, '#f6c040'); },
   bolt: pp => pp.p([24, 0, 10, 12, 18, 12, 14, 21, 30, 8, 22, 8], '#f8e040'),
   leaf: pp => { pp.e(20, 11, 7, 10, '#6ad05a', 0.5); pp.ln([14, 18, 26, 4], 1.5, '#2a7a3a'); },
   fang: pp => { pp.p([10, 2, 30, 2, 26, 8, 22, 20, 20, 8, 18, 20, 14, 8], '#f2f2f2'); pp.ci(20, 5, 2, '#a058c8'); },
@@ -39,7 +49,8 @@ const LODGE_EMBLEMS = {
 };
 const BADGE_ART = {
   badge4: p => { p.ci(8, 8, 7, '#c89018'); p.ci(8, 8, 5.6, '#f8e040'); p.p([10, 2, 4, 9, 8, 9, 6, 14, 12, 7, 8, 7], '#7a5a10'); },
-  badge5: p => { p.e(8, 8, 5, 7.5, '#3a9a3a', 0.6); p.e(8, 8, 3.5, 6, '#7ad86a', 0.6); p.ln([4, 13, 12, 3], 1, '#2a6a2a'); },
+  // the Wing Badge: a gold shield with a white wing (the Leaf Badge's art is itemIcon('badge') in gfx.js)
+  badge5: p => { p.p([8, 1, 15, 6, 13, 14, 3, 14, 1, 6], '#e8b030'); p.p([8, 4, 12, 7, 11, 12, 5, 12, 4, 7], '#f8e070'); p.p([5, 9, 8, 6, 12, 7, 8, 10], '#f0f0f0'); },
   badge6: p => { p.p([2, 3, 14, 3, 11, 8, 8, 15, 5, 8], '#8a48b8'); p.p([5, 4, 11, 4, 8, 11], '#e0c0f8'); },
   badge7: p => { p.e(8, 10, 5.5, 5.5, '#e8582a'); p.p([3, 9, 8, 0, 13, 9], '#e8582a'); p.e(8, 11, 3, 3.5, '#f8d040'); },
   badge8: p => { p.p([8, 1, 15, 5, 13, 14, 3, 14, 1, 5], '#8a8a98'); p.p([8, 4, 12, 6, 11, 12, 5, 12, 4, 6], '#c8c8d8'); p.r(6, 7, 4, 3, '#c83a3a'); }
@@ -197,6 +208,7 @@ async function leaderTalk(R) {
   await say(L.won);
   await Sound.jingle('j_badge');
   await say(`{P} received the ${L.badgeName}!`);
+  if (L.gift) await L.gift();          // a leader's present after the badge (Corella's Galah Whistle)
   for (const s of L.post) await say(s);
   if (L.onWin) await L.onWin();
 }
@@ -215,7 +227,7 @@ const REGIONS = [
       trainers: [
         { id: 'r5a', cls: 'Storm Chaser', name: 'Rex', look: 'chaser', team: [['voltglider', 25], ['chirrup', 26]], before: 'Rex: A storm\'s rolling in! Perfect battle weather!', win: 'Rex: Struck by lightning... figuratively.', post: 'Rex: Thunderhead gets more lightning than anywhere else in the Reach.' },
         { id: 'r5b', cls: 'Birdwatcher', name: 'Lyn', look: 'birder', team: [['magswoop', 26], ['cackaburra', 27]], before: 'Lyn: My birds have been training in the monsoon winds!', win: 'Lyn: Blown away!', post: 'Lyn: Chirrups sing loudest right before a storm.' },
-        { id: 'r5c', cls: 'Bushwalker', name: 'Ari', look: 'hiker', team: [['grinokka', 26], ['boxaroo', 27]], before: 'Ari: Long track, isn\'t it? Let\'s take a break and battle!', win: 'Ari: Phew. Good on ya.', post: 'Ari: The Storm Lodge leader can call down thunder, I swear it.' }
+        { id: 'r5c', cls: 'Bushwalker', name: 'Ari', look: 'hiker', team: [['grinokka', 26], ['joeling', 27]], before: 'Ari: Long track, isn\'t it? Let\'s take a break and battle!', win: 'Ari: Phew. Good on ya.', post: 'Ari: The Storm Lodge leader can call down thunder, I swear it.' }
       ],
       items: [['super', 2], ['swift', 2], ['balm', 2]] },
     town: { id: 'thunder', name: 'Thunderhead', theme: 'tropic', roofs: ['#4a8ac0', '#c8503a'], lodgeRoof: '#e0a820', emblem: 'bolt', motto: 'Where the monsoon storms are born.',
@@ -235,7 +247,7 @@ const REGIONS = [
       intro: ['Volta: Welcome to the Storm Lodge! Can you feel the air crackling?', 'Volta: I\'m Volta. I chase storms, and my Wildlings ride the lightning.', 'Volta: Let\'s see if you can weather the storm!'],
       winLine: 'Volta: Ha! What a jolt. You\'ve got real spark!',
       won: 'Volta: You held your ground through the whole storm. That deserves a badge.',
-      post: ['Volta: The road north climbs into the rainforest at Fernvale. Leader Myrtle runs the Lodge there.', 'Volta: And watch out. I saw Snare Gang trucks heading that way last night.'],
+      post: ['Volta: The road north climbs into the rainforest at Fernvale. Leader Corella runs the Lodge there.', 'Volta: And watch out. I saw Snare Gang trucks heading that way last night.'],
       after: 'Volta: Keep that spark alive, {P}!' }
   }
 ];
@@ -492,40 +504,18 @@ async function approachEvent(E) {
   for (const s of E.after) await say(s);
   await fadeOut(10); World.removeEnt(E.id); await fadeIn(10);
 }
+// the end of Chapter 2: the eighth badge. Crake is fought on Divide Peak now (climax.js), before the Iron Lodge opens
 async function finalShowdown() {
-  await wait(20); Game.shake = 24; sfx('super'); await wait(30);
-  await say('Rocco: What was that racket? Sounds like trouble outside!');
-  await warpTo('harbour', 18, 7, 'down');
-  const p = World.player;
-  const c = World.addEnt({ id: 'crake2', x: 12, y: 12, dir: 'up', look: 'boss' });
-  Sound.play('boss');
+  if (!G.flags.crakeFinal) { await say('Rocco: Now get up the Alpine Way to Divide Peak, kid. Crake won\'t stop himself!'); return; }
   await wait(20);
-  await say('Crake: Eight badges. Eight! Do you have any idea how much trouble you\'ve caused me?');
-  if (G.flags.evDocks) await say('Crake: And my last shipment of Thylakits? Let loose all over the docks. By YOU!');
-  let g = 14;
-  while (Math.abs(c.x - p.x) + Math.abs(c.y - p.y) > 1 && g--) {
-    const d = c.y > p.y + 1 ? 'up' : c.x !== p.x ? (p.x > c.x ? 'right' : 'left') : (p.y > c.y ? 'down' : 'up');
-    if (!await moveEnt(c, d)) break;
-  }
-  faceTo(c, p); faceTo(p, c);
-  await say('Crake: I\'ve caged every Thylakit from here to the desert, and not ONE has led me to the Thylarion!');
-  await say('Crake: But I\'ve cracked it at last. Every stripe I let loose runs the same way: north, to Ancient Gorge past the Red Centre.');
-  await say('Crake: My Snare Gang is finished, thanks to you. So before I go and wake a legend, I\'ll have my revenge!');
-  const res = await startBattle({ trainer: 'crake2' });
-  if (res !== 'win') return;
-  G.flags.crakeFinal = true; G.trainers.crake2 = true;
-  await say('Crake: ...You win this round, ranger.');
-  await say('Crake: But I don\'t need a gang to wake the Thylarion. Once it\'s mine, you\'ll ALL answer to me!');
-  Game.shake = 10; sfx('run');
-  await fadeOut(14); World.removeEnt('crake2'); await fadeIn(14);
-  await say('Crake threw a smoke bomb and bolted north towards the Red Centre Track!');
-  Sound.play(MAPS.harbour.music);
   sfx('radio'); await wait(40);
   await say('Bzzt... Your Field Radio crackles to life!');
-  await say('Banksia: {P}! I just heard. Eight badges! By the power of the Ranger Council, you are now a Grand Ranger of the Southern Reach!');
-  await say('Banksia: But Crake got away, and he\'s heading for Ancient Gorge. I\'ve opened the north road for you.');
+  await say('Banksia: {P}! Eight badges! By the power of the Ranger Council, you are now a Grand Ranger of the Southern Reach!');
+  await say('Banksia: You stopped Crake on Divide Peak and set the Three free. The whole Council is talking about it!');
+  await say('Banksia: But Crake is still out there, and he\'s heading for Ancient Gorge. I\'ve opened the north road for you.');
   await say('Banksia: I\'ve been reading the old records too. Crake has the Thylarion all wrong. Rest up, then go and stop him. Your mum\'s pavlova can wait!');
   await say('Banksia: Oh, and your mum rang. Folk at Billabong Bend keep hearing something huge booming in the billabong at night. Pop home and have a look when you can!');
+  await say('Banksia: One more thing. The Three have gone home, to Billabong Lagoon, Dry Lake and Ashen Heart. The old rangers\' tellings say a Keeper will sometimes test a ranger who has earned its trust.');
   await fadeOut(40);
   const prev = Game.scene;
   Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 2; Sound.play('ending');
@@ -535,9 +525,10 @@ async function finalShowdown() {
   Game.scene = prev; Sound.play(MAPS[World.id].music);
   await fadeIn(30);
   await say('The road north of Harbour Heights is open. Follow the Red Centre Track to Ancient Gorge and stop Crake before he reaches the Thylarion!');
+  await say('The Alpine Way climbs on into the Snowy Mountains too, all the way to the Ranger Council.');
 }
 TRAINERS.crake2 = { cls: 'Snare Boss', name: 'Crake', look: 'boss', money: 200, leader: true, music: 'crake', items: ['super', 'super'],
-  team: [['stingulus', 45], ['crocodread', 46, ['rampage', 'riptide', 'burrowbash', 'stare']], ['boomeroo', 48, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
+  team: [['stingulus', 46], ['gibberfang', 47], ['moonhowl', 47], ['boomeroo', 50, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
   win: 'Crake: How... how does a kid keep beating me?' };
 
 REGIONS.push(
@@ -551,24 +542,26 @@ REGIONS.push(
         { id: 'r6c', cls: 'Bushwalker', name: 'Kip', look: 'hiker2', team: [['cassowarden', 30], ['boxaroo', 31]], before: 'Kip: You look like you\'ve walked a long way. Fancy a battle?', win: 'Kip: Fair play.', post: 'Kip: Never stand behind a Cassowrath. Trust me.' }
       ],
       items: [['super', 2], ['swift', 3], ['balm', 2]] },
-    town: { id: 'fernvale', name: 'Fernvale', theme: 'jungle', roofs: ['#6a8a3a', '#a85a3a'], lodgeRoof: '#3a8a3a', emblem: 'leaf', motto: 'Life under the canopy.',
-      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassowrath kicks like a mule!'], ['girl', 'Bush Wildlings hate Blaze, Sky and Venom moves. Myrtle has a plan for all three, though.']],
-      visitor: ['birder', 'Fire, wings and venom wilt Bush types. Choose your team well.'],
-      house1: { id: 'fvH1', look: 'botanist', talk: giftTalk('giftFV', 'Ranger Fern: You\'re the one chasing the Snare Gang? Take these. Bond with every Wildling you can!', 'swift', 3, 'Ranger Fern: The Snare Gang tried logging the old fig trees. Myrtle chased them off with one look.') },
+    town: { id: 'fernvale', name: 'Fernvale', theme: 'jungle', roofs: ['#6a8a3a', '#a85a3a'], lodgeRoof: '#4a8ac8', emblem: 'wing', motto: 'Life under the canopy.',
+      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassowrath kicks like a mule!'], ['girl', 'Sky Wildlings hate Volt and Frost moves. Corella says Earth moves just blow away on the wind.']],
+      visitor: ['birder', 'Lightning and ice bring Sky types back down to earth. Choose your team well.'],
+      house1: { id: 'fvH1', look: 'botanist', talk: giftTalk('giftFV', 'Ranger Fern: You\'re the one chasing the Snare Gang? Take these. Bond with every Wildling you can!', 'swift', 3, 'Ranger Fern: The Snare Gang tried logging the old fig trees. Corella chased them off with a whole flock of cockatoos.') },
       house2: { id: 'fvH2', look: 'man', text: ['I saw a Frondfrog light up a whole pool once. Best night of my life.'] } },
-    gym: { id: 'canopylodge', name: 'Canopy Lodge', floor: '_', block: 'p', decor: 'B', bg: 'jungle', mirror: true,
+    // the Sky Lodge: pale sky-blue floor, white pillars and bird statues
+    gym: { id: 'canopylodge', name: 'Canopy Lodge', floor: 'g', block: 'X', decor: 'G', bg: 'lodge', mirror: true,
       trainers: [
-        { id: 'g5a', name: 'Moss', look: 'gymA', team: [['fronglet', 31], ['cassowarden', 31]], before: 'Moss: Welcome to the canopy! Watch out for falling leaves.', win: 'Moss: I\'ve been uprooted.', post: 'Moss: Myrtle\'s Cassowrath is the toughest Wildling in the rainforest.' },
-        { id: 'g5b', name: 'Wren', look: 'gymB', team: [['frondfrog', 32], ['cassowarden', 32]], before: 'Wren: You\'ll have to get through the undergrowth first!', win: 'Wren: Lost in the leaves...', post: 'Wren: Blaze and Sky moves will cut a path through.' }
+        { id: 'g5a', name: 'Robin', look: 'gymA', team: [['cackaburra', 32], ['azurelle', 32]], before: 'Robin: Welcome to the canopy! Up here, the birds rule the roost.', win: 'Robin: Shot right out of the sky...', post: 'Robin: Corella\'s Wedgetalon dives faster than you can blink.' },
+        { id: 'g5b', name: 'Wren', look: 'gymB', team: [['ghostwing', 33], ['zephyrdart', 33]], before: 'Wren: You\'ll have to get past the treetops first!', win: 'Wren: Clipped my wings...', post: 'Wren: Volt and Frost moves will bring the whole flock down.' }
       ],
-      tips: ['Guide: Myrtle\'s Bush Wildlings drain your health and hit back hard.', 'Guide: Blaze, Sky and Venom moves are your friends in here!'] },
-    leader: { id: 'myrtle', name: 'Myrtle', look: 'myrtle', title: 'The heart of the rainforest!', badgeName: 'Leaf Badge', money: 110, items: ['super'],
-      team: [['frondfrog', 32, ['gumleaf', 'riptide', 'sapdrain', 'quickhop']], ['gumbark', 33, ['barkbash', 'sapdrain', 'gumhaze', 'gumleaf']], ['cassowrath', 35, ['vinelash', 'tailkick', 'jab', 'stare']]],
-      intro: ['Myrtle: Shh... Listen. Can you hear the rainforest breathing?', 'Myrtle: I\'m Myrtle. These trees have stood for a thousand years, and my Wildlings protect them.', 'Myrtle: Show me your roots run deep!'],
-      winLine: 'Myrtle: Beautiful. You fought like a storm through the canopy.',
-      won: 'Myrtle: You\'ve grown so much on your journey. Take this with my blessing.',
-      post: ['Myrtle: Head north and the land turns to mangroves. Leader Adder runs the Fang Lodge at Mangrove Hollow.', 'Myrtle: Mind the water up there. Not everything in it is friendly.'],
-      after: 'Myrtle: May the forest always shelter you, {P}.' }
+      tips: ['Guide: Corella\'s Sky Wildlings strike from above, and they\'re quick on the wing.', 'Guide: Volt and Frost moves bring them down. Bush and Brawl Wildlings will struggle in here.'] },
+    leader: { id: 'corella', name: 'Corella', look: 'corella', title: 'The sky-high ranger!', badgeName: 'Wing Badge', money: 110, items: ['super'],
+      team: [['magswoop', 32, ['divebomb', 'swoop', 'fluff', 'quickhop']], ['pterolune', 33, ['swoop', 'gumleaf', 'sapdrain', 'winggust']], ['wedgetalon', 35, ['divebomb', 'tailkick', 'swoop', 'jab']]],
+      intro: ['Corella: Welcome to the Canopy Lodge! Up here, the cockatoos are the loudest things in the rainforest.', 'Corella: I\'m Corella. My Sky Wildlings ride the warm air rising off the canopy. Swooping is in their blood!', 'Corella: Show me you can keep your feet on the ground when the sky comes at you!'],
+      winLine: 'Corella: What a flight! You stayed grounded when it counted.',
+      won: 'Corella: You and your Wildlings move as one. That\'s what a ranger needs. Take this with my blessing.',
+      post: ['Corella: Head north and the land turns to mangroves. Leader Adder runs the Fang Lodge at Mangrove Hollow.', 'Corella: Mind the water up there. Not everything in it is friendly.'],
+      gift: () => giveWhistle(),
+      after: 'Corella: You\'ve got the sky in your heart, {P}. Keep soaring!' }
   },
   {
     badge: 'badge6',
@@ -590,12 +583,12 @@ REGIONS.push(
         after: ['Jarrah: Unbelievable. You\'re the best trainer I know, {P}.', 'Jarrah: Oh, Banksia asked me to pass something on. She says the Thylarion\'s skull looks more like a giant wombat\'s than a Thylakit\'s. Weird, huh?', 'Jarrah: I heard Crake is hiding in Harbour Heights. Finish your badges, then finish him!'] } },
     gym: { id: 'fanglodge', name: 'Fang Lodge', floor: 'q', block: '~', decor: 'G', bg: 'swamp',
       trainers: [
-        { id: 'g6a', name: 'Viper', look: 'gymA', team: [['jellbox', 35], ['redfang', 35]], before: 'Viper: Ssso, a challenger. Don\'t touch the water!', win: 'Viper: Ssstung...', post: 'Viper: Adder\'s Stingulus can poison you in one bite.' },
-        { id: 'g6b', name: 'Reed', look: 'gymB', team: [['canebrute', 36], ['jellbox', 36]], before: 'Reed: The swamp always wins in the end!', win: 'Reed: Bogged down.', post: 'Reed: Bring Earth moves and plenty of Tea Tree Balm.' }
+        { id: 'g6a', name: 'Viper', look: 'gymA', team: [['jellbox', 36], ['redfang', 36]], before: 'Viper: Ssso, a challenger. Don\'t touch the water!', win: 'Viper: Ssstung...', post: 'Viper: Adder\'s Stingulus can poison you in one bite.' },
+        { id: 'g6b', name: 'Reed', look: 'gymB', team: [['canebrute', 37], ['jellbox', 37]], before: 'Reed: The swamp always wins in the end!', win: 'Reed: Bogged down.', post: 'Reed: Bring Earth moves and plenty of Tea Tree Balm.' }
       ],
       tips: ['Guide: Adder\'s Venom Wildlings poison everything they touch.', 'Guide: Earth moves cut through them. Stock up on Tea Tree Balm!'] },
     leader: { id: 'adder', name: 'Adder', look: 'adder', title: 'The fang of the mangroves!', badgeName: 'Fang Badge', money: 120, items: ['super'],
-      team: [['redfang', 36, ['toxicooze', 'fangjab', 'websnare', 'quickhop']], ['canebrute', 37, ['toxicooze', 'mudsplash', 'bubblejet', 'venomnip']], ['stingulus', 39, ['deathbite', 'billsplash', 'websnare', 'toxicooze']]],
+      team: [['redfang', 37, ['toxicooze', 'fangjab', 'websnare', 'quickhop']], ['canebrute', 38, ['toxicooze', 'mudsplash', 'bubblejet', 'venomnip']], ['stingulus', 40, ['deathbite', 'billsplash', 'websnare', 'toxicooze']]],
       intro: ['Adder: Welcome to the Fang Lodge. Mind your step. Some of my friends bite.', 'Adder: People fear venom. I respect it. In the right hands, it heals as well as harms.', 'Adder: Let\'s see if you can handle a little sting!'],
       winLine: 'Adder: Impressive. You didn\'t even flinch.',
       won: 'Adder: Not many trainers leave here standing. You\'ve earned the Fang Badge.',
@@ -622,12 +615,12 @@ REGIONS.push(
         after: ['Dusk: ...No more flukes, then. You\'re the real thing.', 'Dusk: Want the truth? Crake\'s chasing a ghost. He thinks the Thylakit is the Thylarion\'s last descendant, so he snares every striped Wildling he can find.', 'Dusk: I\'ve read the field notes he stole. They aren\'t even related. He just won\'t listen.', 'Dusk: I\'m done with the Snare Gang. Crake can fight his own battles in Harbour Heights.'] } },
     gym: { id: 'emberlodge', name: 'Ember Lodge', floor: 'u', block: 'R', decor: 'k', bg: 'lava',
       trainers: [
-        { id: 'g7a', name: 'Ash', look: 'gymA', team: [['beardlet', 37], ['pyrofrill', 39]], before: 'Ash: Feeling the heat yet?', win: 'Ash: Cooled off...', post: 'Ash: Flint\'s Pyrobeard knows Inferno. Brace yourself.' },
-        { id: 'g7b', name: 'Coal', look: 'gymB', team: [['pyrobeard', 40], ['thornmoloch', 40]], before: 'Coal: This Lodge burns hotter than the volcano!', win: 'Coal: Smouldering...', post: 'Coal: Reef moves sizzle, but they work!' }
+        { id: 'g7a', name: 'Ash', look: 'gymA', team: [['beardlet', 38], ['pyrofrill', 40]], before: 'Ash: Feeling the heat yet?', win: 'Ash: Cooled off...', post: 'Ash: Flint\'s Pyrobeard knows Inferno. Brace yourself.' },
+        { id: 'g7b', name: 'Coal', look: 'gymB', team: [['pyrobeard', 41], ['thornmoloch', 41]], before: 'Coal: This Lodge burns hotter than the volcano!', win: 'Coal: Smouldering...', post: 'Coal: Reef moves sizzle, but they work!' }
       ],
       tips: ['Guide: Flint\'s Blaze Wildlings will burn your team to a crisp.', 'Guide: Reef and Earth moves douse the flames!'] },
     leader: { id: 'flint', name: 'Flint', look: 'flint', title: 'The blazing heart!', badgeName: 'Flame Badge', money: 130, items: ['super'],
-      team: [['thornmoloch', 40, ['spikeroll', 'cinderrush', 'sandblast', 'heathaze']], ['pyrofrill', 41, ['cinderrush', 'onetwo', 'frillflare', 'frillflash']], ['pyrobeard', 43, ['inferno', 'sandblast', 'digclaw', 'heathaze']]],
+      team: [['thornmoloch', 41, ['spikeroll', 'cinderrush', 'sandblast', 'heathaze']], ['pyrofrill', 42, ['cinderrush', 'onetwo', 'frillflare', 'frillflash']], ['pyrobeard', 44, ['inferno', 'sandblast', 'digclaw', 'heathaze']]],
       intro: ['Flint: So you\'re the ranger who\'s been setting the Reach on fire. Figuratively.', 'Flint: I\'m Flint. I was forged in these ash fields, and so were my Wildlings.', 'Flint: Let\'s turn up the heat!'],
       winLine: 'Flint: Ha! You burn brighter than I do.',
       won: 'Flint: That was the best fight I\'ve had in years. The Flame Badge is yours.',
@@ -639,7 +632,7 @@ REGIONS.push(
     route: { id: 'route9', name: 'Coastline Highway', theme: 'coast', music: 'coast', bg: 'beach',
       enc: [{ sp: 'tazzle', min: 38, max: 41, p: 24 }, { sp: 'devilash', min: 42, max: 43, p: 6 }, { sp: 'boxaroo', min: 41, max: 43, p: 12 }, { sp: 'saltjaw', min: 41, max: 43, p: 12 }, { sp: 'stingulus', min: 41, max: 43, p: 8 }, { sp: 'magswoop', min: 41, max: 43, p: 10 }, { sp: 'grinokka', min: 41, max: 43, p: 10 }, { sp: 'faerguin', min: 41, max: 43, p: 10 }, { sp: 'cassowrath', min: 41, max: 43, p: 8 }],
       trainers: [
-        { id: 'r9a', cls: 'Boxer', name: 'Mick', look: 'boxer', team: [['boomeroo', 42], ['devilash', 42]], before: 'Mick: Put \'em up! I\'ve been training for the Iron Lodge!', win: 'Mick: Down for the count.', post: 'Mick: Rocco\'s Devilash is the scariest thing in the ring.' },
+        { id: 'r9a', cls: 'Boxer', name: 'Mick', look: 'boxer', team: [['boxaroo', 42], ['devilash', 42]], before: 'Mick: Put \'em up! I\'ve been training for the Iron Lodge!', win: 'Mick: Down for the count.', post: 'Mick: Rocco\'s Devilash is the scariest thing in the ring.' },
         { id: 'r9b', cls: 'Surfer', name: 'Jett', look: 'surfer', team: [['faerguin', 42], ['stingulus', 43]], before: 'Jett: Gnarly waves today! Let\'s battle before the tide turns!', win: 'Jett: Wiped out, dude.', post: 'Jett: Harbour Heights is just up the highway. Busy port, big Lodge.' },
         { id: 'r9c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['devilash', 43], ['canebrute', 42]], before: 'Grunt: I\'m the last grunt left! Crake promised me a raise!', win: 'Grunt: No raise for me, then.', post: 'Grunt: Crake\'s got cages full of Thylakits and he STILL can\'t find his precious lion. He\'s lost it. I quit!' }
       ],
@@ -652,13 +645,13 @@ REGIONS.push(
       closed: 'Ranger: The road beyond Harbour Heights leads off the edge of the map. Who knows what\'s out there? Maybe one day...' },
     gym: { id: 'ironlodge', name: 'Iron Lodge', floor: '_', block: 'X', decor: 'G', bg: 'dojo', mirror: true,
       trainers: [
-        { id: 'g8a', name: 'Tank', look: 'gymA', team: [['boomeroo', 43], ['dromornox', 43]], before: 'Tank: No pain, no gain! Let\'s go!', win: 'Tank: I felt that one.', post: 'Tank: Sky and Spirit moves are the only things Rocco\'s scared of.' },
-        { id: 'g8b', name: 'Kit', look: 'gymB', team: [['cassowrath', 44], ['devilash', 44]], before: 'Kit: Last stop before Rocco. Make it count!', win: 'Kit: You\'re ready. Go on.', post: 'Kit: Rocco\'s Devilash knows Rampage. Don\'t let it get going.' }
+        { id: 'g8a', name: 'Tank', look: 'gymA', team: [['boxaroo', 46], ['dromornox', 46]], before: 'Tank: No pain, no gain! Let\'s go!', win: 'Tank: I felt that one.', post: 'Tank: Sky and Spirit moves are the only things Rocco\'s scared of.' },
+        { id: 'g8b', name: 'Kit', look: 'gymB', team: [['cassowrath', 47], ['devilash', 47]], before: 'Kit: Last stop before Rocco. Make it count!', win: 'Kit: You\'re ready. Go on.', post: 'Kit: Rocco\'s Devilash knows Rampage. Don\'t let it get going.' }
       ],
       tips: ['Guide: Rocco\'s Brawl Wildlings hit harder than anything in the Reach.', 'Guide: Sky moves knock them flat. Venom and Sky types resist their punches!'] },
     leader: { id: 'rocco', name: 'Rocco', look: 'rocco', title: 'The iron fist!', badgeName: 'Iron Badge', money: 150, items: ['super', 'super'],
-      team: [['boomeroo', 44, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 45, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['devilash', 47, ['rampage', 'deathbite', 'quickhop', 'grin']]],
-      intro: ['Rocco: So, the famous ranger finally walks into my Lodge.', 'Rocco: I\'m Rocco. Every Lodge Leader gave you a test. Mine is simple: can you take a hit and keep standing?', 'Rocco: Eighth badge, final round. Gloves on!'],
+      team: [['boxaroo', 47, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 48, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['dromornox', 48], ['devilash', 50, ['rampage', 'deathbite', 'quickhop', 'grin']]],
+      intro: ['Rocco: There you are, kid! I said I\'d open the Lodge once Crake was sorted, and here we are.', 'Rocco: Every Lodge Leader gave you a test. Mine is simple: can you take a hit and keep standing?', 'Rocco: Eighth badge, final round. Gloves on!'],
       winLine: 'Rocco: Ha! Knocked out cold. What a fighter!',
       won: 'Rocco: You took everything I had and kept coming. That\'s a Grand Ranger if ever I saw one.',
       post: ['Rocco: Eight badges. You did it, kid.'],
@@ -666,8 +659,8 @@ REGIONS.push(
       onWin: () => finalShowdown() }
   }
 );
-TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
-TRAINERS.dusk2 = { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 80, team: [['stingulus', 39], ['saltjaw', 39], ['boomeroo', 41]], win: 'Dusk: Defeated again. Maybe it\'s time I changed sides.' };
+TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], ['saltjaw', 36], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
+TRAINERS.dusk2 = { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 80, team: [['stingulus', 39], ['saltjaw', 39], ['boxaroo', 41]], win: 'Dusk: Defeated again. Maybe it\'s time I changed sides.' };
 
 function buildRegions() {
   REGIONS.forEach((R, i) => {
@@ -1143,7 +1136,7 @@ addSpecies([
   ['breachorus', { name: 'Breachorus', types: ['Reef', 'Volt'], base: { hp: 120, atk: 94, def: 90, spd: 56 }, art: ['humpback', 1], catch: 25, xp: 240, mystic: '#a0e0ff',
     learn: L(1, 'bump', 1, 'hunker', 8, 'bubblejet', 14, 'billsplash', 20, 'staticsnap', 26, 'finslap', 32, 'riptide', 38, 'deepsong', 46, 'kingtide'),
     dex: 'When it leaps from the sea, its song lights up the waves for miles. Ships far away hear it on their radios.' }],
-  ['glintle', { name: 'Glintle', types: ['Bush'], base: { hp: 42, atk: 48, def: 58, spd: 40 }, evo: [26, 'aurocarab'], art: ['beetle', 0], catch: 180, xp: 58,
+  ['glintle', { name: 'Glintle', types: ['Bush'], base: { hp: 42, atk: 48, def: 58, spd: 40 }, evo: [30, 'aurocarab'], art: ['beetle', 0], catch: 180, xp: 58,
     learn: L(1, 'bump', 1, 'hunker', 7, 'leafflick', 12, 'embersp', 18, 'gumleaf', 24, 'gleamflare', 30, 'barkbash', 36, 'cinderrush', 44, 'inferno'),
     dex: 'Swarms of them bump into porch lights on hot summer nights. Its shell shines like polished gold.' }],
   ['aurocarab', { name: 'Aurocarab', types: ['Bush', 'Blaze'], base: { hp: 72, atk: 88, def: 96, spd: 62 }, art: ['beetle', 1], catch: 50, xp: 180, mystic: '#ffd040',
@@ -1355,7 +1348,7 @@ Object.assign(MOVE_INFO, {
   scald: 'Sprays boiling water. May burn.', thornjab: 'Stabs with a poisoned thorn. May poison.'
 });
 addSpecies([
-  ['fanlet', { name: 'Fanlet', types: ['Venom'], base: { hp: 36, atk: 48, def: 40, spd: 66 }, evo: [26, 'spectrafan'], art: ['peacockspider', 0], catch: 170, xp: 58,
+  ['fanlet', { name: 'Fanlet', types: ['Venom'], base: { hp: 36, atk: 48, def: 40, spd: 66 }, evo: [28, 'spectrafan'], art: ['peacockspider', 0], catch: 170, xp: 58,
     learn: L(1, 'venomnip', 1, 'stare', 6, 'quickhop', 11, 'leafflick', 16, 'fangjab', 21, 'fandance', 26, 'thornjab', 32, 'gumleaf', 38, 'deathbite', 44, 'vinelash'),
     dex: 'Smaller than a grain of rice when it hatches. It waves its tiny legs to say hello to anything bigger.' }],
   ['spectrafan', { name: 'Spectrafan', types: ['Venom', 'Bush'], base: { hp: 66, atk: 92, def: 64, spd: 104 }, art: ['peacockspider', 1], catch: 50, xp: 180, mystic: '#60e0ff',
@@ -1673,7 +1666,7 @@ addSpecies([
   ['mothalune', { name: 'Mothalune', types: ['Sky', 'Earth'], base: { hp: 70, atk: 76, def: 70, spd: 92 }, art: ['bogong', 1], catch: 50, xp: 170, mystic: '#e8d8a0',
     learn: L(1, 'bump', 1, 'fluff', 6, 'winggust', 11, 'mudsplash', 16, 'mothswarm', 22, 'sandblast', 28, 'swoop', 34, 'moonbeam', 40, 'burrowbash'),
     dex: 'The moon spots on its wings glow softly in the dark. Whole caves shimmer when a swarm settles in.' }],
-  ['goldig', { name: 'Goldig', types: ['Earth'], base: { hp: 46, atk: 50, def: 50, spd: 44 }, evo: [32, 'aurumole'], art: ['marsupialmole', 0], catch: 120, xp: 66,
+  ['goldig', { name: 'Goldig', types: ['Earth'], base: { hp: 46, atk: 50, def: 50, spd: 44 }, evo: [38, 'aurumole'], art: ['marsupialmole', 0], catch: 120, xp: 66,
     learn: L(1, 'swipe', 1, 'hunker', 7, 'digclaw', 12, 'sandswim', 18, 'mudsplash', 24, 'sandblast', 30, 'burrowbash', 36, 'spikeroll', 42, 'monolith'),
     dex: 'It swims through desert sand as if it were water. It has no eyes, but it never gets lost.' }],
   ['aurumole', { name: 'Aurumole', types: ['Earth'], base: { hp: 76, atk: 92, def: 84, spd: 76 }, art: ['marsupialmole', 1], catch: 40, xp: 180, mystic: '#fff0a0',
@@ -1893,7 +1886,7 @@ Object.assign(MOVE_INFO, {
   necksnap: 'Shoots out a long neck to snap at the foe.'
 });
 addSpecies([
-  ['termound', { name: 'Termound', types: ['Earth'], base: { hp: 56, atk: 42, def: 66, spd: 24 }, evo: [34, 'cathedrite'], art: ['termites', 0], catch: 150, xp: 64,
+  ['termound', { name: 'Termound', types: ['Earth'], base: { hp: 56, atk: 42, def: 66, spd: 24 }, evo: [40, 'cathedrite'], art: ['termites', 0], catch: 150, xp: 64,
     learn: L(1, 'bump', 1, 'hunker', 7, 'digclaw', 12, 'leafflick', 18, 'moundwall', 24, 'sandblast', 30, 'gumleaf', 36, 'burrowbash', 44, 'monolith'),
     dex: 'A walking mound of red clay with thousands of tiny workers inside. It keeps itself cool on the hottest days.' }],
   ['cathedrite', { name: 'Cathedrite', types: ['Earth', 'Bush'], base: { hp: 92, atk: 78, def: 112, spd: 34 }, art: ['termites', 1], catch: 40, xp: 190, mystic: '#ffb060',
@@ -1908,7 +1901,7 @@ addSpecies([
   ['dangleglow', { name: 'Dangleglow', types: ['Volt'], base: { hp: 40, atk: 40, def: 42, spd: 52 }, evo: [18, 'glimmet'], art: ['glowworm', 0], catch: 170, xp: 58,
     learn: L(1, 'bump', 1, 'glowthread', 6, 'zap', 11, 'venomnip', 16, 'glowpulse', 22, 'digclaw', 28, 'glidespark', 34, 'sandblast', 40, 'thunderclap'),
     dex: 'It hangs from cave ceilings and lowers glowing threads to catch midges. A cave full of them looks like a starry sky.' }],
-  ['neckling', { name: 'Neckling', types: ['Reef'], base: { hp: 50, atk: 44, def: 58, spd: 32 }, evo: [28, 'mirelong'], art: ['longneck', 0], catch: 170, xp: 58,
+  ['neckling', { name: 'Neckling', types: ['Reef'], base: { hp: 50, atk: 44, def: 58, spd: 32 }, evo: [34, 'mirelong'], art: ['longneck', 0], catch: 170, xp: 58,
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'leafflick', 17, 'necksnap', 22, 'sapdrain', 28, 'gumleaf', 34, 'riptide', 40, 'vinelash'),
     dex: 'It hides its long neck sideways under its shell. In dry years it walks miles to find a new pond.' }],
   ['mirelong', { name: 'Mirelong', types: ['Reef', 'Bush'], base: { hp: 84, atk: 74, def: 98, spd: 50 }, art: ['longneck', 1], catch: 45, xp: 180, mystic: '#c0ff90',
@@ -2021,7 +2014,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
           before: 'Dusty: Forty years I\'ve fossicked out here. Let\'s see what you\'re made of!', win: 'Dusty: Struck out!', post: 'Dusty: Some say a creature older than the hills still wanders this track. Aeonox, they call it.' },
         { id: 'r10b', cls: 'Bushwalker', name: 'Jo', look: 'hiker2', money: 60, team: [['millstorm', 47], ['fiercoil', 48], ['stripestral', 48]],
           before: 'Jo: Carry plenty of water out here. And plenty of tonics!', win: 'Jo: Phew, hot work.', post: 'Jo: I once saw a striped shadow at dusk. Could it really have been a Thylakit?' },
-        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['firebrand', 48], ['aquilarch', 49], ['thylaspectre', 50]],
+        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['firebrand', 50], ['aquilarch', 51], ['thylaspectre', 51]],
           before: 'Kestrel: So you\'re the new Grand Ranger. I\'ve been waiting for a real challenge.', win: 'Kestrel: Now that was a battle worth the trip.', post: 'Kestrel: The Reach is bigger than any map. Keep exploring, Grand Ranger.' }
       ],
       items: [['super', 3], ['swift', 3], ['balm', 2]] },
@@ -2139,7 +2132,7 @@ addSpecies([
   ['citadclaw', { name: 'Citadclaw', types: ['Reef', 'Earth'], base: { hp: 80, atk: 98, def: 112, spd: 40 }, art: ['mudcrab', 1], catch: 40, xp: 190, mystic: '#a0d8ff',
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'pincergrip', 18, 'mudsplash', 24, 'shellguard', 30, 'clawlance', 36, 'burrowbash', 42, 'monolith'),
     dex: 'Its shell is shaped like a fortress with glowing towers. It defends its stretch of mangroves from all comers.' }],
-  ['nudiling', { name: 'Nudiling', types: ['Venom'], base: { hp: 42, atk: 46, def: 44, spd: 44 }, evo: [30, 'opaluster'], art: ['nudibranch', 0], catch: 160, xp: 60,
+  ['nudiling', { name: 'Nudiling', types: ['Venom'], base: { hp: 42, atk: 46, def: 44, spd: 44 }, evo: [36, 'opaluster'], art: ['nudibranch', 0], catch: 160, xp: 60,
     learn: L(1, 'venomnip', 1, 'hunker', 6, 'bubblejet', 11, 'toxicooze', 16, 'billsplash', 22, 'toxicfrill', 28, 'moonbeam', 34, 'riptide', 40, 'deathbite'),
     dex: 'A soft sea slug with frilly gills on its back. Its bright colours warn fish that it tastes terrible.' }],
   ['opaluster', { name: 'Opaluster', types: ['Venom', 'Reef'], base: { hp: 72, atk: 92, def: 70, spd: 84 }, art: ['nudibranch', 1], catch: 45, xp: 180, mystic: '#ff9ad8',

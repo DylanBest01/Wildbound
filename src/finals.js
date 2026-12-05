@@ -6,20 +6,21 @@
    finals that lost their glow in batch 1.
    Loaded after hdart3.js, so it wraps the finished ART and ART_HD.
    ========================================================= */
-(() => {
-  // swap in a new drawing for one stage of a family, in both the base art and the hand-detailed art
-  const redrawStage = (sp, artFn, hdFn, fit, dex) => {
-    const S = SPECIES[sp]; if (!S) return;
-    const [fam, st] = S.art, oldA = ART[fam], oldH = ART_HD[fam];
-    ART[fam] = (p, s) => s === st ? artFn(p) : oldA(p, s);
-    ART_HD[fam] = (p, s) => {
-      if (s !== st) return oldH ? oldH(p, s) : hdBase(p, () => ART[fam](p, s));
-      hdBase(p, () => artFn(p));
-      if (hdFn) hdFn(at64(p));
-    };
-    if (fit) ART_FIT[sp] = fit; else delete ART_FIT[sp];
-    if (dex) S.dex = dex;
+// swap in a new drawing for one stage of a family, in both the base art and the hand-detailed art
+// (starters.js uses it too)
+function redrawStage(sp, artFn, hdFn, fit, dex) {
+  const S = SPECIES[sp]; if (!S) return;
+  const [fam, st] = S.art, oldA = ART[fam], oldH = ART_HD[fam];
+  ART[fam] = (p, s) => s === st ? artFn(p) : oldA(p, s);
+  ART_HD[fam] = (p, s) => {
+    if (s !== st) return oldH ? oldH(p, s) : hdBase(p, () => ART[fam](p, s));
+    hdBase(p, () => artFn(p));
+    if (hdFn) hdFn(at64(p));
   };
+  if (fit) ART_FIT[sp] = fit; else delete ART_FIT[sp];
+  if (dex) S.dex = dex;
+}
+(() => {
 
   /* Boomeroo: a hulking boxer braced on its tail, fists bound in river stone */
   redrawStage('boomeroo', p => {

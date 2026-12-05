@@ -394,16 +394,22 @@ async function championTalk() {
   } else {
     await say('Kestrel: Still the Champion. I\'d expect nothing less.');
   }
-  await hallOfFame();
+  // becoming Champion ends Chapter 3 and the game, unless the Thylarion is still waiting
+  // in Ancient Gorge: then its screen gets THE END instead
+  const last = first && !!G.flags.thylarion;
+  await hallOfFame(last);
   World.removeEnt('banksiaH'); World.removeEnt('jarrahH');
   await warpTo('summit', 11, 7, 'down');
   await say(first ? 'Ranger: Champion {P}! The whole Reach is talking about you. Come back and defend your title any time!' : 'Ranger: Another win for the Champion!');
+  if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
+  else if (first) await say(G.flags.gorgeCrake ? 'Far away past the Red Centre, the Thylarion is still waiting for you in Ancient Gorge.'
+    : 'One journey is left: Crake is still loose, and he\'s heading for Ancient Gorge and the Thylarion. Take the Red Centre Track north of Harbour Heights!');
 }
 
-async function hallOfFame() {
+async function hallOfFame(last) {
   await fadeOut(40);
   const prev = Game.scene;
-  Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 4; Sound.play('ending');
+  Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 'hof'; EndScene.last = !!last; Sound.play('ending');
   await fadeIn(40);
   await waitPress();
   await fadeOut(30);
@@ -412,20 +418,24 @@ async function hallOfFame() {
 }
 const _endDraw = EndScene.draw;
 EndScene.draw = function () {
-  if (this.chapter !== 4) return _endDraw.call(this);
+  if (this.chapter !== 'hof') return _endDraw.call(this);
   for (let y = 0; y < H; y++) { const t = y / H; ctx.fillStyle = rgb2hex(Math.round(lerp(42, 20, t)), Math.round(lerp(34, 22, t)), Math.round(lerp(72, 40, t))); ctx.fillRect(0, y, W, 1); }
   for (let i = 0; i < 40; i++) { const x = (i * 131) % W, y = (i * 71) % 190; if (((this.t >> 3) + i) % 7) { ctx.fillStyle = i % 4 ? '#f8e070' : '#ffffff'; ctx.fillRect(x, y, 1, 1); } }
   drawTextC('HALL OF FAME', 128, 10, '#f8e070', '#2a1418');
   drawTextC('Champion ' + G.name + '!', 128, 30, '#f6e8d0', null, FONT_SM);
   G.party.forEach((m, i) => {
-    const cx = 48 + (i % 3) * 80, cy = 44 + Math.floor(i / 3) * 52;
+    const cx = 48 + (i % 3) * 80, cy = 40 + Math.floor(i / 3) * 52;
     ctx.drawImage(monIcon(m.sp), cx - 16, cy + (((this.t >> 4) + i) & 1));
     drawTextC(SPECIES[m.sp].name, cx, cy + 34, '#f6e8d0', null, FONT_SM);
     drawTextC('Lv. ' + m.lvl, cx, cy + 42, '#c8c0e0', null, FONT_SM);
   });
-  drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 154, '#c8c0e0', null, FONT_SM);
-  drawTextC(G.flags.champWins > 1 ? `Title defences: ${G.flags.champWins - 1}` : 'The Southern Reach has a new Champion!', 128, 166, '#f4b840', null, FONT_SM);
-  if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 180, '#b8a8c8', null, FONT_SM);
+  drawTextC(`Seen ${countFlags(G.seen)}   Bonded ${countFlags(G.caught)}   Time ${fmtTime(G.time)}`, 128, 148, '#c8c0e0', null, FONT_SM);
+  const defences = G.flags.champWins > 1;
+  drawTextC(defences ? `Title defences: ${G.flags.champWins - 1}` : 'The Southern Reach has a new Champion!', 128, 159, '#f4b840', null, FONT_SM);
+  // the end of Chapter 3 and of the game, or a pointer to the legend still waiting
+  if (this.last) drawTextC('THE END', 128, 170, '#f4b840', '#2a1418');
+  else if (!defences && !G.flags.thylarion) drawTextC('A legend still waits in Ancient Gorge...', 128, 171, '#f6e8d0', null, FONT_SM);
+  if ((this.t >> 5) & 1) drawTextC('Press A to keep exploring', 128, 182, '#b8a8c8', null, FONT_SM);
 };
 
 /* --- Ranger's Summit --------------------------------------------------------- */

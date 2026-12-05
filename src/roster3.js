@@ -1,7 +1,7 @@
 /* Batch 1 roster overhaul: new Wildlings (fire hawk, legend and Dreaming lines, third stages) */
 
 /* =========================================================
-   FIRE HAWK: Kindlet > Smoulderkite (17) > Firebrand (40)
+   FIRE HAWK: Kindlet > Smoulderkite (30) > Firebrand (50)
    Based on the real kites and falcons of the north that carry
    burning sticks to spread grass fires and flush out prey.
    ========================================================= */
@@ -400,7 +400,7 @@ const GOANNA_LEARN = L(1, 'swipe', 1, 'stare', 8, 'digclaw', 14, 'venomnip', 20,
 const EMU_LEARN = L(1, 'bump', 1, 'stare', 8, 'quickhop', 14, 'jab', 20, 'tailkick', 26, 'bowlover', 32, 'stompdance', 38, 'rampage', 42, 'thunderstomp', 48, 'aeoncrush');
 Object.assign(SPECIES.goanlet, { evo: [24, 'goannox'], learn: GOANNA_LEARN });
 Object.assign(SPECIES.goannox, { base: { hp: 68, atk: 84, def: 68, spd: 72 }, evo: [44, 'megalanox'], catch: 90, xp: 140, learn: GOANNA_LEARN });
-Object.assign(SPECIES.emulet, { evo: [22, 'emurge'], learn: EMU_LEARN });
+Object.assign(SPECIES.emulet, { evo: [25, 'emurge'], learn: EMU_LEARN });
 Object.assign(SPECIES.emurge, { base: { hp: 66, atk: 80, def: 58, spd: 88 }, evo: [42, 'dromornox'], catch: 90, xp: 140, learn: EMU_LEARN });
 delete SPECIES.goannox.mystic; delete SPECIES.emurge.mystic;
 addSpecies([
@@ -556,3 +556,45 @@ function moonhowlArt(p) {
   p.ln([16, 12.6, 19.4, 12], 1.1, dk);
   for (const [x, y] of [[40, 40], [46, 46], [36, 34]]) p.star(x, y, 1, '#fff8e0');
 }
+
+/* =========================================================
+   PSEUDO-LEGENDARY LINES (v80)
+   Rare, slow-growing lines in the Platinum mould: they evolve later than the starters
+   (at 30 and 50) and their stats add up to about 300, 420 and 600 (all six, Magic and
+   Warding included). The four new lines, plus a signature line each for Kestrel (the
+   wedge-tailed eagle), Crake (the kangaroo) and Jarrah (the crocodile).
+   This runs before routes.js and dungeons.js work out trainer teams with evolvedFor.
+   ========================================================= */
+const PSEUDO_LINES = [
+  ['kindlet', 'smoulderkite', 'firebrand'], ['cumulet', 'stormbank', 'hectorus'], ['yowlet', 'yowlurk', 'yowrath'],
+  ['glintseed', 'starstride', 'skywarden'], ['wedgling', 'wedgetalon', 'aquilarch'], ['joeling', 'boxaroo', 'boomeroo'],
+  ['snapling', 'saltjaw', 'crocodread']
+];
+const PSEUDO_BASE = {
+  kindlet: { hp: 45, atk: 54, def: 41, spd: 63, mag: 54, wrd: 43 },
+  smoulderkite: { hp: 63, atk: 76, def: 54, spd: 87, mag: 83, wrd: 57 },
+  firebrand: { hp: 85, atk: 120, def: 78, spd: 115, mag: 120, wrd: 82 },
+  cumulet: { hp: 43, atk: 45, def: 43, spd: 63, mag: 61, wrd: 45 },
+  stormbank: { hp: 62, atk: 71, def: 62, spd: 82, mag: 80, wrd: 63 },
+  hectorus: { hp: 90, atk: 100, def: 85, spd: 105, mag: 135, wrd: 85 },
+  yowlet: { hp: 59, atk: 63, def: 50, spd: 43, mag: 40, wrd: 45 },
+  yowlurk: { hp: 84, atk: 92, def: 70, spd: 55, mag: 55, wrd: 64 },
+  yowrath: { hp: 111, atk: 136, def: 96, spd: 70, mag: 86, wrd: 101 },
+  glintseed: { hp: 48, atk: 45, def: 48, spd: 62, mag: 49, wrd: 48 },
+  starstride: { hp: 62, atk: 66, def: 64, spd: 79, mag: 80, wrd: 69 },
+  skywarden: { hp: 86, atk: 98, def: 88, spd: 108, mag: 125, wrd: 95 },
+  wedgling: { hp: 46, atk: 58, def: 42, spd: 56, mag: 54, wrd: 44 },
+  wedgetalon: { hp: 64, atk: 84, def: 57, spd: 78, mag: 78, wrd: 59 },
+  aquilarch: { hp: 95, atk: 130, def: 84, spd: 115, mag: 90, wrd: 86 },
+  joeling: { hp: 51, atk: 64, def: 44, spd: 58, mag: 44, wrd: 39 },
+  boxaroo: { hp: 73, atk: 92, def: 61, spd: 77, mag: 61, wrd: 56 },
+  boomeroo: { hp: 104, atk: 135, def: 92, spd: 105, mag: 80, wrd: 84 },
+  snapling: { hp: 49, atk: 57, def: 51, spd: 37, mag: 53, wrd: 53 },
+  saltjaw: { hp: 72, atk: 85, def: 77, spd: 46, mag: 66, wrd: 74 },
+  crocodread: { hp: 105, atk: 135, def: 110, spd: 65, mag: 80, wrd: 105 }
+};
+for (const line of PSEUDO_LINES) line.forEach((id, i) => {
+  const sp = SPECIES[id]; if (!sp) return;
+  sp.base = Object.assign({}, PSEUDO_BASE[id]); sp.catch = 45; sp.xp = [60, 145, 270][i]; sp.pseudo = true;
+  if (i < 2) sp.evo = [i ? 50 : 30, line[i + 1]];
+});

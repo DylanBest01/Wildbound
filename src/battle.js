@@ -208,7 +208,7 @@ class Battle {
     if (v.meTr.show) ctx.drawImage(trainerSprite('player', true), 46 + v.meTr.ox, 80);
     this.drawMon('me');
     if (this.charm && this.charm.show) {
-      const c = this.charm; ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.r || 0); ctx.drawImage(itemIcon('charm'), -8, -8); ctx.restore();
+      const c = this.charm; ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.r || 0); ctx.drawImage(itemIcon(c.id || 'charm'), -8, -8); ctx.restore();
       if (c.stars) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 0.7, d = 10 + (Game.frame % 30) / 2; ctx.fillStyle = '#f8e070'; ctx.fillRect(Math.round(c.x + Math.cos(a) * d) - 1, Math.round(c.y + Math.sin(a) * d) - 1, 3, 3); }
     }
     if (this.proj) { const p = this.proj; ctx.fillStyle = shade(p.col, -0.3); ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) - 4, 8, 8); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x) - 3, Math.round(p.y) - 3, 6, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 2, 2); }
@@ -807,7 +807,7 @@ class Battle {
     useItem(id);
     const tb = await holdText(`{P} threw a ${it.name}!`);
     sfx('throw');
-    const c = this.charm = { x: 40, y: 130, r: 0, show: true };
+    const c = this.charm = { id, x: 40, y: 130, r: 0, show: true };   // drawn as the charm actually thrown
     await tween(30, t => { c.x = lerp(40, 184, t); c.y = lerp(130, 44, t) - Math.sin(t * Math.PI) * 44; c.r = t * 12; });
     c.r = 0; sfx('absorb');
     await tween(18, t => { v.white = t; v.sc = 1 - t; });

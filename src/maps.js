@@ -324,19 +324,19 @@ const MAPS = {
     ],
     buildings: [
       { type: 'station', x: 3, y: 2, to: ['stationG', 5, 7] },
-      { type: 'lodge', x: 14, y: 2, to: ['lodge', 5, 14] },
+      { type: 'lodge', x: 14, y: 2, roof: '#5a8a3a', emblem: 'leaf', to: ['lodge', 5, 14] },
       { type: 'house', x: 3, y: 11, roof: '#b85a3a', to: ['ghouse', 4, 5] }
     ],
     warps: [
       { x: 10, y: 21, to: 'woods', tx: 10, ty: 1 }, { x: 11, y: 21, to: 'woods', tx: 11, ty: 1 },
       { x: 23, y: 15, to: 'route3', tx: 1, ty: 8 }, { x: 23, y: 16, to: 'route3', tx: 1, ty: 9 }
     ],
-    signs: { '13,7': 'GALAH HEIGHTS LODGE\nLeader: Corella\nThe sky-high ranger!', '13,9': 'GALAH HEIGHTS\nWhere the red cliffs meet the sky.' },
+    signs: { '13,7': 'GALAH HEIGHTS LODGE\nLeader: Myrtle\nThe heart of the bush!', '13,9': 'GALAH HEIGHTS\nWhere the red cliffs meet the sky.' },
     npcs: [
       { id: 'jarrah2', x: 11, y: 12, dir: 'down', look: 'rival', cond: () => !G.flags.rival2 },
-      { id: 'gold', x: 7, y: 10, dir: 'down', look: 'old', text: ['Sky Wildlings hate Volt attacks. Earth moves hardly touch them, though.'] },
+      { id: 'gold', x: 7, y: 10, dir: 'down', look: 'old', text: ['Bush Wildlings wilt under Blaze, Sky and Venom moves. Reef and Earth moves hardly touch them, though.'] },
       { id: 'ghiker', x: 19, y: 17, dir: 'left', look: 'hiker', wander: true, text: ['The galahs here are so loud I can hear them in my sleep.'] },
-      { id: 'gkid', x: 16, y: 10, dir: 'down', look: 'kid', wander: true, text: () => G.flags.badge1 ? ['You beat Corella?! You\'re my hero!'] : ['Leader Corella can make a Swooplet hit harder than a Boxaroo!'] },
+      { id: 'gkid', x: 16, y: 10, dir: 'down', look: 'kid', wander: true, text: () => G.flags.badge1 ? ['You beat Myrtle?! You\'re my hero!'] : ['Leader Myrtle\'s Cassowlet kicks harder than a Boxaroo!'] },
       { id: 'eastranger', x: 21, y: 17, dir: 'up', look: 'ranger', text: () => G.flags.badge1
         ? ['Ranger: The Saltbush Trail runs east along the coast to Coral Cove. Safe travels!']
         : ['Ranger: The coast road east is for badge holders only. Rockfalls, Snare Gang... it\'s rough out there.'] }
@@ -362,41 +362,42 @@ const MAPS = {
     warps: [{ x: 4, y: 6, to: 'galah', tx: 5, ty: 15, dir: 'down' }],
     npcs: [{ id: 'gnan', x: 6, y: 3, dir: 'left', look: 'oldlady', talk: async () => {
       if (!G.flags.giftGH) {
-        await say('Nan: Off to face Corella? You\'ll want something stronger than a Gum Tonic.');
+        await say('Nan: Off to face Myrtle? You\'ll want something stronger than a Gum Tonic.');
         G.flags.giftGH = true; addItem('super', 2); await Sound.jingle('j_item'); await say('{P} got 2 Super Tonics!');
-      } else await say('Nan: Corella\'s my granddaughter, you know. Don\'t tell her I helped you!');
+      } else await say('Nan: Myrtle\'s my granddaughter, you know. Don\'t tell her I helped you!');
     } }]
   },
   lodge: {
-    name: 'Galah Heights Lodge', indoor: true, music: 'lodge', bg: 'lodge',
+    // Lodge 1 is the Bush Lodge: timber floor, rows of potted scrub, and a scrubby green battle backdrop
+    name: 'Galah Heights Lodge', indoor: true, music: 'lodge', bg: 'scrub',
     rows: [
       'wwwWwwwWwww',
-      'XggggGggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'XgggggggggX',
-      'ggggggggggg',
-      'gGgggggggGg',
-      'ggggggggggg',
-      'gggggMggggg'
+      'p____p____p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      'p_________p',
+      '___________',
+      '_p_______p_',
+      '___________',
+      '_____M_____'
     ],
     warps: [{ x: 5, y: 15, to: 'galah', tx: 17, ty: 8, dir: 'down' }],
     npcs: [
-      { id: 'corella', x: 5, y: 2, dir: 'down', look: 'corella', talk: () => corellaTalk() },
+      { id: 'myrtle', x: 5, y: 2, dir: 'down', look: 'myrtle', talk: () => myrtleTalk() },
       { id: 'pip', x: 2, y: 10, dir: 'right', look: 'gymA', trainer: 'g1', sight: 7 },
       { id: 'tess', x: 8, y: 6, dir: 'left', look: 'gymB', trainer: 'g2', sight: 7 },
       { id: 'guide', x: 7, y: 14, dir: 'left', look: 'guide', text: () => G.flags.badge1
-        ? ['Guide: You did it! That Bound Badge looks good on you, champ.']
-        : ['Guide: G\'day, challenger! Corella\'s Sky Wildlings are fast and they hit hard.', 'Guide: Volt moves shock them out of the sky. Bush and Brawl Wildlings will struggle in here.'] }
+        ? ['Guide: You did it! That Leaf Badge looks good on you, champ.']
+        : ['Guide: G\'day, challenger! Myrtle\'s Bush Wildlings are tough, and they drain your health to patch up their own.', 'Guide: Blaze, Sky and Venom moves cut right through them. Reef and Earth Wildlings will struggle in here.'] }
     ],
-    interact: { '1,13': () => say('A statue of a Swooplet. A plaque reads: CORELLA, LODGE LEADER.'), '9,13': () => say('A statue of a Swooplet. A plaque reads: CORELLA, LODGE LEADER.'), '5,1': () => say('A great Magswoop statue, wings spread wide.') }
+    interact: { '1,13': () => say('A potted saltbush. A little plaque reads: MYRTLE, LODGE LEADER.'), '9,13': () => say('A potted saltbush. A little plaque reads: MYRTLE, LODGE LEADER.'), '5,1': () => say('An old wattle in a great clay pot, covered in golden blossom.') }
   }
 };
 
@@ -432,8 +433,9 @@ async function labIntro() {
   G.flags.labIntro = true;
   await wait(12);
   const j = World.ent('jarrah'), b = World.ent('banksia');
-  await say('Banksia: There you are, {P}! Jarrah\'s been here since sunrise.');
-  if (j) { j.dir = 'down'; await say('Jarrah: Took your time! I\'ve been waiting forever.'); j.dir = 'left'; }
+  await say('Banksia: There you are, {P}! Jarrah\'s been here since sunrise. Come on over!');
+  await walkPlayerTo(5, 5, 'up');    // up to the starter table, across from Banksia
+  if (j) { faceTo(j, World.player); await say('Jarrah: Took your time! I\'ve been waiting forever.'); }
   await say('Banksia: Right then. On the table are three young Wildlings raised here at the Sanctuary.');
   await say('Banksia: Koalip the Bush type, Frillit the Blaze type, and Platypup the Reef type.');
   await say('Banksia: {P}, you go first. Have a look and choose your partner.');
@@ -483,7 +485,7 @@ async function pickStarter(sp) {
   await say('Banksia: A Wildling full of Grit is fired up and hits harder. A winded one hits softer, so don\'t run it ragged!');
   addItem('tea', 2); await say('{P} received 2 Billy Teas!');
   await say('Banksia: Your first real test is at Galah Heights, past Billabong Bend and Ironbark Woods.');
-  await say('Banksia: Leader Corella runs the Lodge there. Earn her Bound Badge, then the badges of the two Lodges beyond, and you\'ll be a fully certified ranger!');
+  await say('Banksia: Leader Myrtle runs the Lodge there. Earn her Leaf Badge, then the badges of the two Lodges beyond, and you\'ll be a fully certified ranger!');
   j.dir = 'left';
   await say(res === 'win' ? 'Jarrah: I\'ll get that badge before you, just watch. See ya, slowpoke!' : 'Jarrah: That badge is mine! Try to keep up, slowpoke!');
   await walkPath(j, ['down', 'down', 'down', 'left', 'left', 'left', 'down'], 2);
@@ -547,31 +549,31 @@ async function rival2Event() {
   await walkTo(j, p.x, p.y - 1, 1, true);
   j.dir = 'down'; p.dir = 'up';
   await say('Jarrah: {P}! You made it through Ironbark Woods too, eh?');
-  await say('Jarrah: Before you go anywhere near Corella, you\'ve gotta get past me!');
+  await say('Jarrah: Before you go anywhere near Myrtle, you\'ve gotta get past me!');
   const res = await startBattle({ trainer: 'rival2' });
   if (res !== 'win') return;
   G.flags.rival2 = true;
-  await say('Jarrah: Fine, fine. You\'re not bad. But Corella is tough. She sent me packing this morning.');
-  await say('Jarrah: Sky Wildlings dodge everything... Try Volt moves. Or just get lucky like you always do!');
+  await say('Jarrah: Fine, fine. You\'re not bad. But Myrtle is tough. She sent me packing this morning.');
+  await say('Jarrah: Her Bush Wildlings just soak up water moves... Try fire, or something with wings. Or just get lucky like you always do!');
   await say('Jarrah: I\'m heading back to train in the woods. Next time, I win. See ya!');
   const side = p.x >= 11 ? 'left' : 'right';
   await walkPath(j, [side, 'down', 'down', 'down', 'down', 'down'], 2);
   World.removeEnt('jarrah2');
 }
 
-async function corellaTalk() {
-  if (G.flags.badge1) { await say('Corella: You\'ve got the sky in your heart, {P}. Keep soaring!'); return; }
-  await say('Corella: Welcome to the Galah Heights Lodge! I\'m Corella, Leader of the Lodge.');
-  await say('Corella: My Sky Wildlings ride the hot winds off the red cliffs. Swooping is in their blood!');
-  await say('Corella: Show me you can keep your feet on the ground when the sky comes at you!');
+async function myrtleTalk() {
+  if (G.flags.badge1) { await say('Myrtle: May the bush always shelter you, {P}.'); return; }
+  await say('Myrtle: Welcome to the Galah Heights Lodge! I\'m Myrtle, Leader of the Lodge.');
+  await say('Myrtle: Out here the scrub has to be tough. My Bush Wildlings put their roots down deep in the red dirt and never let go.');
+  await say('Myrtle: Show me your roots run deep!');
   const res = await startBattle({ trainer: 'leader' });
   if (res !== 'win') return;
   G.flags.badge1 = true; G.trainers.leader = true;
-  await say('Corella: You and your Wildlings move as one. That\'s what a ranger needs.');
+  await say('Myrtle: You and your Wildlings move as one. That\'s what a ranger needs.');
   await Sound.jingle('j_badge');
-  await say('{P} received the Bound Badge!');
-  await say('Corella: The Bound Badge shows that you and your Wildlings are truly bound together.');
-  await say('Corella: That\'s one Lodge badge down. Two more and you\'ll be a fully certified ranger!');
+  await say('{P} received the Leaf Badge!');
+  await say('Myrtle: The Leaf Badge. Roots and branches, bound together, just like you and your Wildlings.');
+  await say('Myrtle: That\'s one Lodge badge down. Two more and you\'ll be a fully certified ranger!');
   await badge1Radio();
 }
 
@@ -579,7 +581,7 @@ async function badge1Radio() {
   await wait(30);
   sfx('radio'); await wait(40);
   await say('Bzzt... Your Field Radio crackles to life!');
-  await say('Banksia: {P}! Corella just told me the news. Your very first Lodge badge. I\'m so proud!');
+  await say('Banksia: {P}! Myrtle just told me the news. Your very first Lodge badge. I\'m so proud!');
   await say('Banksia: But there\'s trouble. The Snare Gang has been spotted at Coral Cove on the coast, trapping Wildlings by the dozen.');
   await say('Banksia: Take the Saltbush Trail east out of Galah Heights. Leader Marlin at Coral Cove could use a hand.');
 }
@@ -913,7 +915,7 @@ async function pierAdmin() {
   await fadeIn(16);
   await say('The Snare Gang scrambled into a dinghy and rowed away! The trapped Pipguins slip out of the nets.');
   if (m) {
-    faceTo(m, p); faceTo(p, m);
+    await emote(m); await approach(m);
     await say('Marlin: Mate, that was incredible! You set every one of those Pipguins free.');
     await say('Marlin: I\'m Marlin, Leader of the Tide Lodge. Come and see me there and we\'ll have a proper battle!');
     await fadeOut(12); World.removeEnt('marlinP'); await fadeIn(12);
@@ -940,6 +942,7 @@ async function rival3Event() {
   faceTo(j, p); faceTo(p, j);
   await say('Jarrah: {P}! I\'ve been tracking the Snare Gang across the desert.');
   await say('Jarrah: Their boss is called Crake. He\'s after the opal fields at Opal Ridge, and every Wildling that lives there.');
+  await say('Jarrah: And meet my new mate! A Snapling I found sunning itself on a creek bank. The old rangers reckon its kind grows into something huge.');
   await say('Jarrah: But first... I\'ve been training non-stop. Let\'s see who\'s stronger now!');
   const res = await startBattle({ trainer: 'rival3' });
   if (res !== 'win') return;
