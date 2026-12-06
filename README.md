@@ -23,10 +23,14 @@ Phones and tablets get on-screen buttons.
 
 ## What's in the game
 
-- 205 Wildlings in 11 types, with 24 three-stage evolution lines and seven rare pseudo-legendary lines. Every Wildling has its own ability, and the Field Journal follows a fixed regional order.
+- 206 Wildlings in 12 types, with 27 three-stage evolution lines and eight rare pseudo-legendary lines. Every Wildling has its own ability, and the Field Journal follows a fixed regional order.
+- **Apex**, the twelfth type, for the giants of prehistoric Australia, such as Thylarion, Megalasaur, Cassoraptor and the horned turtle line (Hornlet, Clubshell and Tortitan). Every Apex final has a second type of its own. Apex is weak to Apex and Frost, and resists Blaze, Reef, Bush and Volt.
+- Every Wildling is drawn standing in a little scene of its own: grass, branches, water, snow or red sand.
 - **Grit**: a small energy pool that moves spend instead of PP. Breathers, Brace, Dig Deep and All-In moves are all ways to manage it.
 - Magic and Warding stats alongside Attack and Defence.
 - Eight Lodges, story events between every town, side trails with puzzles, dungeons, and ranger tools for backtracking.
+- Towns with a shape and a district of their own: a creek park, a surf club, a noodling field, monsoon markets, mangrove boardwalks, a fire brigade and the docks. Jacaranda City spreads over the river to a university and night market, with suburbs to the south.
+- Items for every stage of the trip: tonics up to the Kakadu Tonic, Rousing Salts to revive a fainted Wildling, Citronella Spray to keep weaker wild ones away, and Bond, Swift and Opal Charms.
 - A region map (**MAP** in the menu): an atlas of the Southern Reach with red markers for cities, yellow for towns and purple for landmarks. Steer the ring over it with the arrow keys, or tap a marker, to see what's there.
 - The **Sky Whistle**, from Leader Corella with the Wing Badge. Choose **FLY** in the menu anywhere outdoors to fly to a town you've already visited, landing outside its Ranger Station. It can't reach you in caves or buildings, and at key story moments it only flies you close by.
 - A Snare Gang story that crosses the Great Divide three times and ends on Divide Peak, where Crake chains the three Keepers of the seasons to wake a legend.
