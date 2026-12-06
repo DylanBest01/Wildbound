@@ -94,7 +94,7 @@ ART.thylarion = (p) => {
 };
 TRAINERS.crake3 = { cls: 'Ex-Boss', name: 'Crake', look: 'boss', money: 250, leader: true, music: 'crake', items: ['super', 'super'],
   // his last stand: six, all fully grown, with a snared giant (Scoriath) and Funnelord, his pseudo-legendary, in front
-  team: [['stingulus', 51], ['gibberfang', 52], ['nightgnash', 52], ['moonhowl', 53], ['scoriath', 53], ['funnelord', 55, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
+  team: [['stingulus', 50], ['gibberfang', 51], ['nightgnash', 51], ['moonhowl', 52], ['scoriath', 52], ['funnelord', 54, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
   win: 'Crake: No... not now... not when I\'m this close!' };
 
 MAPS.gorge = {
@@ -289,7 +289,7 @@ async function thylarionTalk() {
     Game.scene = prev; Sound.play(MAPS[World.id].music);
     await fadeIn(30);
     if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
-    else await say('One journey is left: the Ranger Council waits on Ranger\'s Summit, high in the Snowy Mountains. Beat them all to become Champion!');
+    else await say('One journey is left: take the Alpine Way west of Harbour Heights up into the Snowy Mountains. The Ranger Council waits on Ranger\'s Summit. Beat them all to become Champion!');
   } else if (res === 'win') {
     await say('The Thylarion staggers back into the shadows of its den... but you can still feel its eyes on you. It is waiting for you to try again.');
   } else if (res === 'run') {

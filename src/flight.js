@@ -85,7 +85,10 @@ class FlyMapUI {
     const all = REACH_PLACES.filter(pl => !pl.post || this.post);
     this.here = all[placeOfMap(all, World.id)] || null;
     this.only = only;
-    this.towns = all.filter(pl => { const k = flyKey(pl); return k && flyVisited()[k] && flySpot(k); });
+    // a town whose arrival event is still waiting (it plays as you walk in) can't be flown to,
+    // or landing north of it would skip the story
+    const pending = { mangrove: () => !G.flags.rival4, cinder: () => !G.flags.dusk2 };
+    this.towns = all.filter(pl => { const k = flyKey(pl); return k && flyVisited()[k] && flySpot(k) && !(pending[k] && pending[k]()); });
     // the ring moves freely and picks up the visited towns; it starts on the town you're nearest
     const spots = this.towns.map(placePos);
     this.cur = new ReachPointer(spots, spots[Math.max(0, this.towns.findIndex(pl => flyKey(pl) === start))]);

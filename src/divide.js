@@ -240,9 +240,9 @@ const mural = (text) => () => say(text);
     signs: { '3,6': 'SALT LAKE TRACK\nEast: Dry Lake\nWest: Gibber Track' },
     items: [{ id: 'a', x: 34, y: 1, item: 'super', n: 1 }, { id: 'b', x: 7, y: 13, item: 'swift', n: 2 }, { id: 'c', x: 18, y: 7, item: 'tea', n: 1 }],
     npcs: trailTrainers('sl', [
-      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['numblet', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
+      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['faerguin', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
       [18, 5, 'down', 3, 'Salt Miner', 'Ruth', 'miner', [['dustling', 26], ['mindle', 26]], 'Ruth: Hands off my salt! ...Oh, you only want a battle. Fair enough!', 'Ruth: Rubbed salt in the wound.', 'Ruth: See the little lights drifting over the lake at night? Don\'t follow them. Trust me.'],
-      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['cogwind', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
+      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['tinkit', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
     ])
   });
 }
@@ -519,7 +519,7 @@ const mural = (text) => () => say(text);
     npcs: trailTrainers('es', [
       [7, 15, 'left', 1, 'Hiker', 'Moe', 'hiker', [['cassowlet', 35], ['coilet', 35]], 'Moe: All downhill from here! Great for the knees. Terrible for battles. Let\'s fix that!', 'Moe: Rolled downhill.', 'Moe: From up here you can see right across the mangroves to the sea.'],
       [17, 25, 'right', 1, 'Jillaroo', 'Tess', 'jillaroo', [['kookit', 35], ['fronglet', 35], ['glintle', 36]], 'Tess: The escarpment\'s steep, but my team is steeper!', 'Tess: Over the edge.', 'Tess: That scarp back there? You can hop down it, but you\'ll never climb back up.'],
-      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['numbskate', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
+      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['swanoir', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
     ])
   });
 }

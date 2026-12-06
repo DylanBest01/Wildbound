@@ -273,7 +273,7 @@ const COUNCIL = [
     won: ['Vesper: Pearl awaits you in the next chamber. Do bring a towel.'],
     after: 'Vesper: Every great story needs a next chapter. Yours is through that door.' },
   { id: 'pearl', name: 'Pearl', look: 'pearl', floor: 'q', pillar: 'A', bg: 'tide', title: 'Councillor of the Reef',
-    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('numbskate', 56 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
+    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('octavenom', 56 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
     intro: ['Pearl: G\'day! I\'m Pearl, Councillor of the Reef. I spend more time underwater than on dry land!', 'Pearl: The reef is the most beautiful place in the Reach, and the most dangerous.', 'Pearl: Let\'s dive in!'],
     rematch: ['Pearl: Champion! The swell\'s up today. Paddle out with me!'],
     win: 'Pearl: Wow! Swept clean away.',
@@ -293,7 +293,7 @@ COUNCIL.forEach(C => {
 // the last battle of the story, and the hardest: the highest levels in the game and every Wildling fully grown.
 // His Dinglet from the Saltbush Trail is a Moonhowl now; Aquilarch (his pseudo-legendary) leads the way home
 TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 250, leader: true, music: 'champion', items: ['super', 'super', 'super', 'super'],
-  team: () => { const b = rematch(); return [mv('starmaw', 58 + b), mv('thylaspectre', 59 + b), mv('australis', 59 + b), mv('moonhowl', 60 + b), mv('megalanox', 60 + b), mv('aquilarch', 62 + b)]; },
+  team: () => { const b = rematch(); return [mv('starmaw', 57 + b), mv('thylaspectre', 58 + b), mv('australis', 58 + b), mv('moonhowl', 59 + b), mv('megalanox', 59 + b), mv('aquilarch', 61 + b)]; },
   win: 'Kestrel: ...That\'s it. That\'s the one.' };
 TRAINERS.rival5 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 90, items: ['super'],
   team: () => [['grinokka', 50], ['voltglider', 50], [jarrahSixth(), 51], [evolvedFor(jarrahPseudo(), 51), 51], [evolvedFor(jarrahMate(), 51), 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
@@ -396,13 +396,19 @@ async function championTalk() {
   } else {
     await say('Kestrel: Still the Champion. I\'d expect nothing less.');
   }
-  // becoming Champion ends Chapter 3 and the game, unless the Thylarion is still waiting
-  // in Ancient Gorge: then its screen gets THE END instead
+  // becoming Champion ends Chapter 3 and the game. The Thylarion always comes first now (the
+  // Snowy Mountains only open once it's caught); the check stays for saves from before that
   const last = first && !!G.flags.thylarion;
   await hallOfFame(last);
   World.removeEnt('banksiaH'); World.removeEnt('jarrahH');
   await warpTo('summit', 11, 7, 'down');
   await say(first ? 'Ranger: Champion {P}! The whole Reach is talking about you. Come back and defend your title any time!' : 'Ranger: Another win for the Champion!');
+  if (first) {
+    // the post-game legend
+    sfx('radio'); await wait(30);
+    await say('Bzzt... Your Field Radio crackles. It\'s Mum!');
+    await say('Mum: Champion! I always knew it, love. Now, folk at Billabong Bend keep hearing something huge booming in the billabong at night. Pop home and have a look when you can!');
+  }
   if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
   else if (first) await say(G.flags.gorgeCrake ? 'Far away past the Red Centre, the Thylarion is still waiting for you in Ancient Gorge.'
     : 'One journey is left: Crake is still loose, and he\'s heading for Ancient Gorge and the Thylarion. Take the Red Centre Track north of Harbour Heights!');
@@ -500,5 +506,5 @@ buildExtraRoute({ id: 'summittrack', name: 'Summit Track', theme: 'snow', bg: 's
   beat: { flag: 'rival5', run: () => rival5Event() } });
 
 // small touches: Kestrel's look and lines elsewhere in the Reach
-if (TRAINERS.r10c) Object.assign(TRAINERS.r10c, { look: 'kestrel', post: 'Kestrel: When you\'re ready for a real test, climb the Snowy Mountains. I\'ll be waiting at the top.' });
+if (TRAINERS.r10c) Object.assign(TRAINERS.r10c, { look: 'kestrel', post: 'Kestrel: Stop Crake and see to the Thylarion first. Then climb the Snowy Mountains. I\'ll be waiting at the top.' });
 for (const m of Object.values(MAPS)) for (const n of m.npcs || []) if (n.trainer === 'r10c') n.look = 'kestrel';

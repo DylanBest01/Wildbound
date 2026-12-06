@@ -230,7 +230,7 @@ const caveMap = (o) => Object.assign({ music: 'cave', cave: true, border: '^', c
       { id: 'lguide', x: 19, y: 11, dir: 'left', look: 'chaser', text: ['Fire Ranger: Careful! These tubes were carved by flowing lava, and some of it\'s still flowing.', 'Fire Ranger: See that boulder in the narrow gap? Give it a shove. If you get a boulder stuck, just leave the cave and come back. They always roll back into place.'] },
       ...caveTrainers('lv', [
         [16, 10, 'left', 5, 'Geologist', 'Dr Ferris', 'prospector', [['thornit', 38], ['geckopal', 38], ['relicub', 39]], 'Dr Ferris: Fascinating basalt! Oh, and a fascinating challenger!', 'Dr Ferris: Igneous... ignominious.', 'Dr Ferris: Push a boulder into the lava and it cools into solid rock. Very handy.'],
-        [5, 3, 'right', 6, 'Miner', 'Coaly', 'miner', [['beardlet', 39], ['spikidna', 39], ['goanlet', 40]], 'Coaly: Made it across the lava? Then you can handle me!', 'Coaly: Mined out.', 'Coaly: Cinder Plains is straight up the tube. Mind the heat.']
+        [5, 3, 'right', 6, 'Miner', 'Coaly', 'miner', [['pyromander', 39], ['spikidna', 39], ['goanlet', 40]], 'Coaly: Made it across the lava? Then you can handle me!', 'Coaly: Mined out.', 'Coaly: Cinder Plains is straight up the tube. Mind the heat.']
       ])
     ]
   });

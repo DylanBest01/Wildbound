@@ -283,7 +283,7 @@ const EXTRA_ROUTES = [
     } } },
 
   { id: 'tidalcreek', name: 'Tidal Creek', theme: 'swamp', bg: 'swamp', music: 'forest', seed: 707, lv: [33, 36], from: 'route7', to: 'mangrove',
-    extras: ['gumshade', 'numblet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
+    extras: ['gumshade', 'raylet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
     trainers: [
       { cls: 'Angler', name: 'Barry', look: 'angler', before: 'Barry: Mud crabs, mud flats, mud everywhere! Let\'s battle!', win: 'Barry: Stuck in the mud.', post: 'Barry: Saw someone in a dark coat sneaking along the creek earlier. Shifty sort.' },
       { cls: 'Swamp Ranger', name: 'Fen', look: 'ranger', before: 'Fen: Rangers patrol this creek day and night. Let\'s see if you\'d make a good one.', win: 'Fen: You\'d make a fine ranger.', post: 'Fen: The Snare Gang has been quieter round here lately. Something\'s changed.' }

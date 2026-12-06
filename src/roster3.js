@@ -561,13 +561,14 @@ function moonhowlArt(p) {
    PSEUDO-LEGENDARY LINES (v80)
    Rare, slow-growing lines in the Platinum mould: they evolve later than the starters
    (at 30 and 50) and their stats add up to about 300, 420 and 600 (all six, Magic and
-   Warding included). The four new lines, plus a signature line each for Kestrel (the
+   Warding included). The new lines, plus a signature line each for Kestrel (the
    wedge-tailed eagle), Crake (the funnel-web spider; the kangaroo line was his until 07/12/2026 and is a
-   normal line again) and Jarrah (the crocodile).
+   normal line again) and Jarrah (the crocodile). The storm cloud line (Hectorus) stepped down to a normal
+   line on 07/12/2026 to cut the Sky pseudo-legendaries; the clockwork Dynamech line (newlines.js) took its place.
    This runs before routes.js and dungeons.js work out trainer teams with evolvedFor.
    ========================================================= */
 const PSEUDO_LINES = [
-  ['kindlet', 'smoulderkite', 'firebrand'], ['cumulet', 'stormbank', 'hectorus'], ['yowlet', 'yowlurk', 'yowrath'],
+  ['kindlet', 'smoulderkite', 'firebrand'], ['yowlet', 'yowlurk', 'yowrath'],
   ['glintseed', 'starstride', 'skywarden'], ['wedgling', 'wedgetalon', 'aquilarch'], ['redbit', 'redfang', 'funnelord'],
   ['snapling', 'saltjaw', 'crocodread']
 ];
@@ -599,3 +600,5 @@ for (const line of PSEUDO_LINES) line.forEach((id, i) => {
   sp.base = Object.assign({}, PSEUDO_BASE[id]); sp.catch = 45; sp.xp = [60, 145, 270][i]; sp.pseudo = true;
   if (i < 2) sp.evo = [i ? 50 : 30, line[i + 1]];
 });
+// the storm cloud line keeps its six-stat shape, but grows and catches like a normal line (18 and 38)
+for (const id of ['cumulet', 'stormbank', 'hectorus']) if (SPECIES[id]) SPECIES[id].base = Object.assign({}, PSEUDO_BASE[id]);

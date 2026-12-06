@@ -429,7 +429,7 @@ async function storyFerris() {
     npcs: [
       { id: 'ferris', x: 17, y: 8, dir: 'down', look: 'prospector', talk: () => storyFerris() },
       ...trailTrainers('bs', [
-        [14, 16, 'left', 3, 'Geologist', 'Rhonda', 'prospector', [['termound', 41], ['goldig', 41], ['billet', 42]], 'Rhonda: Careful! This slope is younger than you are. Let\'s battle on it!', 'Rhonda: Eroded.', 'Rhonda: Boulders cool lava into solid rock. Two in a row will bridge the flow.'],
+        [14, 16, 'left', 3, 'Geologist', 'Rhonda', 'prospector', [['crackerjaw', 41], ['goldig', 41], ['billet', 42]], 'Rhonda: Careful! This slope is younger than you are. Let\'s battle on it!', 'Rhonda: Eroded.', 'Rhonda: Boulders cool lava into solid rock. Two in a row will bridge the flow.'],
         [8, 1, 'down', 2, 'Fire Spotter', 'Cinda', 'chaser', [['kindlet', 42], ['auralet', 42], ['termound', 43]], 'Cinda: Spotted you! Up here you can see every fire for miles.', 'Cinda: Smoked out.', 'Cinda: The rope climb down to the middle terrace is the quickest way to Dr Ferris\'s camp.']
       ])
     ]

@@ -235,8 +235,8 @@ addEnc('route4', [{ sp: 'geckopal', min: 18, max: 21, p: 9 }, { sp: 'rangling', 
 
 /* =========================================================
    SPIRIT LEGEND: the Bunyawl of Billabong Bend
-   A booming spirit of the billabong. It surfaces once the Snare Gang is
-   gone, and can be battled from the bank.
+   A booming spirit of the billabong. It surfaces once you're Champion (the
+   post-game legend), and can be battled from the bank.
    ========================================================= */
 addSpecies([
   ['bunyawl', { name: 'Bunyawl', types: ['Spirit', 'Reef'], base: { hp: 112, atk: 108, def: 104, spd: 84 }, art: ['bunyip', 0], catch: 3, xp: 300, mystic: '#7af0d8', legendary: true,
@@ -270,7 +270,7 @@ async function bunyawlTalk() {
   await say('The billabong goes deathly still. Then a great shape rises from the water, eyes glowing like green lanterns...');
   cry('bunyawl'); Game.shake = 16; await wait(30);
   await say('BOOOOM! The Bunyawl\'s call rolls across Billabong Bend!');
-  const res = await startBattle({ wild: makeMon('bunyawl', 50), music: 'legend', bg: 'swamp' });
+  const res = await startBattle({ wild: makeMon('bunyawl', 62), music: 'legend', bg: 'swamp' });
   if (res === 'caught') {
     G.flags.bunyawl = true; World.removeEnt('bunyawl');
     await say('The water settles. Billabong Bend is quiet again, and the spirit of the billabong is travelling with you now.');
@@ -282,11 +282,12 @@ async function bunyawlTalk() {
 }
 (function bunyawlLair() {
   const B = MAPS.billabong;
-  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.crakeFinal && G.flags.badge8 && !G.flags.bunyawl, talk: () => bunyawlTalk() });
+  // a post-game legend: it surfaces once you're Champion (Mum rings about it after the Hall of Fame)
+  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.champion && !G.flags.bunyawl, talk: () => bunyawlTalk() });
   const lady = B.npcs.find(n => n.id === 'pondlady');
   if (lady) {
     const old = lady.text;
-    lady.text = () => !(G.flags.crakeFinal && G.flags.badge8) ? old
+    lady.text = () => !G.flags.champion ? old
       : G.flags.bunyawl ? ['The booming has stopped. I almost miss it. Almost.']
         : ['Something huge has been booming in the billabong at night. The old folk say it\'s the Bunyawl, the spirit of the water.', 'If you\'re brave, stand on the bank and see what comes up.'];
   }

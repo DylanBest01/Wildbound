@@ -240,14 +240,14 @@ const STARTERS = ['koalip', 'frillit', 'platypup'];
 const COUNTER = { koalip: 'frillit', frillit: 'platypup', platypup: 'koalip' };
 // Jarrah's team is rounded out around the starter he took, so he never doubles up on its type. His 'new mate' is a
 // different Apex line for each starter: Yowlet (Yowraith) with Koalip, Snapling (Crocodread) with Frillit, Hornlet
-// (Tortitan) with Platypup. From his fourth battle he also has a pseudo-legendary: Pyrequoll with Koalip, Hectorus
-// with Frillit, Skywarden with Platypup. (Kestrel's is Aquilarch and Crake's is Boomeroo.)
+// (Tortitan) with Platypup. From his fourth battle he also has a pseudo-legendary: Pyrequoll with Koalip, Dynamech
+// with Frillit, Skywarden with Platypup. (Kestrel's is Aquilarch and Crake's is Funnelord.)
 const jarrahMate = () => ({ koalip: 'yowlet', frillit: 'snapling', platypup: 'hornlet' })[G.rivalStarter] || 'snapling';
 // where he says he found it
 const jarrahMateFound = () => ({ yowlet: 'hiding in a hollow log up in the ranges', snapling: 'sunning itself on a creek bank', hornlet: 'plodding along a dry creek bed' })[jarrahMate()] || 'out in the bush';
 // his sixth for the last battle fills the types the rest of his team lacks
 const jarrahSixth = () => ({ koalip: 'barrascald', frillit: 'bergalith', platypup: 'pyroxanth' })[G.rivalStarter] || 'bergalith';
-const jarrahPseudo = () => ({ koalip: 'ashkit', frillit: 'cumulet', platypup: 'glintseed' })[G.rivalStarter] || 'cumulet';
+const jarrahPseudo = () => ({ koalip: 'ashkit', frillit: 'tinkit', platypup: 'glintseed' })[G.rivalStarter] || 'tinkit';
 
 const ITEMS = {
   charm: { name: 'Bond Charm', price: 200, kind: 'charm', bonus: 1, desc: 'Throw it at a weakened wild Wildling to bond with it. Works best on a tired one.' },
@@ -333,7 +333,7 @@ const TRAINERS = {
     post: 'Doug: Opal Ridge is just north. Leader Jasper knows every tunnel under it.' },
   rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], [jarrahMate(), 22], [SPECIES[G.rivalStarter].evo[1], 24]],
     win: 'Jarrah: You\'re seriously good now. Annoyingly good.' },
-  o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['spikidna', 21], ['echidrill', 22]],
+  o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['geodling', 21], ['echidrill', 22]],
     before: 'Clem: Mind your head in here, the ceiling bites!', win: 'Clem: Struck out!',
     post: 'Clem: Jasper\'s Thornmoloch is older than this whole town.' },
   o2: { cls: 'Gem Hunter', name: 'Mai', look: 'gemhunter', money: 28, sight: 10, team: [['thornit', 21], ['echidrill', 22]],

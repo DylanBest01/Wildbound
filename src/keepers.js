@@ -8,8 +8,8 @@
      Ashbloom   the Burn  Blaze/Bush    a small possum whose banksia-cone crown opens in fire
    Each answers to a stone from its own country. Crake wants all three, because the
    Old Telling says that when the Three sing as one, the sleeper under the Divide wakes.
-   They are glimpsed in the story (Billabong Lagoon, Dry Lake) and can be caught after
-   the League. Loaded before magic.js and encounters.js, so Magic, Warding and the
+   They are glimpsed in the story (Billabong Lagoon, Dry Lake), and after the eighth badge
+   each must test you before the Red Centre Track to Ancient Gorge opens (climax.js). Loaded before magic.js and encounters.js, so Magic, Warding and the
    journal order apply to them like any other species.
    ========================================================= */
 Object.assign(MOVES, {

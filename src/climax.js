@@ -280,7 +280,7 @@ async function peakClimax() {
       ...trailTrainers('bc', [
         [9, 35, 'left', 3, 'Fire Ranger', 'Kerry', 'chaser', [['billyblaze', 40], ['torchgrass', 40]], 'Kerry: This whole hillside burnt last summer. Look how fast it\'s coming back! Battle?', 'Kerry: Burnt out.', 'Kerry: Grass trees flower straight after a fire. Give it a month and this slope will be gold.'],
         [4, 26, 'right', 3, 'Bushwalker', 'Rhys', 'hiker2', [['thornphasm', 40], ['dronewood', 41]], 'Rhys: Mind the ash, it gets into everything. Even battles!', 'Rhys: Smoked.', 'Rhys: Termites hollow out the old trees. After a fire, the wind makes them hum like didgeridoos.'],
-        [17, 28, 'left', 3, 'Botanist', 'Hazel', 'botanist', [['dronewood', 41], ['torchgrass', 42]], 'Hazel: Some seeds only open in a fire. Isn\'t that wonderful? Let\'s battle!', 'Hazel: Gone to seed.', 'Hazel: Banksia cones crack open in the heat. The old rangers said a Keeper of fire looks after that.'],
+        [17, 28, 'left', 3, 'Botanist', 'Hazel', 'botanist', [['glacimanita', 41], ['torchgrass', 42]], 'Hazel: Some seeds only open in a fire. Isn\'t that wonderful? Let\'s battle!', 'Hazel: Gone to seed.', 'Hazel: Banksia cones crack open in the heat. The old rangers said a Keeper of fire looks after that.'],
         [8, 6, 'down', 4, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 40], ['fiercoil', 41]], 'Grunt: The boss wants to know where that ranger\'s stake goes. Scram!', 'Grunt: Scorched.', 'Grunt: There\'s an old crater up the ridge. Something lives up there that the boss wants very, very badly.']
       ]),
       { id: 'bcRanger', x: 15, y: 23, dir: 'right', look: 'ranger', text: () => G.flags.raidAsh
@@ -328,7 +328,7 @@ async function peakClimax() {
     npcs: [
       ...trailTrainers('sb', [
         [9, 4, 'down', 3, 'Surfer', 'Shaz', 'surfer', [['frondrake', 44], ['coralback', 44]], 'Shaz: Surf\'s flat today. Wanna battle instead?', 'Shaz: Dumped!', 'Shaz: I found my Frondrake as a tiny Driftlet in a rock pool. Took forever to grow, but look at it now!'],
-        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['numbskate', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: A Numbskate will zap you right up the fishing line when it\'s cranky. Mine\'s always cranky.'],
+        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['breachorus', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: A Breachorus will zap you right up the fishing line when it\'s cranky. Mine\'s always cranky.'],
         [28, 5, 'down', 3, 'Birdwatcher', 'Lou', 'birder', [['swanoir', 45], ['tidemane', 45], ['coralback', 45]], 'Lou: Shh! There\'s a black swan on the water... Oh, never mind. Battle!', 'Lou: Flown off.', 'Lou: The gannets nest out on the point. The village is named after them.']
       ]),
       { id: 'sbComber', x: 31, y: 9, dir: 'left', look: 'oldlady', text: () => G.flags.raidAsh && !G.flags.gannetDock
@@ -363,7 +363,7 @@ async function peakClimax() {
       { id: 'gpKid', x: 16, y: 8, dir: 'down', look: 'kid', wander: true, text: ['Gannets dive into the sea from way up high, like arrows! I wanna learn to do that.'] },
       { id: 'gpOld', x: 6, y: 13, dir: 'right', look: 'oldlady', text: ['Harbour Heights is just up Lighthouse Road. Too big and too noisy, if you ask me.'] }
     ],
-    triggers: [{ x: 3, y: 10, w: 1, h: 2, cond: () => !!G.flags.raidAsh && !G.flags.gannetDock && !G.flags.crakeFinal, run: () => gannetDock() }]
+    triggers: [{ x: 3, y: 1, w: 1, h: 16, cond: () => !!G.flags.raidAsh && !G.flags.gannetDock && !G.flags.crakeFinal, run: () => gannetDock() }]
   });
   MAPS.stationGP = stationMap('gannet', 4, 7, LATE_STOCK, { look: 'surfer', text: ['I came for the surf and stayed for the fish and chips.'] });
   MAPS.gphouse = houseMap('gannet', 10, 7, { id: 'gpmara', look: 'oldlady', talk: giftTalk('giftGP',
@@ -415,7 +415,7 @@ async function peakClimax() {
     items: [{ id: 'a', x: 1, y: 38, item: 'tonic', n: 2 }, { id: 'b', x: 22, y: 1, item: 'super', n: 2 }, { id: 'c', x: 1, y: 23, item: 'swift', n: 2 }, { id: 'd', x: 22, y: 12, item: 'balm', n: 2 }],
     npcs: [
       ...trailTrainers('aw', [
-        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['tyrandart', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
+        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['blizzhare', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
         [15, 21, 'right', 3, 'Hiker', 'Gus', 'hiker', [['dreadrop', 46], ['thylaspectre', 47]], 'Gus: Watch the snow gums. Drop bears love a high branch.', 'Gus: Dropped.', 'Gus: Bogong moths fly all the way up here every summer. The Azurelles follow them.'],
         [16, 9, 'left', 4, 'Ace Ranger', 'Yara', 'ranger', [['azurelle', 47], ['grinokka', 47], ['dreadrop', 47]], 'Yara: Rocco left me to watch the road. Nobody said I couldn\'t battle!', 'Yara: Fair enough. Up you go.', 'Yara: The Peak Climb is three floors of ice. There\'s a ranger at the top who can patch up your team.']
       ]),
@@ -423,12 +423,10 @@ async function peakClimax() {
         [5, 8, 'down', 2, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 45], ['millstorm', 46]], 'Grunt: The Peak Climb is closed! By order of... um... the Snare Gang!', 'Grunt: Frozen out.', 'Grunt: The boss went up with the cages hours ago. You\'ll never catch him.'],
         [3, 11, 'up', 2, 'Snare Gang', 'Grunt', 'grunt', [['octavenom', 45], ['fiercoil', 46]], 'Grunt: Nobody goes up the mountain today!', 'Grunt: Brr. I hate the cold.', 'Grunt: Admin Raven is up at the top. Raven doesn\'t lose. Well. Hardly ever.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.crakeFinal })),
-      { id: 'awGuard', x: 13, y: 1, dir: 'down', look: 'ranger', text: () => G.flags.badge8
-        ? ['Ranger: The Snowy Mountains are just ahead, Grand Ranger. Rug up!']
-        : ['Ranger: Only Grand Rangers may go up into the Snowy Mountains. Come back with eight badges!'] }
+      { id: 'awGuard', x: 13, y: 1, dir: 'down', look: 'ranger', text: () => awGuardLine() }
     ],
-    triggers: [{ x: 11, y: 1, w: 2, h: 1, cond: () => !G.flags.badge8,
-      run: () => gateBlock('awGuard', 'Ranger: Sorry, only Grand Rangers may go up into the Snowy Mountains. Win your eighth badge first!', 'down') }]
+    triggers: [{ x: 11, y: 1, w: 2, h: 1, cond: () => !(G.flags.badge8 && snowyOpen()),
+      run: () => gateBlock('awGuard', awGuardLine()[0].replace('Ranger: ', 'Ranger: Sorry. '), 'down') }]
   });
 }
 {
@@ -570,8 +568,10 @@ applyEncTables();
       t.run = () => gateBlock('snowguard', 'Ranger: Sorry, the Alpine Way is closed. Snare Gang trucks have been tearing up and down it all week.', 'right');
     }
     if (t.x === 11 && t.y === 1) {
-      t.cond = () => !(G.flags.crakeFinal && G.flags.badge8);
-      t.run = () => gateBlock('harbourguard', 'Ranger: Sorry, the road north is only open to Grand Rangers.', 'down');
+      t.cond = () => !redCentreOpen();
+      t.run = () => gateBlock('harbourguard', postGame()
+        ? `Ranger: Sorry, nobody can get through that red dust storm. Banksia says only the Three can settle it. (${keepersAnswered()} of 3 Keepers)`
+        : 'Ranger: Sorry, the road north is only open to Grand Rangers.', 'down');
     }
   }
   const sg = H.npcs.find(n => n.id === 'snowguard');
@@ -579,7 +579,9 @@ applyEncTables();
     : alpineOpen() ? ['Ranger: The Alpine Way is open. Rocco and the rangers went up after the Gang\'s truck. Be careful up there!']
     : ['Ranger: The Alpine Way is closed. Snare Gang trucks have been tearing up and down it all week.'];
   const hg = H.npcs.find(n => n.id === 'harbourguard');
-  if (hg) { const old = hg.text; hg.text = () => G.flags.crakeFinal && G.flags.badge8 ? (typeof old === 'function' ? old() : old) : ['Ranger: The road north to the Red Centre is only open to Grand Rangers.']; }
+  if (hg) { const old = hg.text; hg.text = () => redCentreOpen() ? (typeof old === 'function' ? old() : old)
+    : postGame() ? ['Ranger: A red dust storm has swallowed the Red Centre Track. Crake ran straight into it, and nobody can follow.', `Ranger: Banksia says the Three can settle it. Visit them at Billabong Lagoon, Dry Lake and Ashen Heart. (${keepersAnswered()} of 3 so far)`]
+    : ['Ranger: The road north to the Red Centre is only open to Grand Rangers.']; }
   if (MAPS.route12.signs) MAPS.route12.signs['12,27'] = 'SNOWY MOUNTAINS\nSouth: Alpine Way';
 }
 
@@ -614,35 +616,65 @@ for (const [after, places] of [
 }
 
 /* =========================================================
-   POST-GAME: THE THREE AT HOME
+   CHAPTER 3: THE THREE AT HOME
    Once Crake is beaten on Divide Peak and you're a Grand Ranger, each Keeper waits at its
    own place: Monsoona over Billabong Lagoon, Arridune by the marker on Dry Lake and Ashbloom
-   on the Burn Stone's plinth in Ashen Heart. Knock one out and it comes back; bond with it
-   and it travels with you.
+   on the Burn Stone's plinth in Ashen Heart. Each one tests you: beat it or bond with it and it
+   has answered you (keeperCalm_*). When all three have answered, the red dust storm on the Red
+   Centre Track settles and the road to Ancient Gorge opens. The story is fixed from here: the
+   Three, then Crake and the Thylarion in the gorge, then the Snowy Mountains and the Council.
+   Knock a Keeper out and it comes back, so it can still be bonded with later.
    ========================================================= */
 const postGame = () => !!(G.flags.crakeFinal && G.flags.badge8);
+const KEEPERS = ['monsoona', 'arridune', 'ashbloom'];
+const keepersAnswered = () => KEEPERS.filter(sp => G.flags['keeper_' + sp] || G.flags['keeperCalm_' + sp]).length;
+// the Red Centre Track opens once all three have answered (or for saves already past the gorge)
+const redCentreOpen = () => !!(postGame() && (keepersAnswered() === 3 || G.flags.gorgeCrake || G.flags.thylarion || G.flags.champion));
+// the Snowy Mountains and the Council wait until the Thylarion is safe with you
+const snowyOpen = () => !!(G.flags.thylarion || G.flags.champion || G.flags.rival5);
+// the ranger at the foot of the Snowy Mountains
+function awGuardLine() {
+  if (!G.flags.badge8) return ['Ranger: Only Grand Rangers may go up into the Snowy Mountains. Come back with eight badges!'];
+  if (snowyOpen()) return ['Ranger: The Snowy Mountains are just ahead, Grand Ranger. Rug up!'];
+  if (G.flags.gorgeCrake) return ['Ranger: The Thylarion is still waiting for you in Ancient Gorge. Banksia wants it safe with a ranger before anyone goes up to the Council.'];
+  return ['Ranger: Banksia\'s orders: nobody goes up to the Council while Crake is loose. Settle the storm with the Three, then stop him at Ancient Gorge!'];
+}
 async function keeperTalk(sp, lvl, bg, intro, bonded) {
   for (const s of intro) await say(s);
   cry(sp); Game.shake = 12; await wait(30);
   const res = await startBattle({ wild: makeMon(sp, lvl), music: 'legend', bg });
+  const had = keepersAnswered();
   if (res === 'caught') { G.flags['keeper_' + sp] = true; World.removeEnt('pg_' + sp); await say(bonded); }
   else if (res === 'win') await say(`${SPECIES[sp].name} fades away... but the old rangers' tellings say a Keeper never leaves its place for long.`);
   else if (res === 'run') await say(`${SPECIES[sp].name} watches you go.`);
+  if (res !== 'caught' && res !== 'win') return;
+  G.flags['keeperCalm_' + sp] = true;
+  const n = keepersAnswered();
+  if (n === had) return;
+  if (n < 3) {
+    await say(`The Keeper has tested you and found you worthy. (${n} of 3)`);
+    await say(`Far to the north, the red dust storm over the Red Centre Track thins a little. ${n === 2 ? 'One Keeper is' : 'Two Keepers are'} still waiting for you.`);
+  } else {
+    Game.shake = 16; await wait(20);
+    await say('Three cries ring out across the Reach at once: rain, a hot wind, a crackle of fire.');
+    await say('Far to the north, the red dust storm over the Red Centre Track settles at last. The road to Ancient Gorge is open!');
+    await say('Head north from Harbour Heights and stop Crake before he reaches the Thylarion!');
+  }
 }
 MAPS.lagoon.npcs.push({ id: 'pg_monsoona', x: 12, y: 10, dir: 'down', mon: 'monsoona', cond: () => postGame() && !G.flags.keeper_monsoona,
   talk: () => keeperTalk('monsoona', 52, 'swamp', [
     'Rain begins to patter on the still water of the lagoon, though there isn\'t a cloud in the sky.',
-    'Monsoona stands in the shallows, its storm-cloud plumes dripping. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
+    'Monsoona stands in the shallows, its storm-cloud plumes dripping. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown.'],
   'Monsoona folds its plumes around you like the first cool rain of the Wet. The Keeper of the Wet is travelling with you now.') });
 MAPS.drylake.npcs.push({ id: 'pg_arridune', x: 14, y: 9, dir: 'left', mon: 'arridune', cond: () => postGame() && !G.flags.keeper_arridune,
   talk: () => keeperTalk('arridune', 52, 'dry', [
     'The heat haze over the salt thickens into a great armoured shape beside the old stone marker, its tail curled high.',
-    'Arridune raises the blazing sun in its tail. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
+    'Arridune raises the blazing sun in its tail. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown.'],
   'The heat haze settles over the salt. The Keeper of the Dry has chosen to walk with you.') });
 MAPS.ashenheart.npcs.push({ id: 'pg_ashbloom', x: 10, y: 7, dir: 'down', mon: 'ashbloom', cond: () => postGame() && !G.flags.keeper_ashbloom,
   talk: () => keeperTalk('ashbloom', 52, 'lava', [
     'A little ball of flame is dancing on the basalt plinth where the Burn Stone used to sit.',
-    'Ashbloom\'s banksia-cone crown cracks open and sparks spill out. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown!'],
+    'Ashbloom\'s banksia-cone crown cracks open and sparks spill out. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown!'],
   'Ashbloom curls up in your hands, warm as a campfire coal. The Keeper of the Burn is travelling with you now.') });
 // Kestrel only waits at Dry Lake until the climax; after that the Champion is back at the Council
 { const k = MAPS.drylake.npcs.find(n => n.id === 'kestrelDL'); if (k) { const c = k.cond; k.cond = () => (!c || c()) && !postGame(); } }

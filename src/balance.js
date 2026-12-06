@@ -4,12 +4,14 @@
    multiplied by the same amount, so the final form lands on its target total and the earlier
    stages keep their shape. (Totals are the six base stats added up.)
      starters' final forms      550   (were 498-512, below most other third stages)
-     ordinary third stages      unchanged (median about 536, a few up to about 607)
+     ordinary third stages      unchanged (median about 536), except Moonhowl and Australis, cut from 607 and 601 to 580
+                                so no ordinary line out-muscles the Apex lines
      Apex lines                 550-600: Crocodread, Yowraith and Tortitan 590 (were 600 as
                                 pseudo-legendaries); Aeonodon 560; the rest stay 551-568
-     pseudo-legendaries         625: Hectorus, Skywarden, Aquilarch, Funnelord (Crake's), and (set in their own
+     pseudo-legendaries         625: Dynamech (the Volt one, in place of Hectorus), Skywarden, Aquilarch, Funnelord (Crake's), and (set in their own
                                 files) Pyrequoll and Kelpwyrm
      Firebrand                  600, still strong but no longer a pseudo-legendary (too many were Sky)
+     Hectorus                   580, a normal line now (Cumulet and Stormbank evolve at 18 and 38), for the same reason
      Boomeroo                   540, a normal third stage again (Joeling and Boxaroo evolve at 20 and 30)
      two-stage finals           at least 480 (Echidrill, Canebrute, Grinokka, Magswoop and others were 396-470,
                                 so the early catches fell far behind); only the final stage is raised
@@ -21,7 +23,8 @@
    ========================================================= */
 const BALANCE = {
   lines: { koalip: 550, frillit: 550, platypup: 550, yowlet: 590, snapling: 590, hornlet: 590, relicub: 560,
-    cumulet: 625, kindlet: 600, glintseed: 625, wedgling: 625, redbit: 625, joeling: 540 },
+    cumulet: 580, tinkit: 625, kindlet: 600, glintseed: 625, wedgling: 625, redbit: 625, joeling: 540,
+    dinglet: 580, auralet: 580 },
   single: { monsoona: 660, arridune: 660, ashbloom: 660, bunyawl: 680, thylarion: 700 },
   notPseudo: ['yowlet', 'snapling', 'hornlet', 'kindlet'],
   floor: 480,

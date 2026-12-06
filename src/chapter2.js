@@ -225,7 +225,7 @@ const REGIONS = [
     route: { id: 'route5', name: 'Monsoon Track', theme: 'tropic', music: 'route', bg: 'grass',
       enc: [{ sp: 'chirrup', min: 24, max: 27, p: 25 }, { sp: 'sugaspark', min: 24, max: 26, p: 15 }, { sp: 'voltglider', min: 26, max: 28, p: 8 }, { sp: 'magswoop', min: 25, max: 27, p: 12 }, { sp: 'cackaburra', min: 25, max: 27, p: 12 }, { sp: 'grinokka', min: 25, max: 27, p: 13 }, { sp: 'boxaroo', min: 25, max: 27, p: 10 }, { sp: 'faerguin', min: 25, max: 27, p: 5 }],
       trainers: [
-        { id: 'r5a', cls: 'Storm Chaser', name: 'Rex', look: 'chaser', team: [['voltglider', 25], ['chirrup', 26]], before: 'Rex: A storm\'s rolling in! Perfect battle weather!', win: 'Rex: Struck by lightning... figuratively.', post: 'Rex: Thunderhead gets more lightning than anywhere else in the Reach.' },
+        { id: 'r5a', cls: 'Storm Chaser', name: 'Rex', look: 'chaser', team: [['voltglider', 25], ['sparkwick', 26]], before: 'Rex: A storm\'s rolling in! Perfect battle weather!', win: 'Rex: Struck by lightning... figuratively.', post: 'Rex: Thunderhead gets more lightning than anywhere else in the Reach.' },
         { id: 'r5b', cls: 'Birdwatcher', name: 'Lyn', look: 'birder', team: [['magswoop', 26], ['cackaburra', 27]], before: 'Lyn: My birds have been training in the monsoon winds!', win: 'Lyn: Blown away!', post: 'Lyn: Chirrups sing loudest right before a storm.' },
         { id: 'r5c', cls: 'Bushwalker', name: 'Ari', look: 'hiker', team: [['grinokka', 26], ['joeling', 27]], before: 'Ari: Long track, isn\'t it? Let\'s take a break and battle!', win: 'Ari: Phew. Good on ya.', post: 'Ari: The Storm Lodge leader can call down thunder, I swear it.' }
       ],
@@ -512,10 +512,10 @@ async function finalShowdown() {
   await say('Bzzt... Your Field Radio crackles to life!');
   await say('Banksia: {P}! Eight badges! By the power of the Ranger Council, you are now a Grand Ranger of the Southern Reach!');
   await say('Banksia: You stopped Crake on Divide Peak and set the Three free. The whole Council is talking about it!');
-  await say('Banksia: But Crake is still out there, and he\'s heading for Ancient Gorge. I\'ve opened the north road for you.');
-  await say('Banksia: I\'ve been reading the old records too. Crake has the Thylarion all wrong. Rest up, then go and stop him. Your mum\'s pavlova can wait!');
-  await say('Banksia: Oh, and your mum rang. Folk at Billabong Bend keep hearing something huge booming in the billabong at night. Pop home and have a look when you can!');
-  await say('Banksia: One more thing. The Three have gone home, to Billabong Lagoon, Dry Lake and Ashen Heart. The old rangers\' tellings say a Keeper will sometimes test a ranger who has earned its trust.');
+  await say('Banksia: But Crake got away, and he\'s heading for Ancient Gorge and the Thylarion. The seasons are still in a muddle after Divide Peak, and a huge red dust storm has swallowed the Red Centre Track behind him.');
+  await say('Banksia: Nobody can get through that storm. Only the Three can settle it, and they\'ve gone home: to Billabong Lagoon, Dry Lake and Ashen Heart.');
+  await say('Banksia: The old rangers\' tellings say a Keeper will test a ranger who has earned its trust. Go to all three and show them how strong you are. Then they\'ll open the way to Crake.');
+  await say('Banksia: I\'ve been reading the old records too. Crake has the Thylarion all wrong. Rest up, then go. Your mum\'s pavlova can wait!');
   await fadeOut(40);
   const prev = Game.scene;
   Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 2; Sound.play('ending');
@@ -524,8 +524,7 @@ async function finalShowdown() {
   await fadeOut(30);
   Game.scene = prev; Sound.play(MAPS[World.id].music);
   await fadeIn(30);
-  await say('The road north of Harbour Heights is open. Follow the Red Centre Track to Ancient Gorge and stop Crake before he reaches the Thylarion!');
-  await say('The Alpine Way climbs on into the Snowy Mountains too, all the way to the Ranger Council.');
+  await say('Find the Three at Billabong Lagoon, Dry Lake and Ashen Heart. Once all three have tested you, the storm will settle and the Red Centre Track to Ancient Gorge will open.');
 }
 TRAINERS.crake2 = { cls: 'Snare Boss', name: 'Crake', look: 'boss', money: 200, leader: true, music: 'crake', items: ['super', 'super'],
   team: [['stingulus', 46], ['gibberfang', 47], ['moonhowl', 47], ['funnelord', 50, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
@@ -600,7 +599,7 @@ REGIONS.push(
     route: { id: 'route8', name: 'Ashfall Road', theme: 'ash', block: 'R', music: 'desert', bg: 'lava', mirror: true,
       enc: [{ sp: 'beardlet', min: 36, max: 38, p: 24 }, { sp: 'thornmoloch', min: 37, max: 39, p: 14 }, { sp: 'boxaroo', min: 37, max: 39, p: 10 }, { sp: 'echidrill', min: 37, max: 39, p: 10 }, { sp: 'magswoop', min: 37, max: 39, p: 10 }, { sp: 'echidrill', min: 37, max: 39, p: 12 }, { sp: 'lunabil', min: 37, max: 39, p: 10 }, { sp: 'cicadrone', min: 37, max: 39, p: 10 }],
       trainers: [
-        { id: 'r8a', cls: 'Fire Spotter', name: 'June', look: 'chaser', team: [['beardlet', 37], ['thornmoloch', 38]], before: 'June: Smoke on the horizon! Oh, it\'s just a challenger.', win: 'June: Extinguished!', post: 'June: Beardlets wave hello with one arm. Isn\'t that adorable?' },
+        { id: 'r8a', cls: 'Fire Spotter', name: 'June', look: 'chaser', team: [['beardlet', 37], ['pyrocket', 38]], before: 'June: Smoke on the horizon! Oh, it\'s just a challenger.', win: 'June: Extinguished!', post: 'June: Beardlets wave hello with one arm. Isn\'t that adorable?' },
         { id: 'r8b', cls: 'Prospector', name: 'Col', look: 'prospector', team: [['echidrill', 38], ['thornmoloch', 38]], before: 'Col: These ash fields are full of gems. Hands off!', win: 'Col: Buried.', post: 'Col: Flint\'s Pyrobeard can melt rock. I\'ve seen it.' },
         { id: 'r8c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['canebrute', 38], ['millstorm', 38]], before: 'Grunt: Admin Dusk is waiting for you in Cinder Plains. Heh heh.', win: 'Grunt: Burnt out.', post: 'Grunt: Dusk is way tougher than me. Good luck. Not really.' }
       ],
@@ -2020,7 +2019,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
   H.warps.push({ x: 11, y: 0, to: 'route10', tx: 10, ty: 28 }, { x: 12, y: 0, to: 'route10', tx: 11, ty: 28 });
   const guard = H.npcs.find(n => n.id === 'harbourguard');
   if (guard) guard.text = () => G.flags.crakeFinal
-    ? [G.flags.gorgeCrake ? 'Ranger: The Red Centre Track is open to Grand Rangers. Watch out, the Wildlings out there are tough!' : 'Ranger: Crake ran north up the Red Centre Track! He\'s heading for Ancient Gorge!']
+    ? [G.flags.gorgeCrake ? 'Ranger: The Red Centre Track is open to Grand Rangers. Watch out, the Wildlings out there are tough!' : 'Ranger: The storm has settled! Crake ran north up the Red Centre Track, and he\'s heading for Ancient Gorge!']
     : ['Ranger: The road beyond Harbour Heights is closed while the Snare Gang is still about.'];
   H.triggers = (H.triggers || []).concat([{ x: 11, y: 1, w: 2, h: 1, cond: () => !G.flags.crakeFinal,
     run: () => gateBlock('harbourguard', 'Ranger: Sorry, the road north is closed while Crake is on the loose.', 'down') }]);
@@ -2224,7 +2223,7 @@ addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }]);
       trainers: [
         { id: 'r11a', cls: 'Surfer', name: 'Marlo', look: 'surfer', money: 60, team: [['tidemane', 48], ['coolabox', 49]],
           before: 'Marlo: The swell out here is unreal! You up for a battle, Grand Ranger?', win: 'Marlo: Totally wiped out!', post: 'Marlo: At sunset you can sometimes see a Breachorus leap. Best thing ever.' },
-        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['numbskate', 48], ['citadclaw', 48], ['barrascald', 49]],
+        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['breachorus', 48], ['anemonarch', 48], ['barrascald', 49]],
           before: 'Kirra: Shh, you\'ll scare the fish! Oh, fine. Let\'s battle.', win: 'Kirra: The one that got away...', post: 'Kirra: See the Citadclaw by the rocks? It guards that stretch of beach like a little fortress.' },
         { id: 'r11c', cls: 'Ace Ranger', name: 'Coral', look: 'chaser', money: 90, items: ['super'], team: [['swanoir', 49], ['stingulus', 50], ['breachorus', 51]],
           before: 'Coral: Kestrel told me about you. Let\'s see if you can handle the sea!', win: 'Coral: You ride the waves as well as the wind.', post: 'Coral: The whole Reach is yours to explore. I\'ll be watching the horizon.' }

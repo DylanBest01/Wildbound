@@ -1,32 +1,24 @@
 'use strict';
 /* =========================================================
    WILDBOUND — newlines.js
-   Seven lines added to even out the types (Volt, Frost, Plain, Venom and Blaze had far fewer lines
+   Five lines added to even out the types (Volt, Frost, Plain, Venom and Blaze had far fewer lines
    than Reef and Earth), and two Reef lines cut. Not all of them are Australian animals.
-     Numblet > Numbskate                  Volt/Frost   a numbfish (electric ray) of the cold southern sea
      Fuselet > Sparkwick > Pyrocket       Blaze, Blaze/Volt   a living firework: a fuse sprite that grows into a rocket
      Rimespore > Frostcap > Glacimanita   Frost/Venom  a frosted toadstool with poison spores
      Flurrabit > Blizzhare                Frost/Plain  a snow hare
-     Rummlet > Scrapcoon > Junklord       Plain/Venom  a junkyard scavenger
-     Tinkit > Cogwind > Dynamech          Volt/Plain   a wind-up clockwork critter
+     Tinkit > Cogwind > Dynamech          Volt/Plain   a wind-up clockwork critter; the Volt pseudo-legendary
+                                                       (30 and 50, catch 45, 625 in balance.js) in place of Hectorus
      Salamite > Pyromander                Venom/Blaze  a fire salamander
    Cut: the pelican line (Scoopling, Pelagrand) and the cuttlefish line (Cuttlet, Chromacuttle). Their
-   definitions stay in chapter2.js but are removed here; RETIRED (legend.js) turns them into the numbfish
-   line in old saves. Sprites are in newart.js. Loaded after seadragon.js, before routes.js.
+   definitions stay in chapter2.js but are removed here; RETIRED (legend.js) turns them into Pipguin/Faerguin
+   and Raylet/Mantaurora in old saves. Sprites are in newart.js. Loaded after seadragon.js, before routes.js.
    ========================================================= */
-for (const id of ['scoopling', 'pelagrand', 'cuttlet', 'chromacuttle']) delete SPECIES[id];
-Object.assign(RETIRED, { scoopling: 'numblet', pelagrand: 'numbskate', cuttlet: 'numblet', chromacuttle: 'numbskate' });
-for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'cuttlet' || RETIRED[k] === 'scoopling') RETIRED[k] = 'numblet';
-for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'chromacuttle' || RETIRED[k] === 'pelagrand') RETIRED[k] = 'numbskate';
+for (const id of ['scoopling', 'pelagrand', 'cuttlet', 'chromacuttle']) { delete SPECIES[id]; const i = DEX_ORDER.indexOf(id); if (i >= 0) DEX_ORDER.splice(i, 1); }
+Object.assign(RETIRED, { scoopling: 'pipguin', pelagrand: 'faerguin', cuttlet: 'raylet', chromacuttle: 'mantaurora' });
+for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'cuttlet' || RETIRED[k] === 'scoopling') RETIRED[k] = RETIRED[RETIRED[k]];
+for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'chromacuttle' || RETIRED[k] === 'pelagrand') RETIRED[k] = RETIRED[RETIRED[k]];
 
 addSpecies([
-  ['numblet', { name: 'Numblet', types: ['Volt', 'Frost'], base: { hp: 45, atk: 40, def: 45, spd: 55, mag: 65, wrd: 50 }, evo: [32, 'numbskate'], art: ['numbfish', 0],
-    catch: 170, xp: 62, learn: L(1, 'zap', 1, 'frostnip', 6, 'staticsnap', 11, 'snowflurry', 16, 'glowpulse', 22, 'coldsnap', 28, 'glidespark', 34, 'thunderclap', 40, 'auroralash', 46, 'blizzard'),
-    dex: 'A little round ray that buries itself in the cold sand. Step on one and you will feel a jolt all the way up to your teeth.' }],
-  ['numbskate', { name: 'Numbskate', types: ['Volt', 'Frost'], base: { hp: 70, atk: 60, def: 70, spd: 80, mag: 105, wrd: 85 }, art: ['numbfish', 1],
-    catch: 60, xp: 175, learn: L(1, 'zap', 1, 'frostnip', 6, 'staticsnap', 11, 'snowflurry', 16, 'glowpulse', 22, 'coldsnap', 28, 'glidespark', 34, 'thunderclap', 40, 'auroralash', 46, 'blizzard'),
-    dex: 'It glides through the icy southern sea, its wings crackling with charge. A single shock can stun a whole school of fish.' }],
-
   ['fuselet', { name: 'Fuselet', types: ['Blaze'], base: { hp: 35, atk: 40, def: 30, spd: 60, mag: 55, wrd: 30 }, evo: [18, 'sparkwick'], art: ['firework', 0],
     catch: 190, xp: 55, learn: L(1, 'embersp', 1, 'zap', 6, 'flashhop', 11, 'frillflare', 16, 'gleamflare', 22, 'glidespark', 28, 'spotfire', 34, 'thunderclap', 40, 'inferno', 48, 'convector'),
     dex: 'A tiny spark that lives on the end of a fuse. It fizzes with excitement at everything, which keeps burning its fuse shorter.' }],
@@ -54,24 +46,14 @@ addSpecies([
     catch: 60, xp: 170, learn: L(1, 'bump', 1, 'frostnip', 5, 'quickhop', 10, 'snowflurry', 15, 'stare', 20, 'icicledrop', 26, 'bowlover', 32, 'coldsnap', 38, 'blizzard'),
     dex: 'It runs so fast that a blizzard swirls up behind it. Hikers lost in a whiteout swear they saw two long ears leading them home.' }],
 
-  ['rummlet', { name: 'Rummlet', types: ['Plain', 'Venom'], base: { hp: 50, atk: 50, def: 45, spd: 45, mag: 40, wrd: 40 }, evo: [22, 'scrapcoon'], art: ['junkcoon', 0],
-    catch: 190, xp: 56, learn: L(1, 'swipe', 1, 'venomnip', 6, 'grin', 11, 'fangjab', 16, 'toxicooze', 22, 'thrash', 28, 'bowlover', 34, 'deathbite', 40, 'fiercestrike'),
-    dex: 'It rummages through bins at night and wears whatever it finds. It is never seen without at least one bottle cap.' }],
-  ['scrapcoon', { name: 'Scrapcoon', types: ['Plain', 'Venom'], base: { hp: 70, atk: 75, def: 65, spd: 65, mag: 55, wrd: 55 }, evo: [40, 'junklord'], art: ['junkcoon', 1],
-    catch: 90, xp: 145, learn: L(1, 'swipe', 1, 'venomnip', 6, 'grin', 11, 'fangjab', 16, 'toxicooze', 22, 'thrash', 28, 'bowlover', 34, 'deathbite', 40, 'fiercestrike'),
-    dex: 'It wears a tin can as a helmet and carries a lid for a shield. The scraps it eats make its bite nastier every year.' }],
-  ['junklord', { name: 'Junklord', types: ['Plain', 'Venom'], base: { hp: 100, atk: 105, def: 90, spd: 75, mag: 70, wrd: 75 }, art: ['junkcoon', 2],
-    catch: 45, xp: 230, learn: L(1, 'swipe', 1, 'venomnip', 6, 'grin', 11, 'fangjab', 16, 'toxicooze', 22, 'thrash', 28, 'bowlover', 34, 'deathbite', 40, 'fiercestrike'),
-    dex: 'The king of the tip, enthroned on a heap of rubbish in a crown of bottle caps. Every scavenger for miles brings it tribute.' }],
-
-  ['tinkit', { name: 'Tinkit', types: ['Volt', 'Plain'], base: { hp: 40, atk: 45, def: 55, spd: 40, mag: 50, wrd: 45 }, evo: [20, 'cogwind'], art: ['clockwork', 0],
-    catch: 180, xp: 58, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+  ['tinkit', { name: 'Tinkit', types: ['Volt', 'Plain'], base: { hp: 40, atk: 45, def: 55, spd: 40, mag: 50, wrd: 45 }, evo: [30, 'cogwind'], art: ['clockwork', 0],
+    catch: 45, xp: 60, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
     dex: 'A wind-up toy that came to life. When its key stops turning it falls asleep mid-step, so it always looks for someone to wind it.' }],
-  ['cogwind', { name: 'Cogwind', types: ['Volt', 'Plain'], base: { hp: 55, atk: 65, def: 80, spd: 55, mag: 70, wrd: 60 }, evo: [40, 'dynamech'], art: ['clockwork', 1],
-    catch: 90, xp: 145, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+  ['cogwind', { name: 'Cogwind', types: ['Volt', 'Plain'], base: { hp: 55, atk: 65, def: 80, spd: 55, mag: 70, wrd: 60 }, evo: [50, 'dynamech'], art: ['clockwork', 1],
+    catch: 45, xp: 145, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
     dex: 'Its gears tick louder when it is happy. It winds its own key now, and sparks fly from its joints whenever it moves fast.' }],
   ['dynamech', { name: 'Dynamech', types: ['Volt', 'Plain'], base: { hp: 75, atk: 100, def: 110, spd: 70, mag: 90, wrd: 80 }, art: ['clockwork', 2],
-    catch: 45, xp: 230, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+    catch: 45, xp: 270, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
     dex: 'A towering clockwork giant with a dynamo for a heart. Lightning crackles between its gears, and it never, ever runs down.' }],
 
   ['salamite', { name: 'Salamite', types: ['Venom', 'Blaze'], base: { hp: 45, atk: 45, def: 45, spd: 50, mag: 55, wrd: 45 }, evo: [30, 'pyromander'], art: ['salamander', 0],
@@ -82,4 +64,4 @@ addSpecies([
     dex: 'Its spots glow like embers and its poison boils as it drips. Old stories say it was born in a bonfire and cannot be burnt.' }]
 ]);
 // newart.js draws every stage; these stand in until it loads
-for (const fam of ['numbfish', 'firework', 'rimecap', 'snowhare', 'junkcoon', 'clockwork', 'salamander']) ART[fam] = () => {};
+for (const fam of ['firework', 'rimecap', 'snowhare', 'clockwork', 'salamander']) ART[fam] = () => {};

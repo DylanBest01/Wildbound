@@ -781,8 +781,9 @@ const IntroScene = {
   }
 };
 // chapter 1 and 2 end screens, and the Thylarion screen: a milestone inside Chapter 3 (the post-game).
-// Chapter 3 ends when you're both Champion and the Thylarion's partner: whichever comes
-// second sets `last` and shows THE END (the Hall of Fame screen is in league.js)
+// Chapter 3 runs in a fixed order (the Three, Crake and the Thylarion, then the Council), so
+// the Champion's Hall of Fame (league.js) shows THE END; `last` here is only for older saves
+// that became Champion before bonding with the Thylarion
 const EndScene = {
   t: 0, last: false,
   update() { this.t++; },
