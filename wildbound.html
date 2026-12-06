@@ -16996,6 +16996,74 @@ function flyCatchUp(g) {
   };
 })();
 
+/* ---- apexspawn.js ---- */
+/* =========================================================
+   WILDBOUND — apexspawn.js
+   A rare Apex-line Wildling hidden somewhere before the second Lodge, different for every save.
+   - The first time a save needs it, one area and one first-stage Wildling from a line that ends
+     in an Apex giant are picked at random and kept in G.apexSpawn.
+   - The areas are the wild areas between the Bushwalk Track and Coral Cove (the second Lodge),
+     but never the Bushwalk Track itself, the first wild area.
+   - The first time you step into that area there's a 40% chance it's there: the next wild
+     Wildling you meet in the area's grass is the Apex one. After that, every wild encounter in
+     that area has a 0.45% chance of being it.
+   - Its level comes from the area's own level range, so it fits in with the other Wildlings there.
+   - A Citronella Spray can keep it away like any other weaker Wildling; if it's waiting, it stays
+     waiting.
+   ========================================================= */
+const APEX_SPAWN = {
+  // Creekside Track, Ironbark Woods, Galah Foothills, Lagoon Walk, Saltbush Trail, Windmill Rise,
+  // Banksia Heath and the Saltpan Flats. Wattle Gully is left out: its Wildlings are Lv.16-19,
+  // far above the tracks around it.
+  areas: ['creek', 'woods', 'foothills', 'lagoonwalk', 'route3', 'windmill', 'banksiaheath', 'saltpan'],
+  // first stages of the lines that end in an Apex giant. Nymphlet is left out (it's a common find
+  // on these tracks already), and so are Thylarion and Scoriath (one-stage giants)
+  species: ['cassowlet', 'snapling', 'tazzle', 'goanlet', 'relicub', 'yowlet', 'hornlet'],
+  firstVisit: 0.4,
+  after: 0.0045
+};
+// this save's hidden Apex Wildling: { map, sp, visited, waiting }, picked the first time it's needed
+function apexSpawn() {
+  if (typeof G === 'undefined' || !G) return null;
+  if (!G.apexSpawn || !MAPS[G.apexSpawn.map] || !SPECIES[G.apexSpawn.sp]) {
+    const areas = APEX_SPAWN.areas.filter(id => MAPS[id]), sps = APEX_SPAWN.species.filter(sp => SPECIES[sp]);
+    if (!areas.length || !sps.length) return null;
+    G.apexSpawn = { map: areas[rnd(areas.length)], sp: sps[rnd(sps.length)], visited: false, waiting: false };
+  }
+  return G.apexSpawn;
+}
+// a level from the area's own range, kept below the level it would have evolved at
+function apexSpawnLevel(id, sp) {
+  const row = ENC_TABLE[Object.keys(ENC_TABLE).find(k => k.split(',').includes(id))];
+  const [lo, hi] = row ? row[0] : [5, 8];
+  const top = Math.max(lo, Math.min(hi, evoCeiling(sp)));
+  return lo + rnd(top - lo + 1);
+}
+
+// the first step into the chosen area decides whether it's there this time
+const _apexLoad = World.load;
+World.load = function (id, x, y, dir) {
+  _apexLoad.call(this, id, x, y, dir);
+  const s = apexSpawn();
+  if (s && id === s.map && !s.visited) { s.visited = true; s.waiting = chance(APEX_SPAWN.firstVisit); }
+};
+
+const _apexWild = wildEncounter;
+wildEncounter = async function () {
+  const s = apexSpawn();
+  if (s && World.id === s.map && World.def.encounters && (s.waiting || chance(APEX_SPAWN.after))) {
+    const lvl = apexSpawnLevel(s.map, s.sp);
+    const lead = G.party.find(m => m.hp > 0);
+    if (G.repel > 0 && lead && lvl < lead.lvl) return;
+    s.waiting = false;
+    World.player.walking = false; World.player.frame = 0;
+    await say('The grass thrashes about... something big is in here!');
+    await startBattle({ wild: makeMon(s.sp, lvl) });
+    return;
+  }
+  return _apexWild();
+};
+
 /* ---- hdart.js ---- */
 'use strict';
 /* =========================================================
