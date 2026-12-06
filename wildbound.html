@@ -3192,14 +3192,14 @@ const STARTERS = ['koalip', 'frillit', 'platypup'];
 const COUNTER = { koalip: 'frillit', frillit: 'platypup', platypup: 'koalip' };
 // Jarrah's team is rounded out around the starter he took, so he never doubles up on its type. His 'new mate' is a
 // different Apex line for each starter: Yowlet (Yowraith) with Koalip, Snapling (Crocodread) with Frillit, Hornlet
-// (Tortitan) with Platypup. From his fourth battle he also has a pseudo-legendary: Pyrequoll with Koalip, Hectorus
-// with Frillit, Skywarden with Platypup. (Kestrel's is Aquilarch and Crake's is Boomeroo.)
+// (Tortitan) with Platypup. From his fourth battle he also has a pseudo-legendary: Pyrequoll with Koalip, Dynamech
+// with Frillit, Skywarden with Platypup. (Kestrel's is Aquilarch and Crake's is Funnelord.)
 const jarrahMate = () => ({ koalip: 'yowlet', frillit: 'snapling', platypup: 'hornlet' })[G.rivalStarter] || 'snapling';
 // where he says he found it
 const jarrahMateFound = () => ({ yowlet: 'hiding in a hollow log up in the ranges', snapling: 'sunning itself on a creek bank', hornlet: 'plodding along a dry creek bed' })[jarrahMate()] || 'out in the bush';
 // his sixth for the last battle fills the types the rest of his team lacks
 const jarrahSixth = () => ({ koalip: 'barrascald', frillit: 'bergalith', platypup: 'pyroxanth' })[G.rivalStarter] || 'bergalith';
-const jarrahPseudo = () => ({ koalip: 'ashkit', frillit: 'cumulet', platypup: 'glintseed' })[G.rivalStarter] || 'cumulet';
+const jarrahPseudo = () => ({ koalip: 'ashkit', frillit: 'tinkit', platypup: 'glintseed' })[G.rivalStarter] || 'tinkit';
 
 const ITEMS = {
   charm: { name: 'Bond Charm', price: 200, kind: 'charm', bonus: 1, desc: 'Throw it at a weakened wild Wildling to bond with it. Works best on a tired one.' },
@@ -3285,7 +3285,7 @@ const TRAINERS = {
     post: 'Doug: Opal Ridge is just north. Leader Jasper knows every tunnel under it.' },
   rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], [jarrahMate(), 22], [SPECIES[G.rivalStarter].evo[1], 24]],
     win: 'Jarrah: You\'re seriously good now. Annoyingly good.' },
-  o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['spikidna', 21], ['echidrill', 22]],
+  o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['geodling', 21], ['echidrill', 22]],
     before: 'Clem: Mind your head in here, the ceiling bites!', win: 'Clem: Struck out!',
     post: 'Clem: Jasper\'s Thornmoloch is older than this whole town.' },
   o2: { cls: 'Gem Hunter', name: 'Mai', look: 'gemhunter', money: 28, sight: 10, team: [['thornit', 21], ['echidrill', 22]],
@@ -6628,8 +6628,9 @@ const IntroScene = {
   }
 };
 // chapter 1 and 2 end screens, and the Thylarion screen: a milestone inside Chapter 3 (the post-game).
-// Chapter 3 ends when you're both Champion and the Thylarion's partner: whichever comes
-// second sets `last` and shows THE END (the Hall of Fame screen is in league.js)
+// Chapter 3 runs in a fixed order (the Three, Crake and the Thylarion, then the Council), so
+// the Champion's Hall of Fame (league.js) shows THE END; `last` here is only for older saves
+// that became Champion before bonding with the Thylarion
 const EndScene = {
   t: 0, last: false,
   update() { this.t++; },
@@ -7335,7 +7336,7 @@ const REGIONS = [
     route: { id: 'route5', name: 'Monsoon Track', theme: 'tropic', music: 'route', bg: 'grass',
       enc: [{ sp: 'chirrup', min: 24, max: 27, p: 25 }, { sp: 'sugaspark', min: 24, max: 26, p: 15 }, { sp: 'voltglider', min: 26, max: 28, p: 8 }, { sp: 'magswoop', min: 25, max: 27, p: 12 }, { sp: 'cackaburra', min: 25, max: 27, p: 12 }, { sp: 'grinokka', min: 25, max: 27, p: 13 }, { sp: 'boxaroo', min: 25, max: 27, p: 10 }, { sp: 'faerguin', min: 25, max: 27, p: 5 }],
       trainers: [
-        { id: 'r5a', cls: 'Storm Chaser', name: 'Rex', look: 'chaser', team: [['voltglider', 25], ['chirrup', 26]], before: 'Rex: A storm\'s rolling in! Perfect battle weather!', win: 'Rex: Struck by lightning... figuratively.', post: 'Rex: Thunderhead gets more lightning than anywhere else in the Reach.' },
+        { id: 'r5a', cls: 'Storm Chaser', name: 'Rex', look: 'chaser', team: [['voltglider', 25], ['sparkwick', 26]], before: 'Rex: A storm\'s rolling in! Perfect battle weather!', win: 'Rex: Struck by lightning... figuratively.', post: 'Rex: Thunderhead gets more lightning than anywhere else in the Reach.' },
         { id: 'r5b', cls: 'Birdwatcher', name: 'Lyn', look: 'birder', team: [['magswoop', 26], ['cackaburra', 27]], before: 'Lyn: My birds have been training in the monsoon winds!', win: 'Lyn: Blown away!', post: 'Lyn: Chirrups sing loudest right before a storm.' },
         { id: 'r5c', cls: 'Bushwalker', name: 'Ari', look: 'hiker', team: [['grinokka', 26], ['joeling', 27]], before: 'Ari: Long track, isn\'t it? Let\'s take a break and battle!', win: 'Ari: Phew. Good on ya.', post: 'Ari: The Storm Lodge leader can call down thunder, I swear it.' }
       ],
@@ -7622,10 +7623,10 @@ async function finalShowdown() {
   await say('Bzzt... Your Field Radio crackles to life!');
   await say('Banksia: {P}! Eight badges! By the power of the Ranger Council, you are now a Grand Ranger of the Southern Reach!');
   await say('Banksia: You stopped Crake on Divide Peak and set the Three free. The whole Council is talking about it!');
-  await say('Banksia: But Crake is still out there, and he\'s heading for Ancient Gorge. I\'ve opened the north road for you.');
-  await say('Banksia: I\'ve been reading the old records too. Crake has the Thylarion all wrong. Rest up, then go and stop him. Your mum\'s pavlova can wait!');
-  await say('Banksia: Oh, and your mum rang. Folk at Billabong Bend keep hearing something huge booming in the billabong at night. Pop home and have a look when you can!');
-  await say('Banksia: One more thing. The Three have gone home, to Billabong Lagoon, Dry Lake and Ashen Heart. The old rangers\' tellings say a Keeper will sometimes test a ranger who has earned its trust.');
+  await say('Banksia: But Crake got away, and he\'s heading for Ancient Gorge and the Thylarion. The seasons are still in a muddle after Divide Peak, and a huge red dust storm has swallowed the Red Centre Track behind him.');
+  await say('Banksia: Nobody can get through that storm. Only the Three can settle it, and they\'ve gone home: to Billabong Lagoon, Dry Lake and Ashen Heart.');
+  await say('Banksia: The old rangers\' tellings say a Keeper will test a ranger who has earned its trust. Go to all three and show them how strong you are. Then they\'ll open the way to Crake.');
+  await say('Banksia: I\'ve been reading the old records too. Crake has the Thylarion all wrong. Rest up, then go. Your mum\'s pavlova can wait!');
   await fadeOut(40);
   const prev = Game.scene;
   Game.scene = EndScene; EndScene.t = 0; EndScene.chapter = 2; Sound.play('ending');
@@ -7634,8 +7635,7 @@ async function finalShowdown() {
   await fadeOut(30);
   Game.scene = prev; Sound.play(MAPS[World.id].music);
   await fadeIn(30);
-  await say('The road north of Harbour Heights is open. Follow the Red Centre Track to Ancient Gorge and stop Crake before he reaches the Thylarion!');
-  await say('The Alpine Way climbs on into the Snowy Mountains too, all the way to the Ranger Council.');
+  await say('Find the Three at Billabong Lagoon, Dry Lake and Ashen Heart. Once all three have tested you, the storm will settle and the Red Centre Track to Ancient Gorge will open.');
 }
 TRAINERS.crake2 = { cls: 'Snare Boss', name: 'Crake', look: 'boss', money: 200, leader: true, music: 'crake', items: ['super', 'super'],
   team: [['stingulus', 46], ['gibberfang', 47], ['moonhowl', 47], ['funnelord', 50, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
@@ -7710,7 +7710,7 @@ REGIONS.push(
     route: { id: 'route8', name: 'Ashfall Road', theme: 'ash', block: 'R', music: 'desert', bg: 'lava', mirror: true,
       enc: [{ sp: 'beardlet', min: 36, max: 38, p: 24 }, { sp: 'thornmoloch', min: 37, max: 39, p: 14 }, { sp: 'boxaroo', min: 37, max: 39, p: 10 }, { sp: 'echidrill', min: 37, max: 39, p: 10 }, { sp: 'magswoop', min: 37, max: 39, p: 10 }, { sp: 'echidrill', min: 37, max: 39, p: 12 }, { sp: 'lunabil', min: 37, max: 39, p: 10 }, { sp: 'cicadrone', min: 37, max: 39, p: 10 }],
       trainers: [
-        { id: 'r8a', cls: 'Fire Spotter', name: 'June', look: 'chaser', team: [['beardlet', 37], ['thornmoloch', 38]], before: 'June: Smoke on the horizon! Oh, it\'s just a challenger.', win: 'June: Extinguished!', post: 'June: Beardlets wave hello with one arm. Isn\'t that adorable?' },
+        { id: 'r8a', cls: 'Fire Spotter', name: 'June', look: 'chaser', team: [['beardlet', 37], ['pyrocket', 38]], before: 'June: Smoke on the horizon! Oh, it\'s just a challenger.', win: 'June: Extinguished!', post: 'June: Beardlets wave hello with one arm. Isn\'t that adorable?' },
         { id: 'r8b', cls: 'Prospector', name: 'Col', look: 'prospector', team: [['echidrill', 38], ['thornmoloch', 38]], before: 'Col: These ash fields are full of gems. Hands off!', win: 'Col: Buried.', post: 'Col: Flint\'s Pyrobeard can melt rock. I\'ve seen it.' },
         { id: 'r8c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['canebrute', 38], ['millstorm', 38]], before: 'Grunt: Admin Dusk is waiting for you in Cinder Plains. Heh heh.', win: 'Grunt: Burnt out.', post: 'Grunt: Dusk is way tougher than me. Good luck. Not really.' }
       ],
@@ -9130,7 +9130,7 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
   H.warps.push({ x: 11, y: 0, to: 'route10', tx: 10, ty: 28 }, { x: 12, y: 0, to: 'route10', tx: 11, ty: 28 });
   const guard = H.npcs.find(n => n.id === 'harbourguard');
   if (guard) guard.text = () => G.flags.crakeFinal
-    ? [G.flags.gorgeCrake ? 'Ranger: The Red Centre Track is open to Grand Rangers. Watch out, the Wildlings out there are tough!' : 'Ranger: Crake ran north up the Red Centre Track! He\'s heading for Ancient Gorge!']
+    ? [G.flags.gorgeCrake ? 'Ranger: The Red Centre Track is open to Grand Rangers. Watch out, the Wildlings out there are tough!' : 'Ranger: The storm has settled! Crake ran north up the Red Centre Track, and he\'s heading for Ancient Gorge!']
     : ['Ranger: The road beyond Harbour Heights is closed while the Snare Gang is still about.'];
   H.triggers = (H.triggers || []).concat([{ x: 11, y: 1, w: 2, h: 1, cond: () => !G.flags.crakeFinal,
     run: () => gateBlock('harbourguard', 'Ranger: Sorry, the road north is closed while Crake is on the loose.', 'down') }]);
@@ -9334,7 +9334,7 @@ addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }]);
       trainers: [
         { id: 'r11a', cls: 'Surfer', name: 'Marlo', look: 'surfer', money: 60, team: [['tidemane', 48], ['coolabox', 49]],
           before: 'Marlo: The swell out here is unreal! You up for a battle, Grand Ranger?', win: 'Marlo: Totally wiped out!', post: 'Marlo: At sunset you can sometimes see a Breachorus leap. Best thing ever.' },
-        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['chromacuttle', 48], ['citadclaw', 48], ['barrascald', 49]],
+        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['breachorus', 48], ['anemonarch', 48], ['barrascald', 49]],
           before: 'Kirra: Shh, you\'ll scare the fish! Oh, fine. Let\'s battle.', win: 'Kirra: The one that got away...', post: 'Kirra: See the Citadclaw by the rocks? It guards that stretch of beach like a little fortress.' },
         { id: 'r11c', cls: 'Ace Ranger', name: 'Coral', look: 'chaser', money: 90, items: ['super'], team: [['swanoir', 49], ['stingulus', 50], ['breachorus', 51]],
           before: 'Coral: Kestrel told me about you. Let\'s see if you can handle the sea!', win: 'Coral: You ride the waves as well as the wind.', post: 'Coral: The whole Reach is yours to explore. I\'ll be watching the horizon.' }
@@ -9604,8 +9604,8 @@ addEnc('route4', [{ sp: 'geckopal', min: 18, max: 21, p: 9 }, { sp: 'rangling', 
 
 /* =========================================================
    SPIRIT LEGEND: the Bunyawl of Billabong Bend
-   A booming spirit of the billabong. It surfaces once the Snare Gang is
-   gone, and can be battled from the bank.
+   A booming spirit of the billabong. It surfaces once you're Champion (the
+   post-game legend), and can be battled from the bank.
    ========================================================= */
 addSpecies([
   ['bunyawl', { name: 'Bunyawl', types: ['Spirit', 'Reef'], base: { hp: 112, atk: 108, def: 104, spd: 84 }, art: ['bunyip', 0], catch: 3, xp: 300, mystic: '#7af0d8', legendary: true,
@@ -9639,7 +9639,7 @@ async function bunyawlTalk() {
   await say('The billabong goes deathly still. Then a great shape rises from the water, eyes glowing like green lanterns...');
   cry('bunyawl'); Game.shake = 16; await wait(30);
   await say('BOOOOM! The Bunyawl\'s call rolls across Billabong Bend!');
-  const res = await startBattle({ wild: makeMon('bunyawl', 50), music: 'legend', bg: 'swamp' });
+  const res = await startBattle({ wild: makeMon('bunyawl', 62), music: 'legend', bg: 'swamp' });
   if (res === 'caught') {
     G.flags.bunyawl = true; World.removeEnt('bunyawl');
     await say('The water settles. Billabong Bend is quiet again, and the spirit of the billabong is travelling with you now.');
@@ -9651,11 +9651,12 @@ async function bunyawlTalk() {
 }
 (function bunyawlLair() {
   const B = MAPS.billabong;
-  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.crakeFinal && G.flags.badge8 && !G.flags.bunyawl, talk: () => bunyawlTalk() });
+  // a post-game legend: it surfaces once you're Champion (Mum rings about it after the Hall of Fame)
+  B.npcs.push({ id: 'bunyawl', x: 17, y: 14, dir: 'down', mon: 'bunyawl', cond: () => G.flags.champion && !G.flags.bunyawl, talk: () => bunyawlTalk() });
   const lady = B.npcs.find(n => n.id === 'pondlady');
   if (lady) {
     const old = lady.text;
-    lady.text = () => !(G.flags.crakeFinal && G.flags.badge8) ? old
+    lady.text = () => !G.flags.champion ? old
       : G.flags.bunyawl ? ['The booming has stopped. I almost miss it. Almost.']
         : ['Something huge has been booming in the billabong at night. The old folk say it\'s the Bunyawl, the spirit of the water.', 'If you\'re brave, stand on the bank and see what comes up.'];
   }
@@ -10928,13 +10929,14 @@ function moonhowlArt(p) {
    PSEUDO-LEGENDARY LINES (v80)
    Rare, slow-growing lines in the Platinum mould: they evolve later than the starters
    (at 30 and 50) and their stats add up to about 300, 420 and 600 (all six, Magic and
-   Warding included). The four new lines, plus a signature line each for Kestrel (the
+   Warding included). The new lines, plus a signature line each for Kestrel (the
    wedge-tailed eagle), Crake (the funnel-web spider; the kangaroo line was his until 07/12/2026 and is a
-   normal line again) and Jarrah (the crocodile).
+   normal line again) and Jarrah (the crocodile). The storm cloud line (Hectorus) stepped down to a normal
+   line on 07/12/2026 to cut the Sky pseudo-legendaries; the clockwork Dynamech line (newlines.js) took its place.
    This runs before routes.js and dungeons.js work out trainer teams with evolvedFor.
    ========================================================= */
 const PSEUDO_LINES = [
-  ['kindlet', 'smoulderkite', 'firebrand'], ['cumulet', 'stormbank', 'hectorus'], ['yowlet', 'yowlurk', 'yowrath'],
+  ['kindlet', 'smoulderkite', 'firebrand'], ['yowlet', 'yowlurk', 'yowrath'],
   ['glintseed', 'starstride', 'skywarden'], ['wedgling', 'wedgetalon', 'aquilarch'], ['redbit', 'redfang', 'funnelord'],
   ['snapling', 'saltjaw', 'crocodread']
 ];
@@ -10966,6 +10968,8 @@ for (const line of PSEUDO_LINES) line.forEach((id, i) => {
   sp.base = Object.assign({}, PSEUDO_BASE[id]); sp.catch = 45; sp.xp = [60, 145, 270][i]; sp.pseudo = true;
   if (i < 2) sp.evo = [i ? 50 : 30, line[i + 1]];
 });
+// the storm cloud line keeps its six-stat shape, but grows and catches like a normal line (18 and 38)
+for (const id of ['cumulet', 'stormbank', 'hectorus']) if (SPECIES[id]) SPECIES[id].base = Object.assign({}, PSEUDO_BASE[id]);
 
 /* ---- legend.js ---- */
 /* =========================================================
@@ -11064,7 +11068,7 @@ ART.thylarion = (p) => {
 };
 TRAINERS.crake3 = { cls: 'Ex-Boss', name: 'Crake', look: 'boss', money: 250, leader: true, music: 'crake', items: ['super', 'super'],
   // his last stand: six, all fully grown, with a snared giant (Scoriath) and Funnelord, his pseudo-legendary, in front
-  team: [['stingulus', 51], ['gibberfang', 52], ['nightgnash', 52], ['moonhowl', 53], ['scoriath', 53], ['funnelord', 55, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
+  team: [['stingulus', 50], ['gibberfang', 51], ['nightgnash', 51], ['moonhowl', 52], ['scoriath', 52], ['funnelord', 54, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
   win: 'Crake: No... not now... not when I\'m this close!' };
 
 MAPS.gorge = {
@@ -11259,7 +11263,7 @@ async function thylarionTalk() {
     Game.scene = prev; Sound.play(MAPS[World.id].music);
     await fadeIn(30);
     if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
-    else await say('One journey is left: the Ranger Council waits on Ranger\'s Summit, high in the Snowy Mountains. Beat them all to become Champion!');
+    else await say('One journey is left: take the Alpine Way west of Harbour Heights up into the Snowy Mountains. The Ranger Council waits on Ranger\'s Summit. Beat them all to become Champion!');
   } else if (res === 'win') {
     await say('The Thylarion staggers back into the shadows of its den... but you can still feel its eyes on you. It is waiting for you to try again.');
   } else if (res === 'run') {
@@ -11278,8 +11282,8 @@ async function thylarionTalk() {
      Ashbloom   the Burn  Blaze/Bush    a small possum whose banksia-cone crown opens in fire
    Each answers to a stone from its own country. Crake wants all three, because the
    Old Telling says that when the Three sing as one, the sleeper under the Divide wakes.
-   They are glimpsed in the story (Billabong Lagoon, Dry Lake) and can be caught after
-   the League. Loaded before magic.js and encounters.js, so Magic, Warding and the
+   They are glimpsed in the story (Billabong Lagoon, Dry Lake), and after the eighth badge
+   each must test you before the Red Centre Track to Ancient Gorge opens (climax.js). Loaded before magic.js and encounters.js, so Magic, Warding and the
    journal order apply to them like any other species.
    ========================================================= */
 Object.assign(MOVES, {
@@ -11447,6 +11451,75 @@ addSpecies([
 ]);
 // pseudoart.js draws every stage; this stands in until it loads
 ART.leafydragon = () => {};
+
+/* ---- newlines.js ---- */
+'use strict';
+/* =========================================================
+   WILDBOUND — newlines.js
+   Five lines added to even out the types (Volt, Frost, Plain, Venom and Blaze had far fewer lines
+   than Reef and Earth), and two Reef lines cut. Not all of them are Australian animals.
+     Fuselet > Sparkwick > Pyrocket       Blaze, Blaze/Volt   a living firework: a fuse sprite that grows into a rocket
+     Rimespore > Frostcap > Glacimanita   Frost/Venom  a frosted toadstool with poison spores
+     Flurrabit > Blizzhare                Frost/Plain  a snow hare
+     Tinkit > Cogwind > Dynamech          Volt/Plain   a wind-up clockwork critter; the Volt pseudo-legendary
+                                                       (30 and 50, catch 45, 625 in balance.js) in place of Hectorus
+     Salamite > Pyromander                Venom/Blaze  a fire salamander
+   Cut: the pelican line (Scoopling, Pelagrand) and the cuttlefish line (Cuttlet, Chromacuttle). Their
+   definitions stay in chapter2.js but are removed here; RETIRED (legend.js) turns them into Pipguin/Faerguin
+   and Raylet/Mantaurora in old saves. Sprites are in newart.js. Loaded after seadragon.js, before routes.js.
+   ========================================================= */
+for (const id of ['scoopling', 'pelagrand', 'cuttlet', 'chromacuttle']) { delete SPECIES[id]; const i = DEX_ORDER.indexOf(id); if (i >= 0) DEX_ORDER.splice(i, 1); }
+Object.assign(RETIRED, { scoopling: 'pipguin', pelagrand: 'faerguin', cuttlet: 'raylet', chromacuttle: 'mantaurora' });
+for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'cuttlet' || RETIRED[k] === 'scoopling') RETIRED[k] = RETIRED[RETIRED[k]];
+for (const k of Object.keys(RETIRED)) if (RETIRED[k] === 'chromacuttle' || RETIRED[k] === 'pelagrand') RETIRED[k] = RETIRED[RETIRED[k]];
+
+addSpecies([
+  ['fuselet', { name: 'Fuselet', types: ['Blaze'], base: { hp: 35, atk: 40, def: 30, spd: 60, mag: 55, wrd: 30 }, evo: [18, 'sparkwick'], art: ['firework', 0],
+    catch: 190, xp: 55, learn: L(1, 'embersp', 1, 'zap', 6, 'flashhop', 11, 'frillflare', 16, 'gleamflare', 22, 'glidespark', 28, 'spotfire', 34, 'thunderclap', 40, 'inferno', 48, 'convector'),
+    dex: 'A tiny spark that lives on the end of a fuse. It fizzes with excitement at everything, which keeps burning its fuse shorter.' }],
+  ['sparkwick', { name: 'Sparkwick', types: ['Blaze', 'Volt'], base: { hp: 50, atk: 60, def: 45, spd: 80, mag: 80, wrd: 45 }, evo: [36, 'pyrocket'], art: ['firework', 1],
+    catch: 90, xp: 140, learn: L(1, 'embersp', 1, 'zap', 6, 'flashhop', 11, 'frillflare', 16, 'gleamflare', 22, 'glidespark', 28, 'spotfire', 34, 'thunderclap', 40, 'inferno', 48, 'convector'),
+    dex: 'It wraps itself in a paper shell and crackles with sparks. When it gets too excited it shoots off in a shower of colour.' }],
+  ['pyrocket', { name: 'Pyrocket', types: ['Blaze', 'Volt'], base: { hp: 65, atk: 85, def: 60, spd: 115, mag: 115, wrd: 65 }, art: ['firework', 2],
+    catch: 45, xp: 230, learn: L(1, 'embersp', 1, 'zap', 6, 'flashhop', 11, 'frillflare', 16, 'gleamflare', 22, 'glidespark', 28, 'spotfire', 34, 'thunderclap', 40, 'inferno', 48, 'convector'),
+    dex: 'A living rocket that roars into the night sky and bursts into a giant flower of light. It always comes back down for another go.' }],
+
+  ['rimespore', { name: 'Rimespore', types: ['Frost', 'Venom'], base: { hp: 50, atk: 35, def: 50, spd: 25, mag: 55, wrd: 55 }, evo: [20, 'frostcap'], art: ['rimecap', 0],
+    catch: 180, xp: 58, learn: L(1, 'frostnip', 1, 'venomnip', 6, 'hailpelt', 11, 'toxicooze', 16, 'snowflurry', 22, 'coldsnap', 28, 'boilspray', 34, 'auroralash', 40, 'blizzard', 46, 'toxicfrill'),
+    dex: 'A little toadstool that pops up overnight in the frost. Its spores glitter like snow, and they make you sneeze for a week.' }],
+  ['frostcap', { name: 'Frostcap', types: ['Frost', 'Venom'], base: { hp: 70, atk: 45, def: 70, spd: 30, mag: 80, wrd: 80 }, evo: [38, 'glacimanita'], art: ['rimecap', 1],
+    catch: 90, xp: 145, learn: L(1, 'frostnip', 1, 'venomnip', 6, 'hailpelt', 11, 'toxicooze', 16, 'snowflurry', 22, 'coldsnap', 28, 'boilspray', 34, 'auroralash', 40, 'blizzard', 46, 'toxicfrill'),
+    dex: 'Its cap is crusted with ice crystals. It waddles about on its stalk, puffing clouds of freezing spores at anything that comes close.' }],
+  ['glacimanita', { name: 'Glacimanita', types: ['Frost', 'Venom'], base: { hp: 95, atk: 55, def: 100, spd: 35, mag: 110, wrd: 110 }, art: ['rimecap', 2],
+    catch: 45, xp: 225, learn: L(1, 'frostnip', 1, 'venomnip', 6, 'hailpelt', 11, 'toxicooze', 16, 'snowflurry', 22, 'coldsnap', 28, 'boilspray', 34, 'auroralash', 40, 'blizzard', 46, 'toxicfrill'),
+    dex: 'A great frozen toadstool, its cap spread wide like an umbrella of ice. Everything within its spore cloud slowly freezes solid.' }],
+
+  ['flurrabit', { name: 'Flurrabit', types: ['Frost', 'Plain'], base: { hp: 45, atk: 50, def: 40, spd: 70, mag: 40, wrd: 40 }, evo: [28, 'blizzhare'], art: ['snowhare', 0],
+    catch: 180, xp: 60, learn: L(1, 'bump', 1, 'frostnip', 5, 'quickhop', 10, 'snowflurry', 15, 'stare', 20, 'icicledrop', 26, 'bowlover', 32, 'coldsnap', 38, 'blizzard'),
+    dex: 'Its white coat hides it perfectly in the snow, so it is only ever spotted by its twitching pink nose.' }],
+  ['blizzhare', { name: 'Blizzhare', types: ['Frost', 'Plain'], base: { hp: 70, atk: 95, def: 60, spd: 115, mag: 65, wrd: 65 }, art: ['snowhare', 1],
+    catch: 60, xp: 170, learn: L(1, 'bump', 1, 'frostnip', 5, 'quickhop', 10, 'snowflurry', 15, 'stare', 20, 'icicledrop', 26, 'bowlover', 32, 'coldsnap', 38, 'blizzard'),
+    dex: 'It runs so fast that a blizzard swirls up behind it. Hikers lost in a whiteout swear they saw two long ears leading them home.' }],
+
+  ['tinkit', { name: 'Tinkit', types: ['Volt', 'Plain'], base: { hp: 40, atk: 45, def: 55, spd: 40, mag: 50, wrd: 45 }, evo: [30, 'cogwind'], art: ['clockwork', 0],
+    catch: 45, xp: 60, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+    dex: 'A wind-up toy that came to life. When its key stops turning it falls asleep mid-step, so it always looks for someone to wind it.' }],
+  ['cogwind', { name: 'Cogwind', types: ['Volt', 'Plain'], base: { hp: 55, atk: 65, def: 80, spd: 55, mag: 70, wrd: 60 }, evo: [50, 'dynamech'], art: ['clockwork', 1],
+    catch: 45, xp: 145, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+    dex: 'Its gears tick louder when it is happy. It winds its own key now, and sparks fly from its joints whenever it moves fast.' }],
+  ['dynamech', { name: 'Dynamech', types: ['Volt', 'Plain'], base: { hp: 75, atk: 100, def: 110, spd: 70, mag: 90, wrd: 80 }, art: ['clockwork', 2],
+    catch: 45, xp: 270, pseudo: true, learn: L(1, 'bump', 1, 'zap', 6, 'staticsnap', 11, 'quickhop', 16, 'glidespark', 22, 'turbinespin', 28, 'bowlover', 34, 'thunderclap', 40, 'convector'),
+    dex: 'A towering clockwork giant with a dynamo for a heart. Lightning crackles between its gears, and it never, ever runs down.' }],
+
+  ['salamite', { name: 'Salamite', types: ['Venom', 'Blaze'], base: { hp: 45, atk: 45, def: 45, spd: 50, mag: 55, wrd: 45 }, evo: [30, 'pyromander'], art: ['salamander', 0],
+    catch: 170, xp: 62, learn: L(1, 'embersp', 1, 'venomnip', 6, 'toxicooze', 12, 'frillflare', 18, 'fangjab', 24, 'toxicfrill', 30, 'cinderrush', 36, 'inferno', 42, 'coilstrike'),
+    dex: 'A black salamander with bright yellow-orange spots. It likes to nap in hot coals, and its skin is poisonous to touch.' }],
+  ['pyromander', { name: 'Pyromander', types: ['Venom', 'Blaze'], base: { hp: 70, atk: 80, def: 70, spd: 80, mag: 100, wrd: 80 }, art: ['salamander', 1],
+    catch: 60, xp: 175, learn: L(1, 'embersp', 1, 'venomnip', 6, 'toxicooze', 12, 'frillflare', 18, 'fangjab', 24, 'toxicfrill', 30, 'cinderrush', 36, 'inferno', 42, 'coilstrike'),
+    dex: 'Its spots glow like embers and its poison boils as it drips. Old stories say it was born in a bonfire and cannot be burnt.' }]
+]);
+// newart.js draws every stage; these stand in until it loads
+for (const fam of ['firework', 'rimecap', 'snowhare', 'clockwork', 'salamander']) ART[fam] = () => {};
 
 /* ---- routes.js ---- */
 /* =========================================================
@@ -11734,7 +11807,7 @@ const EXTRA_ROUTES = [
     } } },
 
   { id: 'tidalcreek', name: 'Tidal Creek', theme: 'swamp', bg: 'swamp', music: 'forest', seed: 707, lv: [33, 36], from: 'route7', to: 'mangrove',
-    extras: ['gumshade', 'cuttlet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
+    extras: ['gumshade', 'raylet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
     trainers: [
       { cls: 'Angler', name: 'Barry', look: 'angler', before: 'Barry: Mud crabs, mud flats, mud everywhere! Let\'s battle!', win: 'Barry: Stuck in the mud.', post: 'Barry: Saw someone in a dark coat sneaking along the creek earlier. Shifty sort.' },
       { cls: 'Swamp Ranger', name: 'Fen', look: 'ranger', before: 'Fen: Rangers patrol this creek day and night. Let\'s see if you\'d make a good one.', win: 'Fen: You\'d make a fine ranger.', post: 'Fen: The Snare Gang has been quieter round here lately. Something\'s changed.' }
@@ -12332,7 +12405,7 @@ const COUNCIL = [
     won: ['Vesper: Pearl awaits you in the next chamber. Do bring a towel.'],
     after: 'Vesper: Every great story needs a next chapter. Yours is through that door.' },
   { id: 'pearl', name: 'Pearl', look: 'pearl', floor: 'q', pillar: 'A', bg: 'tide', title: 'Councillor of the Reef',
-    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('chromacuttle', 56 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
+    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('octavenom', 56 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
     intro: ['Pearl: G\'day! I\'m Pearl, Councillor of the Reef. I spend more time underwater than on dry land!', 'Pearl: The reef is the most beautiful place in the Reach, and the most dangerous.', 'Pearl: Let\'s dive in!'],
     rematch: ['Pearl: Champion! The swell\'s up today. Paddle out with me!'],
     win: 'Pearl: Wow! Swept clean away.',
@@ -12352,7 +12425,7 @@ COUNCIL.forEach(C => {
 // the last battle of the story, and the hardest: the highest levels in the game and every Wildling fully grown.
 // His Dinglet from the Saltbush Trail is a Moonhowl now; Aquilarch (his pseudo-legendary) leads the way home
 TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 250, leader: true, music: 'champion', items: ['super', 'super', 'super', 'super'],
-  team: () => { const b = rematch(); return [mv('starmaw', 58 + b), mv('thylaspectre', 59 + b), mv('australis', 59 + b), mv('moonhowl', 60 + b), mv('megalanox', 60 + b), mv('aquilarch', 62 + b)]; },
+  team: () => { const b = rematch(); return [mv('starmaw', 57 + b), mv('thylaspectre', 58 + b), mv('australis', 58 + b), mv('moonhowl', 59 + b), mv('megalanox', 59 + b), mv('aquilarch', 61 + b)]; },
   win: 'Kestrel: ...That\'s it. That\'s the one.' };
 TRAINERS.rival5 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 90, items: ['super'],
   team: () => [['grinokka', 50], ['voltglider', 50], [jarrahSixth(), 51], [evolvedFor(jarrahPseudo(), 51), 51], [evolvedFor(jarrahMate(), 51), 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
@@ -12455,13 +12528,19 @@ async function championTalk() {
   } else {
     await say('Kestrel: Still the Champion. I\'d expect nothing less.');
   }
-  // becoming Champion ends Chapter 3 and the game, unless the Thylarion is still waiting
-  // in Ancient Gorge: then its screen gets THE END instead
+  // becoming Champion ends Chapter 3 and the game. The Thylarion always comes first now (the
+  // Snowy Mountains only open once it's caught); the check stays for saves from before that
   const last = first && !!G.flags.thylarion;
   await hallOfFame(last);
   World.removeEnt('banksiaH'); World.removeEnt('jarrahH');
   await warpTo('summit', 11, 7, 'down');
   await say(first ? 'Ranger: Champion {P}! The whole Reach is talking about you. Come back and defend your title any time!' : 'Ranger: Another win for the Champion!');
+  if (first) {
+    // the post-game legend
+    sfx('radio'); await wait(30);
+    await say('Bzzt... Your Field Radio crackles. It\'s Mum!');
+    await say('Mum: Champion! I always knew it, love. Now, folk at Billabong Bend keep hearing something huge booming in the billabong at night. Pop home and have a look when you can!');
+  }
   if (last) await say('Thanks for playing Wildbound! Keep exploring the Southern Reach and fill your Field Journal.');
   else if (first) await say(G.flags.gorgeCrake ? 'Far away past the Red Centre, the Thylarion is still waiting for you in Ancient Gorge.'
     : 'One journey is left: Crake is still loose, and he\'s heading for Ancient Gorge and the Thylarion. Take the Red Centre Track north of Harbour Heights!');
@@ -12559,7 +12638,7 @@ buildExtraRoute({ id: 'summittrack', name: 'Summit Track', theme: 'snow', bg: 's
   beat: { flag: 'rival5', run: () => rival5Event() } });
 
 // small touches: Kestrel's look and lines elsewhere in the Reach
-if (TRAINERS.r10c) Object.assign(TRAINERS.r10c, { look: 'kestrel', post: 'Kestrel: When you\'re ready for a real test, climb the Snowy Mountains. I\'ll be waiting at the top.' });
+if (TRAINERS.r10c) Object.assign(TRAINERS.r10c, { look: 'kestrel', post: 'Kestrel: Stop Crake and see to the Thylarion first. Then climb the Snowy Mountains. I\'ll be waiting at the top.' });
 for (const m of Object.values(MAPS)) for (const n of m.npcs || []) if (n.trainer === 'r10c') n.look = 'kestrel';
 
 /* ---- dungeons.js ---- */
@@ -12795,7 +12874,7 @@ const caveMap = (o) => Object.assign({ music: 'cave', cave: true, border: '^', c
       { id: 'lguide', x: 19, y: 11, dir: 'left', look: 'chaser', text: ['Fire Ranger: Careful! These tubes were carved by flowing lava, and some of it\'s still flowing.', 'Fire Ranger: See that boulder in the narrow gap? Give it a shove. If you get a boulder stuck, just leave the cave and come back. They always roll back into place.'] },
       ...caveTrainers('lv', [
         [16, 10, 'left', 5, 'Geologist', 'Dr Ferris', 'prospector', [['thornit', 38], ['geckopal', 38], ['relicub', 39]], 'Dr Ferris: Fascinating basalt! Oh, and a fascinating challenger!', 'Dr Ferris: Igneous... ignominious.', 'Dr Ferris: Push a boulder into the lava and it cools into solid rock. Very handy.'],
-        [5, 3, 'right', 6, 'Miner', 'Coaly', 'miner', [['beardlet', 39], ['spikidna', 39], ['goanlet', 40]], 'Coaly: Made it across the lava? Then you can handle me!', 'Coaly: Mined out.', 'Coaly: Cinder Plains is straight up the tube. Mind the heat.']
+        [5, 3, 'right', 6, 'Miner', 'Coaly', 'miner', [['pyromander', 39], ['spikidna', 39], ['goanlet', 40]], 'Coaly: Made it across the lava? Then you can handle me!', 'Coaly: Mined out.', 'Coaly: Cinder Plains is straight up the tube. Mind the heat.']
       ])
     ]
   });
@@ -13967,8 +14046,8 @@ const digCost = m => Math.max(1, Math.floor(maxHP(m) / 8));
    - Before the third Lodge, tables are mostly first stages; a second stage may turn up
      as a rare (2-5%) find on routes whose levels reach its evolution level. From Lodge 4 on, first and second stages mix, and
      third stages are rare finds from Lodge 6 on.
-   - The pseudo-legendary lines (roster3.js) are 1-3% finds, Cumulet as early as the
-     Galah Foothills.
+   - The pseudo-legendary lines (roster3.js) are 1-3% finds, Tinkit (the clockwork Volt one, newlines.js) as early as the
+     Galah Foothills. Cumulet (Hectorus) is a normal line now and an ordinary find there.
    - Every line that ends in an Apex giant is a rare find too (weight 2-3, about 2-4%), whatever
      the stage. apexspawn.js also hides one Apex-line first stage before the second Lodge.
    - The fire quoll (Ashkit > Cinderquoll > Pyrequoll) and the leafy seadragon (Driftlet > Frondrake >
@@ -13989,34 +14068,34 @@ const ENC_TABLE = {
   route1: [[2, 5], ['quokkit', 35], ['swooplet', 30], ['kookit', 20], ['larvel', 12]],
   creek: [[4, 6], ['toxoad', 30], ['fronglet', 25], ['nymphlet', 3], ['squirmlet', 15], ['skinklet', 10]],
   woods: [[5, 8], ['stickle', 35], ['sugaspark', 30], ['flitlet', 15], ['dangleglow', 15], ['redbit', 3]],
-  foothills: [[7, 9], ['numbling', 30], ['spikidna', 25], ['fluttle', 20], ['stumplet', 13], ['skinklet', 10], ['cumulet', 2]],
+  foothills: [[7, 9], ['tinkit', 3], ['numbling', 30], ['spikidna', 25], ['fluttle', 20], ['stumplet', 13], ['skinklet', 10], ['cumulet', 8]],
   wattlegully: [[16, 19], ['kookit', 35], ['fluttle', 25], ['spikidna', 20], ['stickle', 15], ['cackaburra', 5, 18, 19]],
   lagoonwalk: [[6, 9], ['toxoad', 28], ['nymphlet', 3], ['squirmlet', 20], ['turtleaf', 14], ['larvel', 10], ['chrysalim', 3, 8, 9]],
   // the coast (Lodge 2): Saltbush Trail, Windmill Rise, Banksia Heath and the Saltpan Flats
-  route3: [[12, 15], ['pipguin', 30], ['scoopling', 25], ['turtleaf', 20], ['peglet', 12], ['driftlet', 2]],
-  windmill: [[13, 15], ['vanelet', 32], ['swooplet', 28], ['emulet', 20], ['sugaspark', 17]],
+  route3: [[12, 15], ['pipguin', 30], ['raylet', 20], ['turtleaf', 20], ['peglet', 12], ['driftlet', 2]],
+  windmill: [[13, 15], ['fuselet', 18], ['vanelet', 32], ['swooplet', 28], ['emulet', 20], ['sugaspark', 17]],
   banksiaheath: [[14, 17], ['quokkit', 28], ['skinklet', 24], ['numbling', 20], ['driftlet', 2], ['spikidna', 10], ['redbit', 3]],
-  saltpan: [[16, 18], ['cuttlet', 30], ['anemite', 26], ['inkygnet', 20], ['icelid', 16]],
+  saltpan: [[16, 18], ['rimespore', 22], ['anemite', 26], ['inkygnet', 20], ['icelid', 16]],
   // red dirt country (Lodge 3)
-  route4: [[18, 22], ['thornit', 30], ['bilbit', 25], ['goanlet', 3], ['antick', 13], ['emulet', 8], ['spearling', 4, 18, 20]],
+  route4: [[18, 22], ['salamite', 12], ['thornit', 30], ['bilbit', 25], ['goanlet', 3], ['antick', 13], ['emulet', 8], ['spearling', 4, 18, 20]],
   willyflats: [[21, 24], ['dinglet', 28], ['rangling', 23], ['hisslet', 18], ['ashkit', 3], ['geckopal', 12], ['ochrelet', 4, 19, 22]],
   stockyard: [[22, 25], ['emulet', 32], ['bilbit', 24], ['dinglet', 20], ['antick', 15], ['emurge', 5, 25, 25], ['soaklet', 4, 20, 22]],
   dingofence: [[22, 25], ['rangling', 26], ['bilbit', 22], ['goanlet', 3], ['ashkit', 2], ['antick', 10], ['wallarang', 3, 25, 25]],
   // the gibber plains and the first crossing of the Great Divide (after Lodge 3)
-  gibbertrack: [[24, 26], ['dustling', 30], ['hisslet', 22], ['geodling', 20], ['didgelet', 16], ['chirrup', 15], ['ochrewalk', 5, 24, 25]],
-  saltlake: [[25, 27], ['mindle', 34], ['scoopling', 26], ['dustling', 22], ['magswoop', 18], ['hornlet', 2]],
+  gibbertrack: [[24, 26], ['tinkit', 3], ['dustling', 30], ['hisslet', 22], ['geodling', 20], ['didgelet', 16], ['chirrup', 15], ['ochrewalk', 5, 24, 25]],
+  saltlake: [[25, 27], ['mindle', 34], ['flurrabit', 22], ['dustling', 22], ['magswoop', 18], ['hornlet', 2]],
   'divwest1,divwest2': [[25, 28], ['flitlet', 30], ['squirmlet', 25], ['geckopal', 20], ['redbit', 3, 26, 29], ['ghostwing', 10, 27, 29]],
   // the monsoon tropics (Lodge 4)
   route5: [[24, 28], ['chirrup', 30], ['didgelet', 23], ['coilet', 18], ['pteroo', 15], ['barrafry', 12], ['kindlet', 2, 24, 27]],
-  stormridge: [[26, 29], ['vanelet', 30], ['fanlet', 25], ['boomble', 20], ['voltglider', 15], ['spectrafan', 7], ['boxaroo', 8, 26, 28]],
-  stormgorge: [[27, 30], ['glintle', 30], ['pteroo', 25], ['cicadrone', 20], ['thornphasm', 13], ['aurocarab', 10], ['cumulet', 2, 27, 29]],
+  stormridge: [[26, 29], ['sparkwick', 12], ['vanelet', 30], ['fanlet', 25], ['boomble', 20], ['voltglider', 15], ['spectrafan', 7], ['boxaroo', 8, 26, 28]],
+  stormgorge: [[27, 30], ['glintle', 30], ['pteroo', 25], ['cicadrone', 20], ['thornphasm', 13], ['aurocarab', 10], ['stormbank', 8, 27, 29]],
   // rainforest (Lodge 5)
   route6: [[28, 32], ['cassowarden', 3], ['gumshade', 23], ['glintle', 20], ['coilet', 15], ['aurocarab', 10], ['yowlet', 2, 28, 30]],
   canopygully: [[30, 33], ['fronglet', 28], ['cassowarden', 3], ['hollowmaw', 20], ['mothalune', 17], ['gumshade', 10], ['wedgling', 3, 28, 29]],
   'grotto1,grotto2': [[28, 31], ['glimmet', 33], ['ghostwing', 32], ['stripestral', 18], ['geckopal', 15], ['glintseed', 2, 28, 29]],
   lyrebird: [[31, 34], ['dropcub', 28], ['spectrafan', 22], ['pteroo', 20], ['hollowmaw', 18], ['gumshade', 12], ['canebrute', 3, 31, 33]],
   // the heart of the Great Divide, and down the escarpment (after Lodge 5)
-  'divheart1,divheart2': [[33, 36], ['floelet', 32], ['tazzle', 3], ['mindle', 22], ['thylakit', 20], ['clubshell', 3]],
+  'divheart1,divheart2': [[33, 36], ['frostcap', 14], ['floelet', 32], ['tazzle', 3], ['mindle', 22], ['thylakit', 20], ['clubshell', 3]],
   escarpment: [[34, 37], ['cassowarden', 3], ['tapestrix', 24, 34, 36], ['aurocarab', 20], ['cackaburra', 16], ['frondfrog', 10], ['boomeroo', 5, 34, 35]],
   // mangroves (Lodge 6)
   route7: [[30, 35], ['mudnip', 30], ['ringling', 22], ['neckling', 22, 30, 33], ['jellbox', 18], ['snapling', 3, 28, 29]],
@@ -14024,21 +14103,21 @@ const ENC_TABLE = {
   croccrossing: [[34, 37], ['citadclaw', 48], ['mirelong', 22], ['tidemane', 15], ['raylet', 12], ['snapling', 3, 28, 29]],
   // fire country (Lodge 7)
   route8: [[36, 39], ['beardlet', 30], ['termound', 22], ['goldig', 20, 33, 37], ['billet', 15, 33, 36], ['scorchemist', 10], ['smoulderkite', 3]],
-  'lava1,lava2': [[37, 40], ['thornmoloch', 26], ['goannox', 3], ['aurumole', 21], ['beardlet', 20], ['ochrewalk', 4], ['pyrobeard', 2, 38, 40], ['scoriath', 2, 40, 40]],
-  obsidianpass: [[38, 41], ['thornmoloch', 30], ['scorchemist', 24], ['cathedrite', 20], ['crackerjaw', 15], ['auralet', 13], ['lumiflare', 2]],
+  'lava1,lava2': [[37, 40], ['pyromander', 14], ['thornmoloch', 26], ['goannox', 3], ['aurumole', 21], ['beardlet', 20], ['ochrewalk', 4], ['pyrobeard', 2, 38, 40], ['scoriath', 2, 40, 40]],
+  obsidianpass: [[38, 41], ['pyrocket', 8], ['thornmoloch', 30], ['scorchemist', 24], ['cathedrite', 20], ['crackerjaw', 15], ['auralet', 13], ['lumiflare', 2]],
   basaltsteps: [[40, 43], ['billyblaze', 23], ['cathedrite', 20], ['aurumole', 18], ['pyrobeard', 18], ['auralet', 15], ['pyroxanth', 4], ['scoriath', 2, 42, 43]],
   burntcountry: [[39, 42], ['dronewood', 30], ['torchgrass', 24], ['tapestrix', 18], ['cinderquoll', 3], ['billyblaze', 14], ['pyroxanth', 2, 41, 42]],
   // the south coast (Lodge 8)
   route9: [[38, 43], ['tazzle', 3], ['dugling', 22], ['speckling', 20], ['wombastion', 15], ['relicub', 3], ['devilash', 3, 40, 43]],
-  clifftop: [[42, 45], ['pelagrand', 35], ['breachorus', 22], ['devilash', 3], ['faerguin', 15], ['wedgetalon', 5], ['starstride', 3]],
-  shellbeach: [[43, 46], ['coralback', 28], ['chromacuttle', 22], ['frondrake', 3], ['octavenom', 15], ['swanoir', 12], ['tidemane', 3]],
+  clifftop: [[42, 45], ['mantaurora', 20], ['breachorus', 22], ['devilash', 3], ['faerguin', 15], ['wedgetalon', 5], ['starstride', 3]],
+  shellbeach: [[43, 46], ['coralback', 28], ['starmaw', 15], ['frondrake', 3], ['octavenom', 15], ['swanoir', 12], ['tidemane', 3]],
   lighthouseroad: [[44, 47], ['hoistergeist', 30], ['dugaia', 22, 45, 47], ['breachorus', 20], ['faerguin', 16], ['stingulus', 12]],
   // the Alpine Way and the Peak Climb (the climax)
-  alpineway: [[45, 48], ['dreadrop', 28], ['azurelle', 24], ['grinokka', 20], ['thylaspectre', 14], ['tyrandart', 3]],
-  'peak1,peak2,peak3': [[46, 49], ['coolabox', 34], ['millstorm', 32], ['redfang', 3], ['barrascald', 18], ['thundolith', 8]],
+  alpineway: [[45, 48], ['blizzhare', 10], ['dreadrop', 28], ['azurelle', 24], ['grinokka', 20], ['thylaspectre', 14], ['tyrandart', 3]],
+  'peak1,peak2,peak3': [[46, 49], ['cogwind', 3], ['coolabox', 34], ['millstorm', 32], ['redfang', 3], ['barrascald', 18], ['thundolith', 8]],
   // the high country, on the way to the Council
-  route12: [[44, 49], ['snoozum', 25], ['snowsprig', 22], ['wombastion', 18], ['dingorra', 15], ['bergalith', 15], ['minmirage', 5]],
-  summittrack: [[50, 53], ['hibernox', 25], ['frostbark', 22], ['coolabox', 18], ['bergalith', 17], ['wombolith', 15], ['yowrath', 3, 50, 52]],
+  route12: [[44, 49], ['glacimanita', 10], ['snoozum', 25], ['snowsprig', 22], ['wombastion', 18], ['dingorra', 15], ['bergalith', 15], ['minmirage', 5]],
+  summittrack: [[50, 53], ['blizzhare', 12], ['hibernox', 25], ['frostbark', 22], ['coolabox', 18], ['bergalith', 17], ['wombolith', 15], ['yowrath', 3, 50, 52]],
   'ascent1,ascent2,ascent3': [[50, 53], ['hibernox', 25], ['frostbark', 22], ['aeonox', 3], ['crescentail', 18], ['australis', 15], ['yowrath', 2]],
   // post-game
   route10: [[44, 50], ['dustling', 30], ['thylaspectre', 25, 40, 44], ['fiercoil', 24, 40, 43], ['aeonox', 3], ['springwarden', 4], ['gibberfang', 2]],
@@ -14065,55 +14144,85 @@ applyEncTables();
 
 /* =========================================================
    THE FIELD JOURNAL ORDER (a fixed regional order, like a regional dex)
-   The three starter lines, then every line in the order you'd first meet it along
-   the main path, each line kept together from first stage to last; then the
-   pseudo-legendary lines, the three Keepers and the legends. Species that aren't in
-   the game yet are skipped; anything missing from the list goes on the end.
+   Worked out from the story path: areas in the order you reach them, and in each one
+   its wild Wildlings (commonest first), then its trainers, story battles and gifts.
+   Each line sits where you first meet any of its stages, kept together from first stage
+   to last. Wattle Gully comes after Opal Lodge because its lantana needs the hook from
+   Willy-Willy Flats. Then, at the end, the Apex lines, the pseudo-legendary lines and the
+   legends, each group in the order you first meet them. Species that aren't in the game
+   are skipped; anything missing goes on the end.
    ========================================================= */
 const REGIONAL_DEX = [
-  // starters
+  // the starters, at the Wildbound Sanctuary
   'koalip', 'gumbark', 'eucalorn', 'frillit', 'cindrill', 'pyrofrill', 'platypup', 'plashbill', 'torrentypus',
-  // Bushwalk Track and Creekside Track
+  // Bushwalk Track
   'quokkit', 'grinokka', 'swooplet', 'magswoop', 'kookit', 'cackaburra', 'larvel', 'chrysalim', 'azurelle',
-  'toxoad', 'canebrute', 'fronglet', 'frondfrog', 'nymphlet', 'zephyrdart', 'tyrandart', 'squirmlet', 'gurgulon', 'skinklet', 'azurascale',
+  // Creekside Track
+  'toxoad', 'canebrute', 'fronglet', 'frondfrog', 'squirmlet', 'gurgulon', 'skinklet', 'azurascale', 'spikidna', 'echidrill',
+  'joeling', 'boxaroo', 'boomeroo',
   // Lagoon Walk
   'turtleaf', 'coralback',
-  // Ironbark Woods and the Galah Foothills
-  'redbit', 'redfang', 'funnelord', 'sugaspark', 'voltglider', 'stickle', 'thornphasm', 'flitlet', 'ghostwing',
-  'dangleglow', 'glimmet', 'lumiflare', 'numbling', 'stripestral', 'spikidna', 'echidrill', 'fluttle', 'mothalune', 'stumplet', 'hollowmaw',
-  // Saltbush Trail, Windmill Rise, Banksia Heath and the Saltpan Flats
-  'pipguin', 'faerguin', 'scoopling', 'pelagrand', 'peglet', 'hoistergeist',
-  'vanelet', 'millstorm', 'emulet', 'emurge', 'dromornox',
-  'cuttlet', 'chromacuttle', 'anemite', 'anemonarch', 'inkygnet', 'swanoir', 'icelid', 'coolabox',
-  // Red Sand Track, Willy-Willy Flats, Redgum Downs and the Dingo Fence
-  'thornit', 'thornmoloch', 'bilbit', 'lunabil', 'goanlet', 'goannox', 'megalanox', 'antick', 'mandibull',
-  'spearling', 'torchgrass', 'pyroxanth',
-  'dinglet', 'dingorra', 'moonhowl', 'rangling', 'wallarang', 'crescentail', 'hisslet', 'fiercoil', 'gibberfang', 'ashkit', 'cinderquoll', 'pyrequoll',
-  'geckopal', 'opalisk', 'mindle', 'minmirage', 'ochrelet', 'ochrewalk', 'ochrelith', 'soaklet', 'wellkeep', 'springwarden',
-  // Gibber Track, Salt Lake Track and the Great Divide's West Tunnel
-  'dustling', 'willywraith', 'geodling', 'crackerjaw', 'thundolith', 'chirrup', 'cicadrone', 'didgelet', 'dronewood',
-  // Monsoon Track, Stormfront Ridge and Stormwater Gorge
-  'coilet', 'tapestrix', 'pteroo', 'pterolune', 'barrafry', 'barrascald',
-  'fanlet', 'spectrafan', 'boomble', 'scorchemist', 'glintle', 'aurocarab',
-  // Rainforest Walk, Canopy Gully, the Glowworm Grotto and Lyrebird Range
-  'cassowlet', 'cassowarden', 'cassowrath', 'gumshade', 'wraithgum', 'dropcub', 'dreadrop',
-  // the Great Divide's Heart
-  'floelet', 'bergalith', 'tazzle', 'devilash', 'nightgnash', 'thylakit', 'thylaspectre',
-  // Mangrove Boardwalk, Tidal Creek and Croc Crossing
-  'mudnip', 'citadclaw', 'neckling', 'mirelong', 'jellbox', 'stingulus',
-  'ringling', 'octavenom', 'flipup', 'tidemane', 'raylet', 'mantaurora', 'calfin', 'breachorus',
-  // Ashfall Road, the Lava Tubes, Obsidian Pass and Basalt Steps
-  'beardlet', 'pyrobeard', 'termound', 'cathedrite', 'goldig', 'aurumole', 'billet', 'billyblaze', 'auralet', 'australis', 'scoriath',
-  // Coastline Highway and Clifftop Way
-  'dugling', 'dugaia', 'speckling', 'starmaw', 'wombit', 'wombastion', 'wombolith', 'relicub', 'aeonox',
-  // the Snowy Mountains
+  // Ironbark Woods
+  'stickle', 'thornphasm', 'sugaspark', 'voltglider', 'flitlet', 'ghostwing', 'dangleglow', 'glimmet', 'lumiflare',
+  'hisslet', 'fiercoil', 'gibberfang',
+  // Galah Foothills
+  'numbling', 'stripestral', 'fluttle', 'mothalune', 'stumplet', 'hollowmaw', 'cumulet', 'stormbank', 'hectorus',
+  // Galah Heights Lodge
+  'coilet', 'tapestrix', 'didgelet', 'dronewood',
+  // Saltbush Trail
+  'pipguin', 'faerguin', 'raylet', 'mantaurora', 'peglet', 'hoistergeist', 'dinglet', 'dingorra', 'moonhowl',
+  // Windmill Rise
+  'vanelet', 'millstorm', 'emulet', 'emurge', 'dromornox', 'fuselet', 'sparkwick', 'pyrocket', 'bilbit', 'lunabil',
+  // Saltpan Flats
+  'anemite', 'anemonarch', 'rimespore', 'frostcap', 'glacimanita', 'inkygnet', 'swanoir', 'icelid', 'coolabox',
+  // Red Sand Track
+  'thornit', 'thornmoloch', 'antick', 'mandibull', 'salamite', 'pyromander', 'spearling', 'torchgrass', 'pyroxanth',
+  // Willy-Willy Flats
+  'rangling', 'wallarang', 'crescentail', 'geckopal', 'opalisk', 'ochrelet', 'ochrewalk', 'ochrelith',
+  // Redgum Downs
+  'soaklet', 'wellkeep', 'springwarden',
+  // Opal Lodge
+  'geodling', 'crackerjaw', 'thundolith',
+  // Gibber Track
+  'dustling', 'willywraith', 'chirrup', 'cicadrone',
+  // Salt Lake Track
+  'mindle', 'minmirage', 'flurrabit', 'blizzhare',
+  // Monsoon Track
+  'pteroo', 'pterolune', 'barrafry', 'barrascald', 'kindlet', 'smoulderkite', 'firebrand',
+  // Starlight Picture Palace
+  'boomble', 'scorchemist',
+  // Stormfront Ridge
+  'fanlet', 'spectrafan',
+  // Stormwater Gorge
+  'glintle', 'aurocarab',
+  // Rainforest Walk
+  'gumshade', 'wraithgum',
+  // Lyrebird Range
+  'dropcub', 'dreadrop',
+  // Great Divide: Heart
+  'floelet', 'bergalith', 'thylakit', 'thylaspectre',
+  // Mangrove Boardwalk
+  'mudnip', 'citadclaw', 'ringling', 'octavenom', 'neckling', 'mirelong', 'jellbox', 'stingulus',
+  // Tidal Creek
+  'flipup', 'tidemane', 'calfin', 'breachorus',
+  // Ashfall Road
+  'beardlet', 'pyrobeard', 'termound', 'cathedrite', 'goldig', 'aurumole', 'billet', 'billyblaze',
+  // Obsidian Pass
+  'auralet', 'australis',
+  // Coastline Highway
+  'dugling', 'dugaia', 'speckling', 'starmaw', 'wombit', 'wombastion', 'wombolith',
+  // Snowy Mountains
   'snoozum', 'hibernox', 'snowsprig', 'frostbark',
-  // the pseudo-legendary lines
-  'cumulet', 'stormbank', 'hectorus', 'kindlet', 'smoulderkite', 'firebrand', 'yowlet', 'yowlurk', 'yowrath',
-  'glintseed', 'starstride', 'skywarden', 'wedgling', 'wedgetalon', 'aquilarch', 'joeling', 'boxaroo', 'boomeroo',
-  'snapling', 'saltjaw', 'crocodread', 'hornlet', 'clubshell', 'tortitan', 'driftlet', 'frondrake', 'kelpwyrm',
-  // the Keepers and the legends
-  'monsoona', 'arridune', 'ashbloom', 'bunyawl', 'thylarion'
+  // the Apex lines, in the order you first meet them
+  'nymphlet', 'zephyrdart', 'tyrandart', 'cassowlet', 'cassowarden', 'cassowrath', 'goanlet', 'goannox', 'megalanox',
+  'hornlet', 'clubshell', 'tortitan', 'tazzle', 'devilash', 'nightgnash', 'yowlet', 'yowlurk', 'yowrath',
+  'snapling', 'saltjaw', 'crocodread', 'scoriath', 'relicub', 'aeonox',
+  // the pseudo-legendary lines, in the order you first meet them
+  'redbit', 'redfang', 'funnelord', 'tinkit', 'cogwind', 'dynamech', 'driftlet', 'frondrake', 'kelpwyrm',
+  'wedgling', 'wedgetalon', 'aquilarch', 'ashkit', 'cinderquoll', 'pyrequoll', 'glintseed', 'starstride', 'skywarden',
+  // the legends, last, in story order: the three Keepers (Divide Peak), the Thylarion
+  // (Ancient Gorge) and the Bunyawl (Billabong Bend, after the Champion)
+  'monsoona', 'arridune', 'ashbloom', 'thylarion', 'bunyawl'
 ];
 {
   const listed = REGIONAL_DEX.filter(id => SPECIES[id]);
@@ -14553,7 +14662,7 @@ async function storyFerris() {
     npcs: [
       { id: 'ferris', x: 17, y: 8, dir: 'down', look: 'prospector', talk: () => storyFerris() },
       ...trailTrainers('bs', [
-        [14, 16, 'left', 3, 'Geologist', 'Rhonda', 'prospector', [['termound', 41], ['goldig', 41], ['billet', 42]], 'Rhonda: Careful! This slope is younger than you are. Let\'s battle on it!', 'Rhonda: Eroded.', 'Rhonda: Boulders cool lava into solid rock. Two in a row will bridge the flow.'],
+        [14, 16, 'left', 3, 'Geologist', 'Rhonda', 'prospector', [['crackerjaw', 41], ['goldig', 41], ['billet', 42]], 'Rhonda: Careful! This slope is younger than you are. Let\'s battle on it!', 'Rhonda: Eroded.', 'Rhonda: Boulders cool lava into solid rock. Two in a row will bridge the flow.'],
         [8, 1, 'down', 2, 'Fire Spotter', 'Cinda', 'chaser', [['kindlet', 42], ['auralet', 42], ['termound', 43]], 'Cinda: Spotted you! Up here you can see every fire for miles.', 'Cinda: Smoked out.', 'Cinda: The rope climb down to the middle terrace is the quickest way to Dr Ferris\'s camp.']
       ])
     ]
@@ -15401,9 +15510,9 @@ const mural = (text) => () => say(text);
     signs: { '3,6': 'SALT LAKE TRACK\nEast: Dry Lake\nWest: Gibber Track' },
     items: [{ id: 'a', x: 34, y: 1, item: 'super', n: 1 }, { id: 'b', x: 7, y: 13, item: 'swift', n: 2 }, { id: 'c', x: 18, y: 7, item: 'tea', n: 1 }],
     npcs: trailTrainers('sl', [
-      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['scoopling', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
+      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['faerguin', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
       [18, 5, 'down', 3, 'Salt Miner', 'Ruth', 'miner', [['dustling', 26], ['mindle', 26]], 'Ruth: Hands off my salt! ...Oh, you only want a battle. Fair enough!', 'Ruth: Rubbed salt in the wound.', 'Ruth: See the little lights drifting over the lake at night? Don\'t follow them. Trust me.'],
-      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['scoopling', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
+      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['tinkit', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
     ])
   });
 }
@@ -15680,7 +15789,7 @@ const mural = (text) => () => say(text);
     npcs: trailTrainers('es', [
       [7, 15, 'left', 1, 'Hiker', 'Moe', 'hiker', [['cassowlet', 35], ['coilet', 35]], 'Moe: All downhill from here! Great for the knees. Terrible for battles. Let\'s fix that!', 'Moe: Rolled downhill.', 'Moe: From up here you can see right across the mangroves to the sea.'],
       [17, 25, 'right', 1, 'Jillaroo', 'Tess', 'jillaroo', [['kookit', 35], ['fronglet', 35], ['glintle', 36]], 'Tess: The escarpment\'s steep, but my team is steeper!', 'Tess: Over the edge.', 'Tess: That scarp back there? You can hop down it, but you\'ll never climb back up.'],
-      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['scoopling', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
+      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['swanoir', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
     ])
   });
 }
@@ -16023,7 +16132,7 @@ async function peakClimax() {
       ...trailTrainers('bc', [
         [9, 35, 'left', 3, 'Fire Ranger', 'Kerry', 'chaser', [['billyblaze', 40], ['torchgrass', 40]], 'Kerry: This whole hillside burnt last summer. Look how fast it\'s coming back! Battle?', 'Kerry: Burnt out.', 'Kerry: Grass trees flower straight after a fire. Give it a month and this slope will be gold.'],
         [4, 26, 'right', 3, 'Bushwalker', 'Rhys', 'hiker2', [['thornphasm', 40], ['dronewood', 41]], 'Rhys: Mind the ash, it gets into everything. Even battles!', 'Rhys: Smoked.', 'Rhys: Termites hollow out the old trees. After a fire, the wind makes them hum like didgeridoos.'],
-        [17, 28, 'left', 3, 'Botanist', 'Hazel', 'botanist', [['dronewood', 41], ['torchgrass', 42]], 'Hazel: Some seeds only open in a fire. Isn\'t that wonderful? Let\'s battle!', 'Hazel: Gone to seed.', 'Hazel: Banksia cones crack open in the heat. The old rangers said a Keeper of fire looks after that.'],
+        [17, 28, 'left', 3, 'Botanist', 'Hazel', 'botanist', [['glacimanita', 41], ['torchgrass', 42]], 'Hazel: Some seeds only open in a fire. Isn\'t that wonderful? Let\'s battle!', 'Hazel: Gone to seed.', 'Hazel: Banksia cones crack open in the heat. The old rangers said a Keeper of fire looks after that.'],
         [8, 6, 'down', 4, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 40], ['fiercoil', 41]], 'Grunt: The boss wants to know where that ranger\'s stake goes. Scram!', 'Grunt: Scorched.', 'Grunt: There\'s an old crater up the ridge. Something lives up there that the boss wants very, very badly.']
       ]),
       { id: 'bcRanger', x: 15, y: 23, dir: 'right', look: 'ranger', text: () => G.flags.raidAsh
@@ -16071,7 +16180,7 @@ async function peakClimax() {
     npcs: [
       ...trailTrainers('sb', [
         [9, 4, 'down', 3, 'Surfer', 'Shaz', 'surfer', [['frondrake', 44], ['coralback', 44]], 'Shaz: Surf\'s flat today. Wanna battle instead?', 'Shaz: Dumped!', 'Shaz: I found my Frondrake as a tiny Driftlet in a rock pool. Took forever to grow, but look at it now!'],
-        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['chromacuttle', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: Chromacuttles flash every colour there is when they\'re cranky. Mine\'s always cranky.'],
+        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['breachorus', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: A Breachorus will zap you right up the fishing line when it\'s cranky. Mine\'s always cranky.'],
         [28, 5, 'down', 3, 'Birdwatcher', 'Lou', 'birder', [['swanoir', 45], ['tidemane', 45], ['coralback', 45]], 'Lou: Shh! There\'s a black swan on the water... Oh, never mind. Battle!', 'Lou: Flown off.', 'Lou: The gannets nest out on the point. The village is named after them.']
       ]),
       { id: 'sbComber', x: 31, y: 9, dir: 'left', look: 'oldlady', text: () => G.flags.raidAsh && !G.flags.gannetDock
@@ -16106,7 +16215,7 @@ async function peakClimax() {
       { id: 'gpKid', x: 16, y: 8, dir: 'down', look: 'kid', wander: true, text: ['Gannets dive into the sea from way up high, like arrows! I wanna learn to do that.'] },
       { id: 'gpOld', x: 6, y: 13, dir: 'right', look: 'oldlady', text: ['Harbour Heights is just up Lighthouse Road. Too big and too noisy, if you ask me.'] }
     ],
-    triggers: [{ x: 3, y: 10, w: 1, h: 2, cond: () => !!G.flags.raidAsh && !G.flags.gannetDock && !G.flags.crakeFinal, run: () => gannetDock() }]
+    triggers: [{ x: 3, y: 1, w: 1, h: 16, cond: () => !!G.flags.raidAsh && !G.flags.gannetDock && !G.flags.crakeFinal, run: () => gannetDock() }]
   });
   MAPS.stationGP = stationMap('gannet', 4, 7, LATE_STOCK, { look: 'surfer', text: ['I came for the surf and stayed for the fish and chips.'] });
   MAPS.gphouse = houseMap('gannet', 10, 7, { id: 'gpmara', look: 'oldlady', talk: giftTalk('giftGP',
@@ -16158,7 +16267,7 @@ async function peakClimax() {
     items: [{ id: 'a', x: 1, y: 38, item: 'tonic', n: 2 }, { id: 'b', x: 22, y: 1, item: 'super', n: 2 }, { id: 'c', x: 1, y: 23, item: 'swift', n: 2 }, { id: 'd', x: 22, y: 12, item: 'balm', n: 2 }],
     npcs: [
       ...trailTrainers('aw', [
-        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['tyrandart', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
+        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['blizzhare', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
         [15, 21, 'right', 3, 'Hiker', 'Gus', 'hiker', [['dreadrop', 46], ['thylaspectre', 47]], 'Gus: Watch the snow gums. Drop bears love a high branch.', 'Gus: Dropped.', 'Gus: Bogong moths fly all the way up here every summer. The Azurelles follow them.'],
         [16, 9, 'left', 4, 'Ace Ranger', 'Yara', 'ranger', [['azurelle', 47], ['grinokka', 47], ['dreadrop', 47]], 'Yara: Rocco left me to watch the road. Nobody said I couldn\'t battle!', 'Yara: Fair enough. Up you go.', 'Yara: The Peak Climb is three floors of ice. There\'s a ranger at the top who can patch up your team.']
       ]),
@@ -16166,12 +16275,10 @@ async function peakClimax() {
         [5, 8, 'down', 2, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 45], ['millstorm', 46]], 'Grunt: The Peak Climb is closed! By order of... um... the Snare Gang!', 'Grunt: Frozen out.', 'Grunt: The boss went up with the cages hours ago. You\'ll never catch him.'],
         [3, 11, 'up', 2, 'Snare Gang', 'Grunt', 'grunt', [['octavenom', 45], ['fiercoil', 46]], 'Grunt: Nobody goes up the mountain today!', 'Grunt: Brr. I hate the cold.', 'Grunt: Admin Raven is up at the top. Raven doesn\'t lose. Well. Hardly ever.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.crakeFinal })),
-      { id: 'awGuard', x: 13, y: 1, dir: 'down', look: 'ranger', text: () => G.flags.badge8
-        ? ['Ranger: The Snowy Mountains are just ahead, Grand Ranger. Rug up!']
-        : ['Ranger: Only Grand Rangers may go up into the Snowy Mountains. Come back with eight badges!'] }
+      { id: 'awGuard', x: 13, y: 1, dir: 'down', look: 'ranger', text: () => awGuardLine() }
     ],
-    triggers: [{ x: 11, y: 1, w: 2, h: 1, cond: () => !G.flags.badge8,
-      run: () => gateBlock('awGuard', 'Ranger: Sorry, only Grand Rangers may go up into the Snowy Mountains. Win your eighth badge first!', 'down') }]
+    triggers: [{ x: 11, y: 1, w: 2, h: 1, cond: () => !(G.flags.badge8 && snowyOpen()),
+      run: () => gateBlock('awGuard', awGuardLine()[0].replace('Ranger: ', 'Ranger: Sorry. '), 'down') }]
   });
 }
 {
@@ -16313,8 +16420,10 @@ applyEncTables();
       t.run = () => gateBlock('snowguard', 'Ranger: Sorry, the Alpine Way is closed. Snare Gang trucks have been tearing up and down it all week.', 'right');
     }
     if (t.x === 11 && t.y === 1) {
-      t.cond = () => !(G.flags.crakeFinal && G.flags.badge8);
-      t.run = () => gateBlock('harbourguard', 'Ranger: Sorry, the road north is only open to Grand Rangers.', 'down');
+      t.cond = () => !redCentreOpen();
+      t.run = () => gateBlock('harbourguard', postGame()
+        ? `Ranger: Sorry, nobody can get through that red dust storm. Banksia says only the Three can settle it. (${keepersAnswered()} of 3 Keepers)`
+        : 'Ranger: Sorry, the road north is only open to Grand Rangers.', 'down');
     }
   }
   const sg = H.npcs.find(n => n.id === 'snowguard');
@@ -16322,7 +16431,9 @@ applyEncTables();
     : alpineOpen() ? ['Ranger: The Alpine Way is open. Rocco and the rangers went up after the Gang\'s truck. Be careful up there!']
     : ['Ranger: The Alpine Way is closed. Snare Gang trucks have been tearing up and down it all week.'];
   const hg = H.npcs.find(n => n.id === 'harbourguard');
-  if (hg) { const old = hg.text; hg.text = () => G.flags.crakeFinal && G.flags.badge8 ? (typeof old === 'function' ? old() : old) : ['Ranger: The road north to the Red Centre is only open to Grand Rangers.']; }
+  if (hg) { const old = hg.text; hg.text = () => redCentreOpen() ? (typeof old === 'function' ? old() : old)
+    : postGame() ? ['Ranger: A red dust storm has swallowed the Red Centre Track. Crake ran straight into it, and nobody can follow.', `Ranger: Banksia says the Three can settle it. Visit them at Billabong Lagoon, Dry Lake and Ashen Heart. (${keepersAnswered()} of 3 so far)`]
+    : ['Ranger: The road north to the Red Centre is only open to Grand Rangers.']; }
   if (MAPS.route12.signs) MAPS.route12.signs['12,27'] = 'SNOWY MOUNTAINS\nSouth: Alpine Way';
 }
 
@@ -16357,35 +16468,65 @@ for (const [after, places] of [
 }
 
 /* =========================================================
-   POST-GAME: THE THREE AT HOME
+   CHAPTER 3: THE THREE AT HOME
    Once Crake is beaten on Divide Peak and you're a Grand Ranger, each Keeper waits at its
    own place: Monsoona over Billabong Lagoon, Arridune by the marker on Dry Lake and Ashbloom
-   on the Burn Stone's plinth in Ashen Heart. Knock one out and it comes back; bond with it
-   and it travels with you.
+   on the Burn Stone's plinth in Ashen Heart. Each one tests you: beat it or bond with it and it
+   has answered you (keeperCalm_*). When all three have answered, the red dust storm on the Red
+   Centre Track settles and the road to Ancient Gorge opens. The story is fixed from here: the
+   Three, then Crake and the Thylarion in the gorge, then the Snowy Mountains and the Council.
+   Knock a Keeper out and it comes back, so it can still be bonded with later.
    ========================================================= */
 const postGame = () => !!(G.flags.crakeFinal && G.flags.badge8);
+const KEEPERS = ['monsoona', 'arridune', 'ashbloom'];
+const keepersAnswered = () => KEEPERS.filter(sp => G.flags['keeper_' + sp] || G.flags['keeperCalm_' + sp]).length;
+// the Red Centre Track opens once all three have answered (or for saves already past the gorge)
+const redCentreOpen = () => !!(postGame() && (keepersAnswered() === 3 || G.flags.gorgeCrake || G.flags.thylarion || G.flags.champion));
+// the Snowy Mountains and the Council wait until the Thylarion is safe with you
+const snowyOpen = () => !!(G.flags.thylarion || G.flags.champion || G.flags.rival5);
+// the ranger at the foot of the Snowy Mountains
+function awGuardLine() {
+  if (!G.flags.badge8) return ['Ranger: Only Grand Rangers may go up into the Snowy Mountains. Come back with eight badges!'];
+  if (snowyOpen()) return ['Ranger: The Snowy Mountains are just ahead, Grand Ranger. Rug up!'];
+  if (G.flags.gorgeCrake) return ['Ranger: The Thylarion is still waiting for you in Ancient Gorge. Banksia wants it safe with a ranger before anyone goes up to the Council.'];
+  return ['Ranger: Banksia\'s orders: nobody goes up to the Council while Crake is loose. Settle the storm with the Three, then stop him at Ancient Gorge!'];
+}
 async function keeperTalk(sp, lvl, bg, intro, bonded) {
   for (const s of intro) await say(s);
   cry(sp); Game.shake = 12; await wait(30);
   const res = await startBattle({ wild: makeMon(sp, lvl), music: 'legend', bg });
+  const had = keepersAnswered();
   if (res === 'caught') { G.flags['keeper_' + sp] = true; World.removeEnt('pg_' + sp); await say(bonded); }
   else if (res === 'win') await say(`${SPECIES[sp].name} fades away... but the old rangers' tellings say a Keeper never leaves its place for long.`);
   else if (res === 'run') await say(`${SPECIES[sp].name} watches you go.`);
+  if (res !== 'caught' && res !== 'win') return;
+  G.flags['keeperCalm_' + sp] = true;
+  const n = keepersAnswered();
+  if (n === had) return;
+  if (n < 3) {
+    await say(`The Keeper has tested you and found you worthy. (${n} of 3)`);
+    await say(`Far to the north, the red dust storm over the Red Centre Track thins a little. ${n === 2 ? 'One Keeper is' : 'Two Keepers are'} still waiting for you.`);
+  } else {
+    Game.shake = 16; await wait(20);
+    await say('Three cries ring out across the Reach at once: rain, a hot wind, a crackle of fire.');
+    await say('Far to the north, the red dust storm over the Red Centre Track settles at last. The road to Ancient Gorge is open!');
+    await say('Head north from Harbour Heights and stop Crake before he reaches the Thylarion!');
+  }
 }
 MAPS.lagoon.npcs.push({ id: 'pg_monsoona', x: 12, y: 10, dir: 'down', mon: 'monsoona', cond: () => postGame() && !G.flags.keeper_monsoona,
   talk: () => keeperTalk('monsoona', 52, 'swamp', [
     'Rain begins to patter on the still water of the lagoon, though there isn\'t a cloud in the sky.',
-    'Monsoona stands in the shallows, its storm-cloud plumes dripping. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
+    'Monsoona stands in the shallows, its storm-cloud plumes dripping. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown.'],
   'Monsoona folds its plumes around you like the first cool rain of the Wet. The Keeper of the Wet is travelling with you now.') });
 MAPS.drylake.npcs.push({ id: 'pg_arridune', x: 14, y: 9, dir: 'left', mon: 'arridune', cond: () => postGame() && !G.flags.keeper_arridune,
   talk: () => keeperTalk('arridune', 52, 'dry', [
     'The heat haze over the salt thickens into a great armoured shape beside the old stone marker, its tail curled high.',
-    'Arridune raises the blazing sun in its tail. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
+    'Arridune raises the blazing sun in its tail. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown.'],
   'The heat haze settles over the salt. The Keeper of the Dry has chosen to walk with you.') });
 MAPS.ashenheart.npcs.push({ id: 'pg_ashbloom', x: 10, y: 7, dir: 'down', mon: 'ashbloom', cond: () => postGame() && !G.flags.keeper_ashbloom,
   talk: () => keeperTalk('ashbloom', 52, 'lava', [
     'A little ball of flame is dancing on the basalt plinth where the Burn Stone used to sit.',
-    'Ashbloom\'s banksia-cone crown cracks open and sparks spill out. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown!'],
+    'Ashbloom\'s banksia-cone crown cracks open and sparks spill out. It remembers you from Divide Peak, and before it settles the storm, it wants to see how strong you\'ve grown!'],
   'Ashbloom curls up in your hands, warm as a campfire coal. The Keeper of the Burn is travelling with you now.') });
 // Kestrel only waits at Dry Lake until the climax; after that the Champion is back at the Council
 { const k = MAPS.drylake.npcs.find(n => n.id === 'kestrelDL'); if (k) { const c = k.cond; k.cond = () => (!c || c()) && !postGame(); } }
@@ -16951,7 +17092,10 @@ class FlyMapUI {
     const all = REACH_PLACES.filter(pl => !pl.post || this.post);
     this.here = all[placeOfMap(all, World.id)] || null;
     this.only = only;
-    this.towns = all.filter(pl => { const k = flyKey(pl); return k && flyVisited()[k] && flySpot(k); });
+    // a town whose arrival event is still waiting (it plays as you walk in) can't be flown to,
+    // or landing north of it would skip the story
+    const pending = { mangrove: () => !G.flags.rival4, cinder: () => !G.flags.dusk2 };
+    this.towns = all.filter(pl => { const k = flyKey(pl); return k && flyVisited()[k] && flySpot(k) && !(pending[k] && pending[k]()); });
     // the ring moves freely and picks up the visited towns; it starts on the town you're nearest
     const spots = this.towns.map(placePos);
     this.cur = new ReachPointer(spots, spots[Math.max(0, this.towns.findIndex(pl => flyKey(pl) === start))]);
@@ -24231,6 +24375,332 @@ const WK = (() => {
   }, 0.98, 'A thunderstorm taller than any mountain, which rises over the same islands almost every afternoon. Its arms are lightning, and pilots steer well around it.');
 })();
 
+/* ---- newart.js ---- */
+'use strict';
+/* =========================================================
+   WILDBOUND — newart.js
+   Sprites for the seven lines in newlines.js, facing left like every sprite:
+     Fuselet / Sparkwick / Pyrocket   a firecracker with arms / a little rocket with fists and a grin / a big space rocket lifting off
+     Rimespore / Frostcap / Glacimanita   a frosty toadstool / a waddling ice-crusted mushroom / a giant icy toadstool
+     Flurrabit / Blizzhare            a white snow bunny / a hare racing with a blizzard behind it
+     Tinkit / Cogwind / Dynamech      a wind-up tin toy / an upright clockwork critter / a clockwork giant with a dynamo heart
+     Salamite / Pyromander            a spotted black salamander on coals / a big one with ember spots and flames down its back
+   Also drops any wild encounter for a Wildling that no longer exists (the cut pelican and cuttlefish lines).
+   Loaded after pseudoart.js (uses redrawStage from finals.js and the WK kit).
+   ========================================================= */
+for (const M of Object.values(MAPS)) if (Array.isArray(M.encounters)) M.encounters = M.encounters.filter(e => SPECIES[e.sp]);
+(() => {
+  const { taper } = WK;
+  const bolt = (p, pts, w = 1.2) => { p.ln(pts, w, '#fff06a'); p.ln(pts, w * 0.4, '#ffffff'); };
+  const star = (p, x, y, r, c, c2) => { p.p([x, y - r, x + r * 0.3, y - r * 0.3, x + r, y, x + r * 0.3, y + r * 0.3, x, y + r, x - r * 0.3, y + r * 0.3, x - r, y, x - r * 0.3, y - r * 0.3], c); if (c2) p.ci(x, y, r * 0.3, c2); };
+  const shadow = (p, x, y, rx) => p.e(x, y, rx, rx * 0.12, 'rgba(30,30,40,0.22)');
+
+  /* ---------------- the living firework ---------------- */
+  const FW = { red: '#d83a3a', redd: '#9a2228', gold: '#f0c040', paper: '#f4e6c8', cord: '#8a5a32', cordd: '#5a3a1e', sp: '#ffd84a', sp2: '#ff8a2a' };
+  const sparks = (p, x, y, n, r) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.ln([x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4, x + Math.cos(a) * r, y + Math.sin(a) * r], 0.8, i % 2 ? FW.sp : FW.sp2); } };
+  redrawStage('fuselet', p => {
+    shadow(p, 32, 60, 13);
+    // a firecracker: a paper tube with gold bands, little arms, sparking from the fuse on its head
+    p.ln([26, 58, 25, 52], 3, FW.redd); p.ln([37, 58, 38, 52], 3, FW.redd);
+    p.r(22, 28, 20, 26, FW.red); p.r(22, 28, 4, 26, FW.redd); p.r(38, 28, 4, 26, '#e85a50');
+    for (const y of [31, 50]) p.r(21, y, 22, 2.4, FW.gold);
+    p.e(32, 28, 10, 2.4, FW.paper); p.e(32, 28, 7, 1.4, '#d8c8a4');
+    p.ln([20, 38, 14, 42, 12, 38], 2.4, FW.red); p.ln([44, 38, 50, 42, 52, 37], 2.4, FW.red);
+    p.ln([32, 27, 33, 22, 30, 18], 1.6, FW.cord);
+    sparks(p, 30, 15, 10, 8); star(p, 30, 15, 4, FW.sp);
+    p.ci(27.6, 39, 2.2, '#ffffff'); p.ci(35, 39, 2.2, '#ffffff'); p.ci(27.2, 39.4, 1.2, '#2a0a0a'); p.ci(34.6, 39.4, 1.2, '#2a0a0a');
+    p.p([28, 44, 35, 44, 31.6, 47], '#5a1414');
+    bolt(p, [12, 26, 10, 30, 13, 31, 11, 35], 1); bolt(p, [52, 24, 55, 28, 52, 29, 54, 33], 1);
+  }, q => { q.glow(30, 15, 3, '#fff2a0'); q.px(26.9, 38.6, '#ffffff'); q.px(34.3, 38.6, '#ffffff'); }, 0.8,
+    'A little firecracker with a sparking fuse on its head. It fizzes with excitement at everything, which keeps burning its fuse shorter.');
+  // Sparkwick is drawn along its own axis: u runs from the nozzle (0) to the nose tip (40), v across the body
+  const RK = (u, v) => [41 - 0.6 * u + 0.8 * v, 43 - 0.8 * u - 0.6 * v];
+  const burst = (p, x, y, r, c, c2) => {
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2 + 0.2, cs = Math.cos(a), sn = Math.sin(a);
+      p.ln([x + cs * r * 0.3, y + sn * r * 0.3, x + cs * r, y + sn * r], 0.7, c); p.ci(x + cs * r * 1.1, y + sn * r * 1.1, 0.7, c2);
+    }
+    p.ci(x, y, r * 0.2, c2);
+  };
+  redrawStage('sparkwick', p => {
+    // Fuselet grown up: a roaring little rocket with a big angry grin, blasting up and to the left,
+    // fists crackling with charge, fins kicked out like legs, fireworks bursting in the sky behind it
+    const P = (pts, c) => p.p(pts.flatMap(([u, v]) => RK(u, v)), c);
+    const Ln = (pts, w, c) => p.ln(pts.flatMap(([u, v]) => RK(u, v)), w, c);
+    const Ci = (u, v, r, c) => { const [x, y] = RK(u, v); p.ci(x, y, r, c); };
+    burst(p, 52, 11, 9, '#ff6ad0', '#ffd8f4'); burst(p, 9, 42, 7, '#6ad8ff', '#e4faff'); burst(p, 57, 34, 5, '#a8ff6a', '#f2ffd8');
+    for (const [x, y, r] of [[58, 61, 5], [53, 63, 4], [62, 55, 3]]) p.ci(x, y, r, 'rgba(210,200,220,0.55)');
+    // the exhaust: a long roaring plume, white-hot at the core
+    P([[2, -6.2], [-5, -7.6], [-11, -6.4], [-15, -8.4], [-17, -4.6], [-24, -5.6], [-21, -1.8], [-29, 0], [-21, 1.8], [-24, 5.6], [-17, 4.6], [-15, 8.4], [-11, 6.4], [-5, 7.6], [2, 6.2]], '#ff5a1a');
+    P([[2, -4.4], [-6, -5.4], [-12, -4], [-17, -2], [-22, 0], [-17, 2], [-12, 4], [-6, 5.4], [2, 4.4]], '#ffa030');
+    P([[2, -2.8], [-6, -3], [-13, 0], [-6, 3], [2, 2.8]], '#ffe070');
+    P([[2, -1.3], [-4, -1.3], [-7, 0], [-4, 1.3], [2, 1.3]], '#ffffff');
+    // fins kicked out like legs, and the nozzle
+    P([[7, -6.2], [-1, -13.4], [-4, -12.6], [0, -6.2]], FW.redd); P([[7, 6.2], [-1, 13.4], [-4, 12.6], [0, 6.2]], FW.redd);
+    P([[1.4, -6.4], [1.4, 6.4], [-1.6, 4.6], [-1.6, -4.6]], '#4a3a40');
+    // the body, lit from the right
+    P([[0, -6.4], [28, -7.8], [28, 7.8], [0, 6.4]], FW.red);
+    P([[0, 3.4], [28, 4.4], [28, 7.8], [0, 6.4]], '#f26a5e');
+    P([[0, -6.4], [28, -7.8], [28, -5.8], [0, -4.8]], FW.redd);
+    for (const u of [4, 24]) P([[u, -6.7], [u + 2.2, -6.9], [u + 2.2, 6.9], [u, 6.7]], FW.gold);
+    // the nose cone, banded blue for its spark, with a crown of sparks at the tip
+    P([[27.6, -7.9], [34, -5.8], [38.6, -2.4], [40.6, 0], [38.6, 2.4], [34, 5.8], [27.6, 7.9]], FW.gold);
+    P([[27.6, 3.4], [34, 3], [38.6, 1.2], [40.6, 0], [38.6, 2.4], [34, 5.8], [27.6, 7.9]], '#ffe080');
+    P([[27.6, -7.9], [34, -5.8], [34, -4.2], [27.6, -6]], '#c08a2a');
+    P([[30.8, -7.2], [32.8, -6.5], [32.8, 6.5], [30.8, 7.2]], '#4a8ad8');
+    { const [x, y] = RK(41.6, 0); sparks(p, x, y, 10, 6); star(p, x, y, 3, FW.sp, '#ffffff'); }
+    // arms: one fist punched forward, the other flung back, both crackling
+    Ln([[15, -7], [18, -11.6], [23.4, -13.6]], 2.8, FW.red); Ci(24.2, -14, 2.6, FW.redd); Ci(24.6, -14.2, 1.6, '#e85a50');
+    Ln([[12, 7], [9.6, 11.6], [13, 15.4]], 2.8, FW.red); Ci(13.6, 16, 2.6, FW.redd); Ci(14, 16.2, 1.6, '#e85a50');
+    { const [x, y] = RK(24.2, -14); bolt(p, [x - 2, y - 1, x - 5, y + 1, x - 3.4, y + 2.4, x - 7, y + 4.6], 1); }
+    { const [x, y] = RK(13.6, 16); bolt(p, [x + 2, y - 1, x + 5, y - 3.6, x + 3.6, y - 4.6, x + 7, y - 7.6], 1); }
+    // the face, big like Sparkwick's: angry brows, glinting eyes, a wide toothy grin
+    for (const s of [-1, 1]) {
+      Ci(19.6, 3.3 * s, 2.5, '#ffffff'); Ci(20.3, 3.1 * s, 1.35, '#2a0a0a');
+      Ln([[23.4, 5.2 * s], [21.4, 1.4 * s]], 1.1, '#3a0a0a');
+    }
+    P([[14.8, -3.8], [15.2, 3.8], [11.6, 2.6], [10.8, 0], [11.4, -2.6]], '#4a0a0e');
+    P([[14.8, -3.6], [15.2, 3.6], [13.8, 3.2], [13.6, -3.2]], '#fff4e0');
+    P([[11.8, -1.8], [12.2, 1.8], [10.9, 0.4]], '#e8506a');
+  }, q => {
+    const g = (u, v, r, c) => { const [x, y] = RK(u, v); q.glow(x, y, r, c); };
+    g(41.6, 0, 3, '#fff8d0'); g(24.2, -14, 2, '#fff6a0'); g(13.6, 16, 2, '#fff6a0');
+    for (const s of [-1, 1]) { const [x, y] = RK(20.6, 3.4 * s); q.px(x, y, '#ffffff'); }
+    for (const [x, y] of [[52, 11], [9, 42], [57, 34]]) q.glow(x, y, 2, '#ffffff');
+  }, 0.92, 'It blasts about on a plume of fire with its fists crackling, and bursts into fireworks whenever it gets excited. It never looks where it is going.');
+
+  // Pyrocket: a towering space rocket lifting off its pad, nearly upright. u runs from the engines (0)
+  // to the nose tip (46), v across the hull; its strap-on boosters are its arms
+  const SR = (u, v) => [36 - 0.196 * u + 0.981 * v, 54 - 0.981 * u - 0.196 * v];
+  const SRc = { hull: '#eef0f4', hulls: '#b4bccc', hulll: '#ffffff', red: '#d83a3a', redd: '#9a2228', gold: '#f0c040', visor: '#14223e', eye: '#8ae8ff', smoke: '#ebe6ef', smoked: '#c4bccc' };
+  redrawStage('pyrocket', p => {
+    const P = (pts, c) => p.p(pts.flatMap(([u, v]) => SR(u, v)), c);
+    const Ln = (pts, w, c) => p.ln(pts.flatMap(([u, v]) => SR(u, v)), w, c);
+    const at = (u, v) => SR(u, v);
+    // space behind it: stars and a ringed planet
+    for (const [x, y] of [[6, 6], [14, 18], [48, 28], [58, 40], [8, 32], [42, 4], [60, 4]]) p.ci(x, y, 0.6, '#fff8d8');
+    star(p, 10, 12, 1.8, '#fff2a0'); star(p, 55, 33, 1.4, '#e0f4ff');
+    p.e(51, 13, 9, 2.2, '#c89a5a', -0.35); p.ci(51, 13, 5, '#e0a060'); p.e(49.6, 11.6, 2.6, 1.6, '#f4c888'); p.e(51, 13, 9, 1.2, '#f0d0a0', -0.35);
+    p.ln([44, 16.4, 51, 13.6, 58, 10.6], 0.8, '#e8c088');
+    // smoke billowing off the pad, behind the flames
+    for (const [x, y, r] of [[8, 58, 6], [18, 60, 6], [54, 60, 6], [62, 56, 5], [4, 52, 4]]) { p.ci(x, y, r, SRc.smoked); p.ci(x - 1, y - 1, r * 0.8, SRc.smoke); }
+    // the three engine flames: the main one and one under each booster
+    const flame = (v, w, len) => {
+      P([[0, v - w], [-len * 0.5, v - w * 1.3], [-len, v], [-len * 0.5, v + w * 1.3], [0, v + w]], '#ff5a1a');
+      P([[0, v - w * 0.7], [-len * 0.4, v - w * 0.8], [-len * 0.8, v], [-len * 0.4, v + w * 0.8], [0, v + w * 0.7]], '#ffb030');
+      P([[0, v - w * 0.35], [-len * 0.5, v], [0, v + w * 0.35]], '#fff4c0');
+    };
+    flame(0, 6, 12); flame(-12.4, 2.6, 8); flame(12.4, 2.6, 8);
+    // smoke in front, low
+    for (const [x, y, r] of [[26, 63, 6], [38, 64, 6], [46, 63, 5], [12, 64, 4]]) { p.ci(x, y, r, SRc.smoked); p.ci(x, y - 1, r * 0.8, SRc.smoke); }
+    // big swept fins, like legs braced for lift-off
+    P([[12, -9], [1, -19], [-2, -18], [2, -9]], SRc.redd); P([[12, -9], [3, -16], [2, -9]], SRc.red);
+    P([[12, 9], [1, 19], [-2, 18], [2, 9]], SRc.redd); P([[12, 9], [3, 16], [2, 9]], '#e85a50');
+    // the strap-on boosters: its arms, crackling with charge where they join the hull
+    for (const s of [-1, 1]) {
+      const v0 = 12.4 * s;
+      P([[1, v0 - 3], [22, v0 - 3], [22, v0 + 3], [1, v0 + 3]], SRc.hull);
+      P([[1, v0 - 3], [22, v0 - 3], [22, v0 - 1.6], [1, v0 - 1.6]], SRc.hulls);
+      P([[22, v0 - 3], [26, v0 - 1.4], [27.4, v0], [26, v0 + 1.4], [22, v0 + 3]], SRc.red);
+      for (const u of [5, 17]) P([[u, v0 - 3.1], [u + 1.6, v0 - 3.1], [u + 1.6, v0 + 3.1], [u, v0 + 3.1]], SRc.gold);
+      P([[0, v0 - 2.6], [1.4, v0 - 3], [1.4, v0 + 3], [0, v0 + 2.6]], '#4a4450');
+      for (const u of [8, 19]) Ln([[u, v0 - 3 * s], [u, 9 * s]], 1.2, '#8a92a0');
+      { const [x, y] = at(14, 9.6 * s); bolt(p, [x, y - 2, x + 1.4 * s, y, x - 0.4 * s, y + 0.6, x + 1.2 * s, y + 2.6], 0.8); }
+    }
+    // the hull, lit from the right
+    P([[0, -9], [34, -9.4], [34, 9.4], [0, 9]], SRc.hull);
+    P([[0, -9], [34, -9.4], [34, -6], [0, -5.8]], SRc.hulls);
+    P([[0, 5.6], [34, 6], [34, 9.4], [0, 9]], SRc.hulll);
+    P([[0, -9.2], [4.4, -9.3], [4.4, 9.3], [0, 9.2]], SRc.red);
+    P([[-1.4, -7], [0, -9], [0, 9], [-1.4, 7]], '#4a4450');
+    P([[31, -9.4], [33, -9.4], [33, 9.4], [31, 9.4]], SRc.gold);
+    for (const u of [7, 12]) for (const v of [-6.4, 6.4]) { const [x, y] = at(u, v); p.ci(x, y, 0.5, '#8a92a0'); }
+    // the face, Sparkwick's grown up: a dark visor with two big glowing eyes under a scowling red brow,
+    // and the same wide toothy grin below
+    P([[20, -8.8], [29.4, -9], [29.4, 9], [20, 8.8]], SRc.visor);
+    P([[28.2, -9], [29.4, -9], [29.4, 9], [28.2, 9]], '#2a3e64');
+    for (const s of [-1, 1]) {
+      const [x, y] = at(24.2, 4 * s);
+      p.e(x, y, 3, 2.7, '#ffffff'); p.e(x - 0.6, y, 1.9, 1.9, '#3aa8e8'); p.glowEye(x - 0.7, y, 1.1, SRc.eye);
+      Ln([[29.8, 7.6 * s], [27, 1.2 * s]], 1.8, SRc.red);
+    }
+    P([[18.6, -5.6], [18.6, 5.6], [15.8, 4], [14.8, 0], [15.8, -4]], '#3a0a0e');
+    P([[18.6, -5.4], [18.6, 5.4], [17.4, 4.8], [17.4, -4.8]], '#fff4e0');
+    P([[15.8, -2], [15.8, 2], [15, 0]], '#e8506a');
+    // the nose cone with a star burning at the tip
+    P([[34, -9.4], [40, -7], [44, -3.6], [46.4, 0], [44, 3.6], [40, 7], [34, 9.4]], SRc.red);
+    P([[34, 5.4], [40, 4.4], [44, 2.4], [46.4, 0], [44, 3.6], [40, 7], [34, 9.4]], '#f26a5e');
+    P([[34, -9.4], [40, -7], [40, -5], [34, -6.8]], SRc.redd);
+    { const [x, y] = at(48, 0); sparks(p, x, y, 10, 5.4); star(p, x, y, 2.6, FW.sp, '#ffffff'); }
+  }, q => {
+    const g = (u, v, r, c) => { const [x, y] = SR(u, v); q.glow(x, y, r, c); };
+    g(48, 0, 3, '#fff8d0');
+    for (const s of [-1, 1]) { const [x, y] = SR(24.6, 4.6 * s); q.px(x, y, '#ffffff'); }
+  }, 1, 'A towering rocket that roars up past the clouds and out into space. It comes back down glowing hot, trailing fire like a falling star.');
+
+  /* ---------------- the frosty toadstool ---------------- */
+  const RC = { cap: '#cfe6f8', capd: '#8ab0d4', capl: '#f4fbff', spot: '#a86ad8', spotl: '#d8b0f8', stem: '#efe8f4', stemd: '#c4b8d0', snow: '#f4f8fc', snowd: '#c8d6e6', spore: 'rgba(200,170,240,0.55)' };
+  const icicles = (p, x0, x1, y, n, len) => { for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * i / (n - 1); p.p([x - 1, y, x + 1, y, x, y + len * (0.6 + 0.4 * (i % 2))], RC.capl); } };
+  redrawStage('rimespore', p => {
+    p.e(32, 58, 18, 3, RC.snow); p.e(34, 58.6, 10, 1.2, RC.snowd);
+    p.b(32, 50, 5.6, 7, RC.stem); p.ln([29, 50, 29.4, 55], 0.8, RC.stemd);
+    p.e(32, 42, 13, 7, RC.capd); p.e(32, 41, 12.4, 6.4, RC.cap); p.e(29, 39, 6, 2.6, RC.capl);
+    for (const [x, y, r] of [[25, 41, 1.6], [32, 38, 1.8], [38, 41, 1.6], [34, 43, 1.2]]) { p.ci(x, y, r, RC.spot); p.ci(x - r * 0.3, y - r * 0.3, r * 0.4, RC.spotl); }
+    icicles(p, 22, 42, 46.4, 6, 3);
+    p.ci(29.6, 51, 1.4, '#2a2040'); p.ci(34.4, 51, 1.4, '#2a2040'); p.ci(29.2, 50.6, 0.5, '#ffffff'); p.ci(34, 50.6, 0.5, '#ffffff');
+    p.ln([30.4, 54, 32, 54.8, 33.6, 54], 0.8, '#7a6a90');
+    for (const [x, y] of [[18, 34], [44, 32], [40, 28]]) star(p, x, y, 1.4, RC.spotl);
+  }, q => { q.px(29.2, 50.6, '#ffffff'); q.px(34, 50.6, '#ffffff'); }, 0.78);
+  redrawStage('frostcap', p => {
+    shadow(p, 32, 60, 18); p.e(32, 59, 20, 2.4, RC.snow);
+    // little stubby legs waddling, a stalk body with a face, the ice-crusted cap
+    p.ln([27, 52, 25, 58], 3.2, RC.stemd); p.ln([37, 52, 39, 58], 3.2, RC.stemd);
+    p.b(32, 46, 8, 9, RC.stem); p.e(30, 44, 3, 5, '#fbf8fc');
+    p.ln([24, 44, 19, 47], 2.4, RC.stem); p.ln([40, 44, 45, 41], 2.4, RC.stem);
+    p.e(32, 33, 19, 9, RC.capd); p.e(32, 32, 18, 8.4, RC.cap); p.e(27, 29, 9, 3.4, RC.capl);
+    for (const [x, y] of [[20, 30], [28, 26], [36, 26], [44, 30], [32, 24]]) p.p([x - 1.6, y + 1, x, y - 4, x + 1.6, y + 1], RC.capl);
+    for (const [x, y, r] of [[22, 33, 2], [31, 30, 2.4], [41, 33, 2], [35, 35, 1.4], [26, 36, 1.4]]) { p.ci(x, y, r, RC.spot); p.ci(x - r * 0.3, y - r * 0.3, r * 0.4, RC.spotl); }
+    icicles(p, 16, 48, 39.6, 8, 3.4);
+    p.ci(29, 46, 1.6, '#2a2040'); p.ci(35, 46, 1.6, '#2a2040'); p.ci(28.6, 45.6, 0.6, '#ffffff'); p.ci(34.6, 45.6, 0.6, '#ffffff');
+    p.e(32, 50, 2, 1.2, '#7a6a90');
+    for (const [x, y, r] of [[48, 40, 3], [53, 36, 2.4], [56, 31, 1.8], [51, 30, 1.4]]) p.ci(x, y, r, RC.spore);
+  }, q => { q.px(28.6, 45.6, '#ffffff'); q.px(34.6, 45.6, '#ffffff'); }, 0.92);
+  redrawStage('glacimanita', p => {
+    p.e(32, 60, 28, 3.4, RC.snow); p.e(30, 59.6, 16, 1.4, RC.snowd);
+    for (const [x, h] of [[8, 6], [56, 8], [50, 5]]) p.p([x - 2.4, 60, x, 60 - h, x + 2.4, 60], RC.capl);
+    // a spore cloud swirling round it
+    for (const [x, y, r] of [[6, 44, 4], [10, 38, 3], [58, 44, 4], [55, 38, 3], [4, 30, 2], [60, 30, 2]]) p.ci(x, y, r, RC.spore);
+    // the thick stalk with a frilled ring, and a stern face
+    p.b(32, 50, 9, 10, RC.stem); p.p([20, 42, 44, 42, 46, 46, 18, 46], RC.stemd); p.p([21, 42, 43, 42, 44, 44.6, 20, 44.6], RC.stem);
+    p.ln([24, 47, 24, 57], 0.9, RC.stemd); p.ln([40, 47, 40, 57], 0.9, RC.stemd);
+    p.ln([27, 49, 31, 50.6], 1.2, '#4a3a60'); p.ln([37, 49, 33, 50.6], 1.2, '#4a3a60');
+    p.glowEye(29, 52, 1.5, '#b88aff'); p.glowEye(35, 52, 1.5, '#b88aff');
+    p.ln([29, 56, 32, 55, 35, 56], 1, '#4a3a60');
+    // the great cap: an umbrella of ice, crystals on top, icicles hanging round the rim
+    p.e(32, 30, 30, 12, RC.capd); p.e(32, 29, 29, 11.4, RC.cap); p.e(26, 24, 15, 5, RC.capl);
+    for (const [x, y, h] of [[12, 26, 5], [20, 21, 7], [28, 19, 8], [36, 19, 8], [44, 21, 7], [52, 26, 5]]) { p.p([x - 2, y + 2, x, y - h, x + 2, y + 2], RC.capl); p.ln([x, y + 1, x, y - h + 2], 0.6, '#ffffff'); }
+    for (const [x, y, r] of [[14, 31, 2.6], [24, 28, 3], [34, 25, 3.4], [44, 28, 3], [52, 32, 2.2], [30, 34, 2], [40, 34, 2]]) { p.ci(x, y, r, RC.spot); p.ci(x - r * 0.3, y - r * 0.3, r * 0.4, RC.spotl); }
+    icicles(p, 5, 59, 38.6, 12, 5);
+  }, q => { q.glow(29, 52, 1.6, '#d8c0ff'); q.glow(35, 52, 1.6, '#d8c0ff'); for (const [x, y] of [[28, 11], [36, 11]]) q.px(x, y, '#ffffff'); }, 1);
+
+  /* ---------------- the snow hare ---------------- */
+  const SH = { fur: '#f4f6fa', furd: '#c8d2e2', furs: '#a8b6cc', pink: '#f0a0b0', ice: '#9ad0f0', snow: '#ffffff', snowd: '#d4e2f0' };
+  redrawStage('flurrabit', p => {
+    p.e(32, 58.6, 22, 3, SH.snowd); p.e(31, 58, 18, 2, SH.snow);
+    p.b(36, 49, 10, 8.4, SH.fur); p.e(40, 52, 6, 5, SH.furd); p.ci(46, 48, 3, SH.snow);
+    p.e(28, 56.6, 4, 1.6, SH.furd); p.e(41, 57, 5, 1.6, SH.furd);
+    p.b(25, 41, 7.4, 6.6, SH.fur);
+    p.e(25, 28, 2.6, 8, SH.fur, -0.15); p.e(25, 28.4, 1.2, 6, SH.pink, -0.15);
+    p.e(30, 29, 2.6, 8, SH.furd, 0.25); p.e(30, 29.4, 1.2, 6, '#e08a9a', 0.25);
+    p.e(23, 45, 4, 2.4, SH.snow); p.ci(18.6, 42.6, 1.2, SH.pink);
+    p.eye(22, 39.6, 2);
+    p.ln([19, 44, 15, 43], 0.5, SH.furs); p.ln([19, 45, 15, 46], 0.5, SH.furs);
+    for (const [x, y] of [[12, 30], [44, 30], [52, 40], [8, 44]]) star(p, x, y, 1.4, SH.ice);
+  }, q => { q.eye(22, 39.6, 2, '#5a8ac8'); q.px(18.3, 42.3, '#ffe0e8'); }, 0.82);
+  redrawStage('blizzhare', p => {
+    // racing left with a blizzard swirling up behind it
+    for (const [x, y, r] of [[50, 50, 6], [56, 42, 5], [58, 32, 4], [52, 30, 3], [60, 52, 4]]) { p.ci(x, y, r, 'rgba(220,236,250,0.8)'); }
+    for (const L of [[44, 40, 60, 36], [46, 46, 62, 46], [42, 34, 56, 26]]) p.ln(L, 0.9, '#c8e0f4');
+    p.e(28, 60, 20, 2.4, SH.snowd);
+    // hind legs flung out behind, front legs reaching
+    taper(p, [40, 44, 48, 50, 56, 52], 7, 3.6, SH.furd); p.e(57, 52.6, 4, 1.6, SH.furs);
+    taper(p, [22, 46, 14, 52, 8, 54], 4, 2.4, SH.furd); taper(p, [26, 46, 20, 54, 14, 58], 4.4, 2.6, SH.fur);
+    p.e(13, 58.6, 3.4, 1.4, SH.furs);
+    p.e(32, 42, 15, 8, SH.fur, -0.12); p.e(30, 46, 10, 3.6, SH.snow, -0.12);
+    p.p([22, 37, 34, 34, 42, 36, 32, 38], SH.ice); p.p([36, 38, 44, 39, 40, 42], SH.ice);
+    taper(p, [40, 42, 46, 46, 52, 47], 7, 4, SH.fur); p.ci(46, 39, 3, SH.snow);
+    // the head stretched forward, ears streaming back
+    p.b(17, 36, 7, 5.8, SH.fur, -0.2);
+    taper(p, [20, 31, 30, 25, 40, 22], 3.6, 1.6, SH.fur); taper(p, [21, 31.4, 30, 26, 38, 23.6], 1.6, 0.6, SH.pink);
+    taper(p, [18, 31, 26, 23, 34, 18], 3.4, 1.4, SH.furd);
+    p.e(11.6, 38, 3, 2, SH.snow); p.ci(10, 36.6, 1.1, SH.pink);
+    p.ln([14, 33.6, 18, 32.6], 1, '#5a6a80'); p.eye(15.6, 34.6, 1.6);
+  }, q => { q.eye(15.6, 34.6, 1.6, '#3a6ab8'); q.px(9.7, 36.3, '#ffe0e8'); }, 0.96);
+
+  /* ---------------- the clockwork critter ---------------- */
+  const CW = { tin: '#c8ccd4', tind: '#8a909c', tinl: '#eef0f4', brass: '#d8a848', brassd: '#a07a2a', rivet: '#6a707c', glow: '#8ae8ff', glowd: '#3aa8d8' };
+  const gear = (p, x, y, r, c, cd, n = 8) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.ci(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.28, c); } p.ci(x, y, r, c); p.ci(x, y, r * 0.4, cd); };
+  const key = (p, x, y, s, c, cd) => { p.ln([x, y, x + 5 * s, y - 2 * s], 1.6 * s, cd); p.e(x + 7 * s, y - 5 * s, 3 * s, 2 * s, c, -0.5); p.e(x + 7 * s, y + 0 * s, 3 * s, 2 * s, c, 0.5); p.ci(x + 6 * s, y - 2.4 * s, 1.4 * s, cd); };
+  redrawStage('tinkit', p => {
+    shadow(p, 32, 59, 16);
+    key(p, 40, 40, 1, CW.brass, CW.brassd);
+    for (const x of [24, 38]) { p.ci(x, 55, 4, CW.tind); p.ci(x, 55, 2, CW.rivet); }
+    p.b(31, 46, 13, 9, CW.tin); p.e(28, 42, 8, 3, CW.tinl); p.ln([18, 50, 44, 50], 1.2, CW.tind);
+    for (const x of [22, 28, 34, 40]) p.ci(x, 50, 0.9, CW.rivet);
+    p.ci(16, 40, 3, CW.brass); p.ci(26, 34, 3, CW.brass); p.ci(26, 34, 1.4, CW.brassd); p.ci(16, 40, 1.4, CW.brassd);
+    p.ci(20, 44, 2.4, '#ffffff'); p.ci(20, 44, 1.3, '#1a2030'); p.ci(27, 43, 2.4, '#ffffff'); p.ci(27, 43, 1.3, '#1a2030');
+    p.ln([19, 48, 22, 49, 25, 48], 0.9, CW.rivet);
+    bolt(p, [46, 34, 48, 37, 46, 38, 48, 41], 0.8);
+  }, q => { q.px(19.6, 43.6, '#ffffff'); q.px(26.6, 42.6, '#ffffff'); }, 0.78);
+  redrawStage('cogwind', p => {
+    shadow(p, 32, 60, 16);
+    key(p, 40, 34, 1.2, CW.brass, CW.brassd);
+    p.r(24, 50, 5, 9, CW.tind); p.r(35, 50, 5, 9, CW.tind); p.r(22, 57, 9, 3, CW.rivet); p.r(33, 57, 9, 3, CW.rivet);
+    p.b(32, 40, 11, 12, CW.tin); p.e(28, 34, 6, 4, CW.tinl);
+    gear(p, 31, 43, 5, CW.brass, CW.brassd); gear(p, 37, 49, 3, CW.brassd, CW.brass, 6);
+    for (const [x, y] of [[22, 32], [42, 32], [22, 50], [42, 50]]) p.ci(x, y, 0.9, CW.rivet);
+    p.ln([21, 36, 14, 42, 12, 48], 3.2, CW.tind); p.ln([43, 36, 49, 42, 50, 48], 3.2, CW.tind);
+    p.ci(12, 49, 2.4, CW.brass); p.ci(50, 49, 2.4, CW.brass);
+    p.b(30, 21, 9, 7.4, CW.tin); p.e(27, 18, 5, 2.4, CW.tinl);
+    p.ci(22, 12, 2.6, CW.brass); p.ci(38, 12, 2.6, CW.brass); p.ln([24, 14, 26, 15], 1.4, CW.tind); p.ln([36, 14, 34, 15], 1.4, CW.tind);
+    p.ci(26, 21, 2.6, CW.glowd); p.ci(34, 21, 2.6, CW.glowd); p.glowEye(26, 21, 1.6, CW.glow); p.glowEye(34, 21, 1.6, CW.glow);
+    p.r(26, 25, 8, 1.6, CW.rivet); for (const x of [28, 30, 32]) p.ln([x, 25, x, 26.6], 0.5, CW.tinl);
+    bolt(p, [14, 40, 10, 38, 12, 36, 8, 34], 1); bolt(p, [49, 42, 53, 40, 51, 38, 55, 36], 1); bolt(p, [24, 50, 20, 52, 22, 54], 0.8);
+  }, q => { q.glow(26, 21, 1.6, '#c8f6ff'); q.glow(34, 21, 1.6, '#c8f6ff'); }, 0.92);
+  redrawStage('dynamech', p => {
+    shadow(p, 32, 61, 24);
+    // a clockwork giant: blocky legs, a broad chest with a glowing dynamo heart, big fists
+    p.r(18, 46, 10, 14, CW.tind); p.r(36, 46, 10, 14, CW.tind); p.r(15, 57, 15, 4, CW.rivet); p.r(34, 57, 15, 4, CW.rivet);
+    gear(p, 23, 50, 3, CW.brass, CW.brassd, 6); gear(p, 41, 50, 3, CW.brass, CW.brassd, 6);
+    p.p([12, 22, 52, 22, 50, 46, 14, 46], CW.tin); p.p([12, 22, 52, 22, 50, 26, 14, 26], CW.tinl); p.p([14, 42, 50, 42, 50, 46, 14, 46], CW.tind);
+    for (const [x, y] of [[15, 25], [49, 25], [15, 43], [49, 43], [32, 25]]) p.ci(x, y, 1, CW.rivet);
+    p.ci(32, 34, 8, CW.brassd); p.ci(32, 34, 6.6, '#2a3a4a'); p.ci(32, 34, 5, CW.glowd); p.ci(32, 34, 3, CW.glow); p.ci(32, 34, 1.4, '#ffffff');
+    gear(p, 20, 34, 4, CW.brass, CW.brassd); gear(p, 44, 34, 4, CW.brass, CW.brassd);
+    bolt(p, [24, 34, 26, 31, 28, 35, 30, 32], 1); bolt(p, [40, 34, 38, 31, 36, 35, 34, 32], 1);
+    // shoulders and arms, fists like anvils
+    p.b(8, 26, 7, 6, CW.tind); p.b(56, 26, 7, 6, CW.tind);
+    p.r(3, 30, 9, 14, CW.tin); p.r(52, 30, 9, 14, CW.tin);
+    p.r(1, 44, 13, 10, CW.tind); p.r(50, 44, 13, 10, CW.tind); for (const x of [3, 7, 11]) p.ln([x, 44, x, 54], 0.8, CW.rivet); for (const x of [53, 57, 61]) p.ln([x, 44, x, 54], 0.8, CW.rivet);
+    bolt(p, [2, 54, 4, 58, 1, 59, 3, 63], 1.2); bolt(p, [62, 54, 60, 58, 63, 59, 61, 63], 1.2);
+    // the head, a riveted helm with a visor of light, a big key turning on its back
+    key(p, 46, 16, 1.3, CW.brass, CW.brassd);
+    p.r(22, 8, 20, 14, CW.tin); p.r(22, 8, 20, 3, CW.tinl); p.r(22, 19, 20, 3, CW.tind);
+    p.r(24, 13, 16, 4, '#1a2a3a'); p.r(25, 14, 14, 2, CW.glow);
+    p.ln([32, 8, 32, 3], 1.2, CW.rivet); p.ci(32, 3, 1.6, CW.glow);
+  }, q => { q.glow(32, 34, 5, '#c8f6ff'); q.glow(32, 15, 3, '#c8f6ff'); q.glow(32, 3, 1.4, '#ffffff'); }, 1);
+
+  /* ---------------- the fire salamander ---------------- */
+  const SA = { blk: '#24222a', blkl: '#3e3a46', spot: '#ffb02a', spotl: '#ffe070', coal: '#3a2a24', ember: '#ff6a2a', ooze: '#b8f040' };
+  const coals = (p, x, y, w) => { p.e(x, y, w, 3, SA.coal); for (let i = 0; i < 6; i++) { const cx = x - w * 0.8 + i * w * 0.32; p.e(cx, y - 0.6, 2.2, 1.2, i % 2 ? '#5a3a2a' : '#4a2e24'); p.ci(cx + 0.6, y - 0.8, 0.7, SA.ember); } };
+  redrawStage('salamite', p => {
+    // a glossy black salamander basking on hot coals, orange spots, a wisp of smoke off its back
+    coals(p, 32, 58, 26);
+    taper(p, [44, 52, 53, 54, 59, 50, 61, 44], 6.6, 1.6, SA.blk);
+    p.ln([40, 52, 43, 57.4], 3.4, SA.blk); p.ln([20, 52, 17, 57.4], 3.4, SA.blk);
+    p.e(31, 49, 15, 6, SA.blk); p.e(30, 46.6, 12, 2.4, SA.blkl);
+    p.ln([36, 53, 38, 57.6], 3.4, SA.blkl); p.ln([24, 53, 22.6, 57.8], 3.4, SA.blkl);
+    p.e(14, 47.6, 8, 5.4, SA.blk); p.e(13, 45.6, 5.4, 2, SA.blkl);
+    for (const [x, y, r] of [[19, 46, 2], [26, 47, 2.2], [33, 46.4, 2], [40, 48, 2.2], [48, 51.4, 1.6], [55, 50, 1.3], [12, 45, 1.4], [30, 51.6, 1.4]]) { p.ci(x, y, r, SA.spot); p.ci(x - r * 0.3, y - r * 0.3, r * 0.4, SA.spotl); }
+    p.ci(10, 46.6, 2, '#ffffff'); p.ci(9.6, 46.8, 1.1, '#101014'); p.ln([6.4, 50.4, 10, 51.2, 13, 50.6], 0.9, SA.blkl);
+    for (const [x, y, r] of [[32, 40, 1.6], [34, 36, 2], [31, 31, 2.4]]) p.ci(x, y, r, 'rgba(120,110,120,0.35)');
+    for (const [x, y] of [[44, 40], [22, 38], [50, 44]]) p.ci(x, y, 0.8, SA.ember);
+  }, q => { q.px(9.3, 46.3, '#ffffff'); for (const [x, y] of [[26, 47], [40, 48]]) q.glow(x, y, 1.4, '#ffd070'); }, 0.86);  redrawStage('pyromander', p => {
+    coals(p, 32, 58, 28);
+    // reared up on its front legs, flames running down its back, poison dripping glowing from its jaw
+    taper(p, [42, 52, 52, 54, 58, 50, 60, 42, 57, 36], 7.4, 2, SA.blk);
+    for (const [x, y] of [[52, 52], [57, 46], [59, 40]]) { p.ci(x, y, 1.4, SA.spot); }
+    p.ln([38, 50, 42, 57], 4, SA.blk); p.ln([28, 50, 30, 57], 4, SA.blk);
+    p.e(34, 44, 13, 7, SA.blk, -0.35); p.e(32, 41, 10, 2.6, SA.blkl, -0.35);
+    for (const [x, y, h] of [[26, 37, 7], [31, 35, 9], [36, 33.6, 10], [41, 35, 8], [45, 38, 6]]) { p.p([x - 2.4, y + 1, x - 1, y - h * 0.6, x, y - h, x + 1.2, y - h * 0.5, x + 2.4, y + 1], SA.ember); p.p([x - 1.2, y + 1, x, y - h * 0.6, x + 1.2, y + 1], SA.spotl); }
+    p.ln([22, 46, 16, 52, 14, 57], 4, SA.blk); p.ln([26, 48, 22, 54, 21, 57.6], 4, SA.blkl);
+    p.b(18, 38, 8, 6, SA.blk, -0.4); p.e(14, 41, 6, 3, SA.blk, -0.3);
+    for (const [x, y, r] of [[28, 42, 2], [35, 40, 2.2], [41, 43, 2], [32, 47, 1.6], [24, 44, 1.6], [20, 36, 1.4], [15, 39, 1.2]]) { p.ci(x, y, r * 1.3, 'rgba(255,140,40,0.5)'); p.ci(x, y, r, SA.spot); p.ci(x - r * 0.3, y - r * 0.3, r * 0.4, SA.spotl); }
+    p.p([8, 41, 16, 42, 12, 45], '#7a1a1a');
+    for (const [x, y] of [[10, 45], [10, 49]]) p.e(x, y, 1, 1.8, SA.ooze); p.ci(10, 52, 1.2, '#8ad020');
+    p.ln([13, 35.4, 18, 34.6], 1.2, SA.blkl); p.glowEye(15, 37, 1.6, '#ffb02a');
+  }, q => { q.glow(15, 37, 1.6, '#ffe070'); for (const [x, y] of [[35, 40], [28, 42], [41, 43]]) q.glow(x, y, 1.6, '#ffc060'); q.glow(10, 48, 1.4, '#e0ff90'); }, 0.98);
+})();
+
 /* ---- balance.js ---- */
 /* =========================================================
    WILDBOUND — balance.js
@@ -24238,12 +24708,14 @@ const WK = (() => {
    multiplied by the same amount, so the final form lands on its target total and the earlier
    stages keep their shape. (Totals are the six base stats added up.)
      starters' final forms      550   (were 498-512, below most other third stages)
-     ordinary third stages      unchanged (median about 536, a few up to about 607)
+     ordinary third stages      unchanged (median about 536), except Moonhowl and Australis, cut from 607 and 601 to 580
+                                so no ordinary line out-muscles the Apex lines
      Apex lines                 550-600: Crocodread, Yowraith and Tortitan 590 (were 600 as
                                 pseudo-legendaries); Aeonodon 560; the rest stay 551-568
-     pseudo-legendaries         625: Hectorus, Skywarden, Aquilarch, Funnelord (Crake's), and (set in their own
+     pseudo-legendaries         625: Dynamech (the Volt one, in place of Hectorus), Skywarden, Aquilarch, Funnelord (Crake's), and (set in their own
                                 files) Pyrequoll and Kelpwyrm
      Firebrand                  600, still strong but no longer a pseudo-legendary (too many were Sky)
+     Hectorus                   580, a normal line now (Cumulet and Stormbank evolve at 18 and 38), for the same reason
      Boomeroo                   540, a normal third stage again (Joeling and Boxaroo evolve at 20 and 30)
      two-stage finals           at least 480 (Echidrill, Canebrute, Grinokka, Magswoop and others were 396-470,
                                 so the early catches fell far behind); only the final stage is raised
@@ -24255,10 +24727,12 @@ const WK = (() => {
    ========================================================= */
 const BALANCE = {
   lines: { koalip: 550, frillit: 550, platypup: 550, yowlet: 590, snapling: 590, hornlet: 590, relicub: 560,
-    cumulet: 625, kindlet: 600, glintseed: 625, wedgling: 625, redbit: 625, joeling: 540 },
+    cumulet: 580, tinkit: 625, kindlet: 600, glintseed: 625, wedgling: 625, redbit: 625, joeling: 540,
+    dinglet: 580, auralet: 580 },
   single: { monsoona: 660, arridune: 660, ashbloom: 660, bunyawl: 680, thylarion: 700 },
   notPseudo: ['yowlet', 'snapling', 'hornlet', 'kindlet'],
-  floor: 480
+  floor: 480,
+  retype: { boomeroo: ['Brawl', 'Plain'], canebrute: ['Venom', 'Plain'], citadclaw: ['Reef', 'Brawl'], mothalune: ['Sky', 'Spirit'] }
 };
 {
   const total = b => Object.values(b).reduce((a, v) => a + v, 0);
@@ -24276,6 +24750,8 @@ const BALANCE = {
   }
   for (const [id, target] of Object.entries(BALANCE.single)) if (SPECIES[id]) scale(id, target / total(SPECIES[id].base), target);
   for (const root of BALANCE.notPseudo) for (const id of chain(root)) delete SPECIES[id].pseudo;
+  // retypes to even out the types (07/12/2026): fewer Earth and Reef, more Plain, Brawl and Spirit
+  for (const [id, ty] of Object.entries(BALANCE.retype)) if (SPECIES[id]) SPECIES[id].types = ty;
   for (const id in SPECIES) if (!SPECIES[id].evo && total(SPECIES[id].base) < BALANCE.floor) scale(id, BALANCE.floor / total(SPECIES[id].base), BALANCE.floor);
 }
 
