@@ -272,7 +272,7 @@ addSpecies([
   ['cassowarden', { name: 'Cassowarden', types: ['Bush'], base: { hp: 68, atk: 82, def: 62, spd: 66 }, evo: [35, 'cassowrath'], art: ['cassowary', 2], catch: 60, xp: 140,
     learn: [[1, 'peck'], [1, 'stare'], [8, 'jab'], [14, 'leafflick'], [20, 'tailkick'], [26, 'gumleaf'], [32, 'vinelash'], [38, 'onetwo']],
     dex: 'Its stripes fade to black feathers and its casque starts to grow. It patrols the forest paths and chases off anything it doesn\'t like.' }],
-  ['cassowrath', { name: 'Cassowrath', types: ['Bush', 'Brawl'], base: { hp: 90, atk: 112, def: 84, spd: 86 }, art: ['cassowary', 1], catch: 45, xp: 230, mystic: '#a8ffd0',
+  ['cassowrath', { name: 'Cassoraptor', types: ['Bush', 'Brawl'], base: { hp: 90, atk: 112, def: 84, spd: 86 }, art: ['cassowary', 1], catch: 45, xp: 230, mystic: '#a8ffd0',
     learn: [[1, 'peck'], [1, 'stare'], [8, 'jab'], [14, 'leafflick'], [20, 'tailkick'], [26, 'gumleaf'], [32, 'vinelash'], [38, 'onetwo']],
     dex: 'Its crest is a living crystal that glows in the deep rainforest. One kick from its dagger claws can fell a tree.' }],
   ['fronglet', { name: 'Fronglet', types: ['Bush'], base: { hp: 44, atk: 44, def: 44, spd: 60 }, evo: [32, 'frondfrog'], art: ['frog', 0], catch: 140, xp: 68,
@@ -302,12 +302,12 @@ addSpecies([
   ['pyrobeard', { name: 'Pyrobeard', types: ['Blaze', 'Earth'], base: { hp: 78, atk: 94, def: 90, spd: 72 }, art: ['dragon', 1], catch: 45, xp: 210, mystic: '#ffd090',
     learn: [[1, 'swipe'], [1, 'heathaze'], [8, 'embersp'], [14, 'digclaw'], [20, 'frillflare'], [28, 'sandblast'], [34, 'cinderrush'], [40, 'inferno'], [46, 'sootstorm']],
     dex: 'When it flares its beard, it bursts into flame. Glowing cracks run along its back like cooling lava.' }],
-  ['tazzle', { name: 'Tazzle', types: ['Brawl'], base: { hp: 50, atk: 60, def: 44, spd: 60 }, evo: [40, 'devilash'], art: ['tasdevil', 0], catch: 110, xp: 74,
-    learn: [[1, 'jab'], [1, 'grin'], [8, 'swipe'], [14, 'tailkick'], [20, 'fangjab'], [28, 'onetwo'], [36, 'deathbite'], [42, 'rampage']],
-    dex: 'Small but fearless. Its screeching growl at night has startled many a camper.' }],
-  ['devilash', { name: 'Devilash', types: ['Brawl', 'Venom'], base: { hp: 82, atk: 112, def: 72, spd: 96 }, art: ['tasdevil', 1], catch: 40, xp: 220, mystic: '#ffa0a0',
-    learn: [[1, 'jab'], [1, 'grin'], [8, 'swipe'], [14, 'tailkick'], [20, 'fangjab'], [28, 'onetwo'], [36, 'deathbite'], [42, 'rampage']],
-    dex: 'A crimson haze of venom steams off its shoulders when it charges. Its howl echoes through the southern forests.' }]
+  ['tazzle', { name: 'Tazzle', types: ['Frost'], base: { hp: 50, atk: 60, def: 44, spd: 60 }, evo: [40, 'devilash'], art: ['tasdevil', 0], catch: 110, xp: 74,
+    learn: [[1, 'jab'], [1, 'grin'], [1, 'frostnip'], [8, 'swipe'], [14, 'tailkick'], [20, 'hailpelt'], [28, 'onetwo'], [34, 'icicledrop'], [42, 'rampage']],
+    dex: 'Small but fearless. It curls up to sleep in snow banks, and its screeching growl on frosty nights has startled many a camper.' }],
+  ['devilash', { name: 'Devilash', types: ['Frost', 'Brawl'], base: { hp: 82, atk: 112, def: 72, spd: 96 }, art: ['tasdevil', 1], catch: 40, xp: 220, mystic: '#ffa0a0',
+    learn: [[1, 'jab'], [1, 'grin'], [1, 'frostnip'], [8, 'swipe'], [14, 'tailkick'], [20, 'hailpelt'], [28, 'onetwo'], [34, 'icicledrop'], [42, 'rampage']],
+    dex: 'A freezing mist steams off its shoulders when it charges, and frost creeps over the ground where it runs. Its howl echoes through the southern forests.' }]
 ]);
 ART.cassowary = (p, s) => {
   const bk = '#24242c', b2 = '#3a3a48', bl = '#3a8ae0', rd = '#e03a3a', lg = '#c8a860';
@@ -528,7 +528,7 @@ async function finalShowdown() {
   await say('The Alpine Way climbs on into the Snowy Mountains too, all the way to the Ranger Council.');
 }
 TRAINERS.crake2 = { cls: 'Snare Boss', name: 'Crake', look: 'boss', money: 200, leader: true, music: 'crake', items: ['super', 'super'],
-  team: [['stingulus', 46], ['gibberfang', 47], ['moonhowl', 47], ['boomeroo', 50, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
+  team: [['stingulus', 46], ['gibberfang', 47], ['moonhowl', 47], ['funnelord', 50, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
   win: 'Crake: How... how does a kid keep beating me?' };
 
 REGIONS.push(
@@ -537,13 +537,13 @@ REGIONS.push(
     route: { id: 'route6', name: 'Rainforest Walk', theme: 'jungle', music: 'forest', bg: 'jungle', mirror: true,
       enc: [{ sp: 'cassowlet', min: 28, max: 31, p: 22 }, { sp: 'fronglet', min: 28, max: 31, p: 22 }, { sp: 'echidrill', min: 30, max: 32, p: 10 }, { sp: 'redfang', min: 29, max: 31, p: 10 }, { sp: 'cackaburra', min: 29, max: 31, p: 10 }, { sp: 'lunabil', min: 29, max: 31, p: 8 }, { sp: 'chirrup', min: 28, max: 30, p: 10 }, { sp: 'faerguin', min: 29, max: 31, p: 8 }],
       trainers: [
-        { id: 'r6a', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['redfang', 29], ['canebrute', 30]], before: 'Grunt: This rainforest is Snare Gang logging land now! Scram!', win: 'Grunt: Timber...', post: 'Grunt: This timber\'s for the boss\'s cages. Big ones. Lion-sized, he says. Don\'t ask me why.' },
+        { id: 'r6a', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['thornphasm', 29], ['canebrute', 30]], before: 'Grunt: This rainforest is Snare Gang logging land now! Scram!', win: 'Grunt: Timber...', post: 'Grunt: This timber\'s for the boss\'s cages. Big ones. Lion-sized, he says. Don\'t ask me why.' },
         { id: 'r6b', cls: 'Botanist', name: 'Fern', look: 'botanist', team: [['fronglet', 30], ['lunabil', 30]], before: 'Fern: Careful where you step! Oh, a challenger? Lovely!', win: 'Fern: Pruned!', post: 'Fern: Frondfrogs grow real ferns on their backs. Science can\'t explain it.' },
-        { id: 'r6c', cls: 'Bushwalker', name: 'Kip', look: 'hiker2', team: [['cassowarden', 30], ['boxaroo', 31]], before: 'Kip: You look like you\'ve walked a long way. Fancy a battle?', win: 'Kip: Fair play.', post: 'Kip: Never stand behind a Cassowrath. Trust me.' }
+        { id: 'r6c', cls: 'Bushwalker', name: 'Kip', look: 'hiker2', team: [['cassowarden', 30], ['boxaroo', 31]], before: 'Kip: You look like you\'ve walked a long way. Fancy a battle?', win: 'Kip: Fair play.', post: 'Kip: Never stand behind a Cassoraptor. Trust me.' }
       ],
       items: [['super', 2], ['swift', 3], ['balm', 2]] },
     town: { id: 'fernvale', name: 'Fernvale', theme: 'jungle', roofs: ['#6a8a3a', '#a85a3a'], lodgeRoof: '#4a8ac8', emblem: 'wing', motto: 'Life under the canopy.',
-      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassowrath kicks like a mule!'], ['girl', 'Sky Wildlings hate Volt and Frost moves. Corella says Earth moves just blow away on the wind.']],
+      npcs: [['old', 'The canopy here is so thick the rain takes an hour to reach the ground.'], ['kid', 'Cassowlets look cute, but a grown-up Cassoraptor kicks like a mule!'], ['girl', 'Sky Wildlings hate Volt and Frost moves. Corella says Earth moves just blow away on the wind.']],
       visitor: ['birder', 'Lightning and ice bring Sky types back down to earth. Choose your team well.'],
       house1: { id: 'fvH1', look: 'botanist', talk: giftTalk('giftFV', 'Ranger Fern: You\'re the one chasing the Snare Gang? Take these. Bond with every Wildling you can!', 'swift', 3, 'Ranger Fern: The Snare Gang tried logging the old fig trees. Corella chased them off with a whole flock of cockatoos.') },
       house2: { id: 'fvH2', look: 'man', text: ['I saw a Frondfrog light up a whole pool once. Best night of my life.'] } },
@@ -570,7 +570,7 @@ REGIONS.push(
       trainers: [
         { id: 'r7a', cls: 'Angler', name: 'Dot', look: 'angler', team: [['jellbox', 33], ['canebrute', 34]], before: 'Dot: Something\'s tugging my line... oh, it\'s you!', win: 'Dot: Reeled in!', post: 'Dot: Jellboxes drift in at high tide. Wear long sleeves!' },
         { id: 'r7b', cls: 'Croc Spotter', name: 'Bazza', look: 'jackaroo', team: [['snapling', 29], ['saltjaw', 35]], before: 'Bazza: Crikey! Stay back from the water\'s edge, mate. Unless you wanna battle?', win: 'Bazza: Snapped!', post: 'Bazza: They say the oldest Saltjaw evolve into something ancient. Crocodread!' },
-        { id: 'r7c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['redfang', 34], ['canebrute', 35]], before: 'Grunt: You again?! The boss said to stop you at all costs!', win: 'Grunt: At all costs... except that one.', post: 'Grunt: Crake\'s gone to Harbour Heights. Oops, I said that out loud.' }
+        { id: 'r7c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['fiercoil', 34], ['canebrute', 35]], before: 'Grunt: You again?! The boss said to stop you at all costs!', win: 'Grunt: At all costs... except that one.', post: 'Grunt: Crake\'s gone to Harbour Heights. Oops, I said that out loud.' }
       ],
       items: [['super', 3], ['balm', 3], ['swift', 2]] },
     town: { id: 'mangrove', name: 'Mangrove Hollow', theme: 'swamp', roofs: ['#7a6a4a', '#5a7a6a'], lodgeRoof: '#6a3a8a', emblem: 'fang', motto: 'Where the river meets the sea.',
@@ -588,7 +588,7 @@ REGIONS.push(
       ],
       tips: ['Guide: Adder\'s Venom Wildlings poison everything they touch.', 'Guide: Earth moves cut through them. Stock up on Tea Tree Balm!'] },
     leader: { id: 'adder', name: 'Adder', look: 'adder', title: 'The fang of the mangroves!', badgeName: 'Fang Badge', money: 120, items: ['super'],
-      team: [['redfang', 37, ['toxicooze', 'fangjab', 'websnare', 'quickhop']], ['canebrute', 38, ['toxicooze', 'mudsplash', 'bubblejet', 'venomnip']], ['stingulus', 40, ['deathbite', 'billsplash', 'websnare', 'toxicooze']]],
+      team: [['redfang', 39, ['toxicooze', 'fangjab', 'websnare', 'quickhop']], ['canebrute', 40, ['toxicooze', 'mudsplash', 'bubblejet', 'venomnip']], ['octavenom', 41], ['stingulus', 42, ['deathbite', 'billsplash', 'websnare', 'toxicooze']]],
       intro: ['Adder: Welcome to the Fang Lodge. Mind your step. Some of my friends bite.', 'Adder: People fear venom. I respect it. In the right hands, it heals as well as harms.', 'Adder: Let\'s see if you can handle a little sting!'],
       winLine: 'Adder: Impressive. You didn\'t even flinch.',
       won: 'Adder: Not many trainers leave here standing. You\'ve earned the Fang Badge.',
@@ -602,7 +602,7 @@ REGIONS.push(
       trainers: [
         { id: 'r8a', cls: 'Fire Spotter', name: 'June', look: 'chaser', team: [['beardlet', 37], ['thornmoloch', 38]], before: 'June: Smoke on the horizon! Oh, it\'s just a challenger.', win: 'June: Extinguished!', post: 'June: Beardlets wave hello with one arm. Isn\'t that adorable?' },
         { id: 'r8b', cls: 'Prospector', name: 'Col', look: 'prospector', team: [['echidrill', 38], ['thornmoloch', 38]], before: 'Col: These ash fields are full of gems. Hands off!', win: 'Col: Buried.', post: 'Col: Flint\'s Pyrobeard can melt rock. I\'ve seen it.' },
-        { id: 'r8c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['canebrute', 38], ['redfang', 38]], before: 'Grunt: Admin Dusk is waiting for you in Cinder Plains. Heh heh.', win: 'Grunt: Burnt out.', post: 'Grunt: Dusk is way tougher than me. Good luck. Not really.' }
+        { id: 'r8c', cls: 'Snare Gang', name: 'Grunt', look: 'grunt', team: [['canebrute', 38], ['millstorm', 38]], before: 'Grunt: Admin Dusk is waiting for you in Cinder Plains. Heh heh.', win: 'Grunt: Burnt out.', post: 'Grunt: Dusk is way tougher than me. Good luck. Not really.' }
       ],
       items: [['super', 3], ['swift', 3], ['tonic', 4]] },
     town: { id: 'cinder', name: 'Cinder Plains', theme: 'ash', block: 'R', roofs: ['#8a4a3a', '#5a5a6a'], lodgeRoof: '#c84a2a', emblem: 'flame', motto: 'Forged in fire.',
@@ -620,7 +620,7 @@ REGIONS.push(
       ],
       tips: ['Guide: Flint\'s Blaze Wildlings will burn your team to a crisp.', 'Guide: Reef and Earth moves douse the flames!'] },
     leader: { id: 'flint', name: 'Flint', look: 'flint', title: 'The blazing heart!', badgeName: 'Flame Badge', money: 130, items: ['super'],
-      team: [['thornmoloch', 41, ['spikeroll', 'cinderrush', 'sandblast', 'heathaze']], ['pyrofrill', 42, ['cinderrush', 'onetwo', 'frillflare', 'frillflash']], ['pyrobeard', 44, ['inferno', 'sandblast', 'digclaw', 'heathaze']]],
+      team: [['thornmoloch', 43, ['spikeroll', 'cinderrush', 'sandblast', 'heathaze']], ['pyrofrill', 44, ['cinderrush', 'onetwo', 'frillflare', 'frillflash']], ['billyblaze', 45], ['pyrobeard', 46, ['inferno', 'sandblast', 'digclaw', 'heathaze']]],
       intro: ['Flint: So you\'re the ranger who\'s been setting the Reach on fire. Figuratively.', 'Flint: I\'m Flint. I was forged in these ash fields, and so were my Wildlings.', 'Flint: Let\'s turn up the heat!'],
       winLine: 'Flint: Ha! You burn brighter than I do.',
       won: 'Flint: That was the best fight I\'ve had in years. The Flame Badge is yours.',
@@ -650,7 +650,7 @@ REGIONS.push(
       ],
       tips: ['Guide: Rocco\'s Brawl Wildlings hit harder than anything in the Reach.', 'Guide: Sky moves knock them flat. Venom and Sky types resist their punches!'] },
     leader: { id: 'rocco', name: 'Rocco', look: 'rocco', title: 'The iron fist!', badgeName: 'Iron Badge', money: 150, items: ['super', 'super'],
-      team: [['boxaroo', 47, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 48, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['dromornox', 48], ['devilash', 50, ['rampage', 'deathbite', 'quickhop', 'grin']]],
+      team: [['boomeroo', 49, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 50, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['dromornox', 50], ['devilash', 52, ['rampage', 'icicledrop', 'quickhop', 'grin']]],
       intro: ['Rocco: There you are, kid! I said I\'d open the Lodge once Crake was sorted, and here we are.', 'Rocco: Every Lodge Leader gave you a test. Mine is simple: can you take a hit and keep standing?', 'Rocco: Eighth badge, final round. Gloves on!'],
       winLine: 'Rocco: Ha! Knocked out cold. What a fighter!',
       won: 'Rocco: You took everything I had and kept coming. That\'s a Grand Ranger if ever I saw one.',
@@ -659,7 +659,7 @@ REGIONS.push(
       onWin: () => finalShowdown() }
   }
 );
-TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], ['saltjaw', 36], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
+TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], [evolvedFor(jarrahPseudo(), 35), 35], [evolvedFor(jarrahMate(), 36), 36], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
 TRAINERS.dusk2 = { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 80, team: [['stingulus', 39], ['saltjaw', 39], ['boxaroo', 41]], win: 'Dusk: Defeated again. Maybe it\'s time I changed sides.' };
 
 function buildRegions() {
@@ -673,7 +673,7 @@ function buildRegions() {
     MAPS[R.route.id] = routeMap(R, prev);
     MAPS[R.town.id] = townMap(R, next);
     MAPS[R.gym.id] = gymMap(R);
-    MAPS[R.town.id + 'S'] = stationMap(R.town.id, 5, 7, FULL_STOCK, { look: R.town.visitor[0], text: R.town.visitor.slice(1) });
+    MAPS[R.town.id + 'S'] = stationMap(R.town.id, 5, 7, LATE_STOCK, { look: R.town.visitor[0], text: R.town.visitor.slice(1) });
     MAPS[R.town.id + 'H1'] = houseMap(R.town.id, 5, 14, R.town.house1);
     MAPS[R.town.id + 'H2'] = houseMap(R.town.id, 18, 14, R.town.house2);
   });
@@ -840,12 +840,6 @@ function normEnc(E) {
   while (d < 0) { const big = E.reduce((a, b) => b.p > a.p ? b : a); big.p--; d++; }
 }
 addSpecies([
-  ['seadrift', { name: 'Seadrift', types: ['Reef', 'Bush'], base: { hp: 46, atk: 42, def: 52, spd: 50 }, evo: [36, 'seadryad'], art: ['seadragon', 0], catch: 90, xp: 70,
-    learn: L(1, 'bubblejet', 1, 'hunker', 8, 'leafflick', 14, 'sapdrain', 20, 'billsplash', 28, 'gumleaf', 36, 'riptide', 42, 'vinelash'),
-    dex: 'Drifts among the kelp looking exactly like a piece of seaweed. Even other Wildlings rarely notice it.' }],
-  ['seadryad', { name: 'Seadryad', types: ['Reef', 'Bush'], base: { hp: 78, atk: 76, def: 86, spd: 92 }, art: ['seadragon', 1], catch: 30, xp: 210, mystic: '#c8ffe0',
-    learn: L(1, 'bubblejet', 1, 'hunker', 8, 'leafflick', 14, 'sapdrain', 20, 'billsplash', 28, 'gumleaf', 36, 'riptide', 42, 'vinelash'),
-    dex: 'Its leafy fronds glow softly in the deep. Divers who glimpse one swear it was dancing.' }],
   ['flitlet', { name: 'Flitlet', types: ['Sky'], base: { hp: 40, atk: 50, def: 38, spd: 64 }, evo: [26, 'ghostwing'], art: ['ghostbat', 0], catch: 150, xp: 62,
     learn: L(1, 'peck', 1, 'stare', 6, 'winggust', 12, 'quickhop', 18, 'fangjab', 24, 'swoop', 30, 'moonbeam'),
     dex: 'A pale little bat with enormous ears. It can hear a beetle walking from the other side of a cave.' }],
@@ -910,12 +904,11 @@ ART.octopus = (p, s) => {
   }
 };
 addEnc('woods', [{ sp: 'flitlet', min: 6, max: 8, p: 7 }]);
-addEnc('route3', [{ sp: 'ringling', min: 12, max: 14, p: 6 }, { sp: 'seadrift', min: 12, max: 14, p: 4 }]);
+addEnc('route3', [{ sp: 'ringling', min: 12, max: 14, p: 6 }]);
 addEnc('route4', [{ sp: 'geckopal', min: 18, max: 21, p: 6 }, { sp: 'rangling', min: 18, max: 20, p: 6 }]);
 addEnc('route6', [{ sp: 'flitlet', min: 28, max: 30, p: 6 }]);
 addEnc('route7', [{ sp: 'ringling', min: 32, max: 34, p: 8 }]);
 addEnc('route8', [{ sp: 'wallarang', min: 36, max: 38, p: 6 }, { sp: 'ghostwing', min: 37, max: 39, p: 5 }]);
-addEnc('route9', [{ sp: 'seadrift', min: 39, max: 42, p: 8 }]);
 addEnc('route3', [{ sp: 'turtleaf', min: 12, max: 15, p: 12 }]);
 addEnc('route4', [{ sp: 'emulet', min: 18, max: 21, p: 12 }, { sp: 'dinglet', min: 19, max: 21, p: 10 }, { sp: 'goanlet', min: 19, max: 21, p: 8 }]);
 addEnc('route5', [{ sp: 'dinglet', min: 24, max: 27, p: 8 }]);
@@ -1246,10 +1239,10 @@ addSpecies([
   ['starmaw', { name: 'Starmaw', types: ['Reef', 'Plain'], base: { hp: 124, atk: 88, def: 92, spd: 56 }, art: ['whaleshark', 1], catch: 25, xp: 240, mystic: '#a0c8ff',
     learn: L(1, 'bump', 1, 'hunker', 8, 'bubblejet', 14, 'finslap', 20, 'billsplash', 26, 'bowlover', 32, 'riptide', 38, 'moonbeam', 42, 'pearlbeam', 46, 'kingtide'),
     dex: 'The spots on its back are a map of the night sky. Navigators of old followed it across the ocean.' }],
-  ['relicub', { name: 'Relicub', types: ['Earth'], base: { hp: 70, atk: 62, def: 70, spd: 26 }, evo: [42, 'aeonox'], art: ['diprotodon', 0], catch: 30, xp: 110,
+  ['relicub', { name: 'Relicub', types: ['Earth', 'Plain'], base: { hp: 70, atk: 62, def: 70, spd: 26 }, evo: [42, 'aeonox'], art: ['diprotodon', 0], catch: 30, xp: 110,
     learn: L(1, 'bump', 1, 'stare', 8, 'digclaw', 14, 'mudsplash', 20, 'hunker', 26, 'tremor', 32, 'burrowbash', 38, 'bowlover', 44, 'aeoncrush'),
     dex: 'A creature from the age before people, thought long gone. A few still wander the far outback.' }],
-  ['aeonox', { name: 'Aeonox', types: ['Earth', 'Plain'], base: { hp: 120, atk: 104, def: 108, spd: 38 }, art: ['diprotodon', 1], catch: 15, xp: 260, mystic: '#ffc860',
+  ['aeonox', { name: 'Aeonodon', types: ['Earth', 'Plain'], base: { hp: 120, atk: 104, def: 108, spd: 38 }, art: ['diprotodon', 1], catch: 15, xp: 260, mystic: '#ffc860',
     learn: L(1, 'bump', 1, 'stare', 8, 'digclaw', 14, 'mudsplash', 20, 'hunker', 26, 'tremor', 32, 'burrowbash', 38, 'bowlover', 44, 'aeoncrush'),
     dex: 'Its ancient bones glow with amber light. It remembers when inland seas covered the desert.' }]
 ]);
@@ -1794,12 +1787,6 @@ addSpecies([
   ['tapestrix', { name: 'Tapestrix', types: ['Bush', 'Brawl'], base: { hp: 92, atk: 96, def: 86, spd: 58 }, art: ['python', 1], catch: 45, xp: 190, mystic: '#e0c080',
     learn: L(1, 'bump', 1, 'stare', 7, 'leafflick', 12, 'squeeze', 18, 'sapdrain', 24, 'tailkick', 30, 'gumleaf', 36, 'onetwo', 42, 'vinelash'),
     dex: 'The patterns on its scales slowly change, telling old stories of the land. It can coil around a whole tree.' }],
-  ['spinestar', { name: 'Spinestar', types: ['Reef'], base: { hp: 44, atk: 46, def: 58, spd: 30 }, evo: [30, 'thornacle'], art: ['seastar', 0], catch: 160, xp: 60,
-    learn: L(1, 'bump', 1, 'hunker', 7, 'venomnip', 12, 'bubblejet', 18, 'toxicooze', 24, 'billsplash', 30, 'crownspike', 36, 'riptide', 42, 'deathbite'),
-    dex: 'It creeps across the reef on hundreds of tiny feet. Its spines are best left alone.' }],
-  ['thornacle', { name: 'Thornacle', types: ['Reef', 'Venom'], base: { hp: 76, atk: 86, def: 100, spd: 44 }, art: ['seastar', 1], catch: 45, xp: 180, mystic: '#ff80c0',
-    learn: L(1, 'bump', 1, 'hunker', 7, 'venomnip', 12, 'bubblejet', 18, 'toxicooze', 24, 'billsplash', 30, 'crownspike', 36, 'riptide', 42, 'deathbite'),
-    dex: 'Each of its many arms ends in a glowing crystal crown. It can grow back any arm it loses.' }],
 ]);
 ART.sealion = (p, s) => {
   if (s === 0) {
@@ -1864,10 +1851,9 @@ ART.seastar = (p, s) => {
     for (const [x, y] of [[6, 8], [58, 10], [60, 50]]) p.star(x, y, 1.8, '#ffffff');
   }
 };
-addEnc('route3', [{ sp: 'spinestar', min: 12, max: 15, p: 4 }]);
 addEnc('route5', [{ sp: 'coilet', min: 24, max: 27, p: 4 }]);
 addEnc('route6', [{ sp: 'coilet', min: 28, max: 31, p: 3 }]);
-addEnc('route7', [{ sp: 'flipup', min: 32, max: 33, p: 4 }, { sp: 'thornacle', min: 33, max: 35, p: 3 }]);
+addEnc('route7', [{ sp: 'flipup', min: 32, max: 33, p: 4 }]);
 addEnc('route9', [{ sp: 'tidemane', min: 41, max: 43, p: 3 }, { sp: 'tapestrix', min: 41, max: 43, p: 3 }]);
 
 /* =========================================================
@@ -2011,10 +1997,10 @@ addEnc('route8', [{ sp: 'termound', min: 36, max: 38, p: 3 }]);
       ],
       trainers: [
         { id: 'r10a', cls: 'Prospector', name: 'Dusty', look: 'prospector', money: 60, team: [['aurumole', 47], ['cathedrite', 48]],
-          before: 'Dusty: Forty years I\'ve fossicked out here. Let\'s see what you\'re made of!', win: 'Dusty: Struck out!', post: 'Dusty: Some say a creature older than the hills still wanders this track. Aeonox, they call it.' },
+          before: 'Dusty: Forty years I\'ve fossicked out here. Let\'s see what you\'re made of!', win: 'Dusty: Struck out!', post: 'Dusty: Some say a creature older than the hills still wanders this track. Aeonodon, they call it.' },
         { id: 'r10b', cls: 'Bushwalker', name: 'Jo', look: 'hiker2', money: 60, team: [['millstorm', 47], ['fiercoil', 48], ['stripestral', 48]],
           before: 'Jo: Carry plenty of water out here. And plenty of tonics!', win: 'Jo: Phew, hot work.', post: 'Jo: I once saw a striped shadow at dusk. Could it really have been a Thylakit?' },
-        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['firebrand', 50], ['aquilarch', 51], ['thylaspectre', 51]],
+        { id: 'r10c', cls: 'Ace Ranger', name: 'Kestrel', look: 'chaser', money: 90, items: ['super'], team: [['megalanox', 50], ['aquilarch', 51], ['thylaspectre', 51]],
           before: 'Kestrel: So you\'re the new Grand Ranger. I\'ve been waiting for a real challenge.', win: 'Kestrel: Now that was a battle worth the trip.', post: 'Kestrel: The Reach is bigger than any map. Keep exploring, Grand Ranger.' }
       ],
       items: [['super', 3], ['swift', 3], ['balm', 2]] },
@@ -2132,18 +2118,6 @@ addSpecies([
   ['citadclaw', { name: 'Citadclaw', types: ['Reef', 'Earth'], base: { hp: 80, atk: 98, def: 112, spd: 40 }, art: ['mudcrab', 1], catch: 40, xp: 190, mystic: '#a0d8ff',
     learn: L(1, 'bump', 1, 'hunker', 7, 'bubblejet', 12, 'pincergrip', 18, 'mudsplash', 24, 'shellguard', 30, 'clawlance', 36, 'burrowbash', 42, 'monolith'),
     dex: 'Its shell is shaped like a fortress with glowing towers. It defends its stretch of mangroves from all comers.' }],
-  ['nudiling', { name: 'Nudiling', types: ['Venom'], base: { hp: 42, atk: 46, def: 44, spd: 44 }, evo: [36, 'opaluster'], art: ['nudibranch', 0], catch: 160, xp: 60,
-    learn: L(1, 'venomnip', 1, 'hunker', 6, 'bubblejet', 11, 'toxicooze', 16, 'billsplash', 22, 'toxicfrill', 28, 'moonbeam', 34, 'riptide', 40, 'deathbite'),
-    dex: 'A soft sea slug with frilly gills on its back. Its bright colours warn fish that it tastes terrible.' }],
-  ['opaluster', { name: 'Opaluster', types: ['Venom', 'Reef'], base: { hp: 72, atk: 92, def: 70, spd: 84 }, art: ['nudibranch', 1], catch: 45, xp: 180, mystic: '#ff9ad8',
-    learn: L(1, 'venomnip', 1, 'hunker', 6, 'bubblejet', 11, 'toxicooze', 16, 'billsplash', 22, 'toxicfrill', 28, 'moonbeam', 34, 'riptide', 40, 'deathbite'),
-    dex: 'Every colour of opal ripples across its frills. Divers swear it glows brighter when it is happy.' }],
-  ['kraitlet', { name: 'Kraitlet', types: ['Venom'], base: { hp: 42, atk: 54, def: 40, spd: 60 }, evo: [32, 'tidelash'], art: ['seakrait', 0], catch: 140, xp: 62,
-    learn: L(1, 'venomnip', 1, 'stare', 7, 'bubblejet', 12, 'fangjab', 18, 'finslap', 24, 'toxicooze', 30, 'coilstrike', 36, 'riptide', 42, 'deathbite'),
-    dex: 'A banded sea snake that comes ashore to rest on rocks. It has a flat tail like an oar.' }],
-  ['tidelash', { name: 'Tidelash', types: ['Venom', 'Reef'], base: { hp: 72, atk: 98, def: 66, spd: 98 }, art: ['seakrait', 1], catch: 40, xp: 190, mystic: '#c0a0ff',
-    learn: L(1, 'venomnip', 1, 'stare', 7, 'bubblejet', 12, 'fangjab', 18, 'finslap', 24, 'toxicooze', 30, 'coilstrike', 36, 'riptide', 42, 'deathbite'),
-    dex: 'Its glowing bands pulse like a heartbeat as it ribbons through the waves. It can stay underwater for hours.' }],
   ['anemite', { name: 'Anemite', types: ['Reef'], base: { hp: 40, atk: 44, def: 42, spd: 60 }, evo: [26, 'anemonarch'], art: ['clownfish', 0], catch: 190, xp: 54,
     learn: L(1, 'bump', 1, 'grin', 5, 'bubblejet', 10, 'leafflick', 15, 'finslap', 20, 'tendrilsting', 26, 'billsplash', 32, 'gumleaf', 38, 'riptide'),
     dex: 'It darts in and out of a stinging anemone that never stings it. It chases off fish twice its size.' }],
@@ -2233,7 +2207,7 @@ ART.clownfish = (p, s) => {
   }
 };
 addEnc('route3', [{ sp: 'anemite', min: 12, max: 15, p: 3 }]);
-addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }, { sp: 'nudiling', min: 32, max: 34, p: 3 }, { sp: 'kraitlet', min: 32, max: 34, p: 3 }]);
+addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }]);
 
 /* =========================================================
    POST-GAME AREA 2: Sunset Coast (north of the Red Centre Track)
@@ -2242,8 +2216,7 @@ addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }, { sp: 'nudiling', mi
   const R11 = {
     route: { id: 'route11', name: 'Sunset Coast', theme: 'coast', music: 'coast', bg: 'beach', mirror: true,
       enc: [
-        { sp: 'citadclaw', min: 46, max: 48, p: 7 }, { sp: 'opaluster', min: 46, max: 48, p: 7 },
-        { sp: 'tidelash', min: 46, max: 48, p: 7 }, { sp: 'anemonarch', min: 45, max: 47, p: 8 },
+        { sp: 'citadclaw', min: 46, max: 48, p: 7 }, { sp: 'anemonarch', min: 45, max: 47, p: 8 },
         { sp: 'tidemane', min: 46, max: 48, p: 6 }, { sp: 'swanoir', min: 45, max: 47, p: 6 },
         { sp: 'barrascald', min: 46, max: 48, p: 6 }, { sp: 'mantaurora', min: 46, max: 48, p: 6 }, { sp: 'pelagrand', min: 45, max: 47, p: 6 }, { sp: 'chromacuttle', min: 45, max: 47, p: 6 },
         { sp: 'breachorus', min: 48, max: 50, p: 3 }, { sp: 'starmaw', min: 48, max: 50, p: 3 }
@@ -2251,9 +2224,9 @@ addEnc('route7', [{ sp: 'mudnip', min: 32, max: 34, p: 3 }, { sp: 'nudiling', mi
       trainers: [
         { id: 'r11a', cls: 'Surfer', name: 'Marlo', look: 'surfer', money: 60, team: [['tidemane', 48], ['coolabox', 49]],
           before: 'Marlo: The swell out here is unreal! You up for a battle, Grand Ranger?', win: 'Marlo: Totally wiped out!', post: 'Marlo: At sunset you can sometimes see a Breachorus leap. Best thing ever.' },
-        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['opaluster', 48], ['citadclaw', 48], ['barrascald', 49]],
+        { id: 'r11b', cls: 'Angler', name: 'Kirra', look: 'angler', money: 60, team: [['numbskate', 48], ['citadclaw', 48], ['barrascald', 49]],
           before: 'Kirra: Shh, you\'ll scare the fish! Oh, fine. Let\'s battle.', win: 'Kirra: The one that got away...', post: 'Kirra: See the Citadclaw by the rocks? It guards that stretch of beach like a little fortress.' },
-        { id: 'r11c', cls: 'Ace Ranger', name: 'Coral', look: 'chaser', money: 90, items: ['super'], team: [['swanoir', 49], ['tidelash', 50], ['breachorus', 51]],
+        { id: 'r11c', cls: 'Ace Ranger', name: 'Coral', look: 'chaser', money: 90, items: ['super'], team: [['swanoir', 49], ['stingulus', 50], ['breachorus', 51]],
           before: 'Coral: Kestrel told me about you. Let\'s see if you can handle the sea!', win: 'Coral: You ride the waves as well as the wind.', post: 'Coral: The whole Reach is yours to explore. I\'ll be watching the horizon.' }
       ],
       items: [['super', 3], ['swift', 3], ['balm', 3]] },

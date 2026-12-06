@@ -352,7 +352,7 @@ const MAPS = {
     warps: [{ x: 5, y: 8, to: 'galah', tx: 5, ty: 7, dir: 'down' }],
     npcs: [
       { id: 'nurse', x: 3, y: 1, dir: 'down', look: 'ranger', talk: () => nurseTalk() },
-      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper']) },
+      { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(['charm', 'swift', 'tonic', 'super', 'balm', 'spray', 'tea', 'biscuit', 'damper']) },
       { id: 'gvis', x: 8, y: 5, dir: 'left', look: 'birder', text: ['Swift Charms bond more easily than Bond Charms. Worth the extra coin!'] }
     ]
   },
@@ -619,7 +619,9 @@ function giftTalk(flag, intro, item, n, after) {
     } else await say(after);
   };
 }
-const FULL_STOCK = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper'];
+const FULL_STOCK = ['charm', 'swift', 'tonic', 'super', 'salts', 'balm', 'spray', 'tea', 'biscuit', 'damper'];
+// the later towns' stations also stock the strongest tonic and the Opal Charm
+const LATE_STOCK = ['charm', 'swift', 'opalc', 'tonic', 'super', 'kakadu', 'salts', 'balm', 'spray', 'tea', 'biscuit', 'damper'];
 
 Object.assign(MAPS, {
   /* ---------------- Saltbush Trail (Route 3) ---------------- */
@@ -942,11 +944,12 @@ async function rival3Event() {
   faceTo(j, p); faceTo(p, j);
   await say('Jarrah: {P}! I\'ve been tracking the Snare Gang across the desert.');
   await say('Jarrah: Their boss is called Crake. He\'s after the opal fields at Opal Ridge, and every Wildling that lives there.');
-  await say('Jarrah: And meet my new mate! A Snapling I found sunning itself on a creek bank. The old rangers reckon its kind grows into something huge.');
+  // his new mate (apexspawn.js changes this if you've already caught your own hidden Apex Wildling)
+  for (const s of jarrahMateLines()) await say(s);
   await say('Jarrah: But first... I\'ve been training non-stop. Let\'s see who\'s stronger now!');
   const res = await startBattle({ trainer: 'rival3' });
   if (res !== 'win') return;
-  G.flags.rival3 = true;
+  G.flags.rival3 = true; jarrahApexTold();
   await say('Jarrah: ...OK. You\'re the real deal, {P}.');
   await say('Jarrah: Go and get that last badge. I\'ll watch the track in case Crake tries to slip past.');
   await walkPath(j, [p.x >= 13 ? 'left' : 'right', 'up', 'up', 'up'], 2);

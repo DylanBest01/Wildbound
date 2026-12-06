@@ -58,7 +58,7 @@ function redrawStage(sp, artFn, hdFn, fit, dex) {
     q.ln([5, 23.4, 7.5, 21.8], 1, '#e8e0d0');
   }, 0.9, 'Boxes with its fists bound in river stone, braced on its mighty tail. Legends say one punch can split a boulder in two.');
 
-  /* Cassowrath: a towering horn casque, a cloak of shaggy plumes and a dagger claw */
+  /* Cassoraptor (cassowrath; apexfinals.js redraws it again): a towering horn casque, a cloak of shaggy plumes and a dagger claw */
   redrawStage('cassowrath', p => {
     const bk = '#24242c', b2 = '#3a3a48', b3 = '#4a4a5c', bl = '#3a8ae0', bll = '#7ab8f0', pu = '#5a4ab0', rd = '#e03a3a', rdd = '#a82424',
       lg = '#c8a860', lgd = '#8a7040', hn = '#b88a4a', hnd = '#7a5a30', hnl = '#e0c088', cl = '#efe6d6';
@@ -662,25 +662,6 @@ function redrawStage(sp, artFn, hdFn, fit, dex) {
     q.ln([8, 15.5, 15, 15], 1, '#2c3a18');
   }, null, 'Wraps its patterned coils around a branch and waits for days without moving. Heat-sensing pits along its lips let it strike at prey in total darkness.');
 
-  /* Thornacle: a crown-of-thorns sea star, a dozen arms bristling with venomous spines */
-  redrawStage('thornacle', p => {
-    const c = '#b84a8a', cd = '#8a2e66', sp = '#f0d0e8', tp = '#d83a6a', sand = '#e0c890';
-    p.e(32, 61, 28, 3, sand);
-    for (const [x, h] of [[8, 8], [56, 10], [50, 6]]) { p.ln([x, 61, x, 61 - h], 1.8, '#f0f0e0'); p.ln([x, 61 - h * 0.5, x + 3, 61 - h * 0.9], 1.4, '#f0f0e0'); }
-    for (let i = 0; i < 12; i++) {
-      const a = -Math.PI / 2 + i * Math.PI / 6, ca = Math.cos(a), sa = Math.sin(a), L = 21;
-      p.e(32 + ca * 11, 38 + sa * 10, 11, 3.6, i % 2 ? cd : c, a);
-      for (const k of [0.6, 0.85, 1.05]) { const x = 32 + ca * L * k, y = 38 + sa * L * k * 0.92; thorn(p, x, y, 4, 1.1, sp, a - 1.1); thorn(p, x, y, 4, 1.1, sp, a + 1.1); }
-      thorn(p, 32 + ca * 20, 38 + sa * 18.5, 3, 1.4, tp, a);
-    }
-    p.b(32, 38, 11, 10, c);
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + 0.3; thorn(p, 32 + Math.cos(a) * 7, 38 + Math.sin(a) * 6.5, 4, 1.2, sp, a); }
-    p.ln([25, 33.6, 30.4, 35.6], 1.4, cd); p.ln([39, 33.6, 33.6, 35.6], 1.4, cd);
-    p.eye(28.4, 38, 1.7); p.eye(35.6, 38, 1.7);
-  }, q => {
-    q.eye(28.4, 38, 1.7, '#d83a6a'); q.eye(35.6, 38, 1.7, '#d83a6a');
-  }, null, 'A crown of a dozen arms, every one bristling with venomous spines. It can strip a whole reef bare, so other reef Wildlings keep a careful eye on it.');
-
   /* Cathedrite: a living cathedral mound of red earth, soldier termites guarding every door */
   redrawStage('cathedrite', p => {
     const cl = '#c8603a', dk = '#9a4a2a', lt = '#e08a54', ho = '#2a120a', am = '#ffb060', so = '#e0a060', gs = '#9a9a3a';
@@ -734,22 +715,6 @@ function redrawStage(sp, artFn, hdFn, fit, dex) {
     q.eye(7.4, 18.4, 1.3, '#c8a030');
     q.scales(40, 47, 14, 6, 20, '#6a7a50', '#26301c');
   }, null, 'Its neck is as long as its shell, and it strikes like a snake to snatch yabbies from the mud. It can stay buried in a dry swamp for months, waiting for rain.');
-
-  /* Tidelash: a banded sea krait rearing out of the swell in a loop, paddle tail raised */
-  redrawStage('tidelash', p => {
-    const bo = '#6a7ac8', bl = '#9aa8e0', bn = '#1a1a2a', lp = '#e8d870', wt = '#7ac8f0', wd = '#4aa0d8', fm = '#e8f8ff', tg = '#3a1a2a';
-    p.p([0, 62, 0, 56, 14, 52, 30, 56, 46, 52, 64, 55, 64, 62], wd); p.e(32, 61, 30, 2.5, wt); p.ln([14, 52.4, 22, 53.6], 1.2, fm);
-    const body = [60, 44, 57, 54, 47, 57, 39, 51, 35, 43, 28, 40, 22, 44, 19, 36, 16, 27, 11, 21];
-    p.ln(body, 6, bo); p.ln([60, 46, 56, 54], 1, bl);
-    along(body, 4.6, (x, y, tx, ty) => p.ln([x - ty * 3.2, y + tx * 3.2, x + ty * 3.2, y - tx * 3.2], 2.2, bn));
-    p.e(61, 40, 3.4, 6, bo, 0.35); p.ln([60, 36, 62.6, 44], 1.6, bn);
-    p.b(9, 19.6, 6, 4.4, bo); p.p([5, 15.6, 13, 15, 14, 18, 6, 18.4], bn);
-    p.e(6, 21.8, 4, 1.4, lp);
-    p.ln([3, 21, -0.5, 21.6], 0.9, tg); p.ln([-0.5, 21.6, -1.5, 20], 0.7, tg); p.ln([-0.5, 21.6, -1.5, 23], 0.7, tg);
-    p.eye(8, 18.8, 1.4);
-  }, q => {
-    q.eye(8, 18.8, 1.4, '#2a2a3a');
-  }, 0.95, 'A banded sea krait that hunts eels in the reef by night and comes ashore to rest on the rocks. Its paddle of a tail drives it through the surf.');
 
   /* Anemonarch: the king of the anemone, nestled in a throne of thick tentacles */
   redrawStage('anemonarch', p => {

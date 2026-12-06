@@ -214,8 +214,8 @@ World.load = function (id, x, y, dir) {
 const jcBlocked = () => !G.flags.jcHQ && !G.flags.badge4;
 
 /* --- trainers ------------------------------------------------------------------ */
-TRAINERS.jcDoorGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 60, team: [['redfang', 25], ['canebrute', 26]], win: 'Grunt: That\'s a wrap... for me.' };
-TRAINERS.shrike = { cls: 'Snare Admin', name: 'Shrike', look: 'shrike', money: 120, items: ['super'], team: [['redfang', 28], ['canebrute', 28], ['tazzle', 29], ['fiercoil', 30]],
+TRAINERS.jcDoorGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 60, team: [['hisslet', 25], ['canebrute', 26]], win: 'Grunt: That\'s a wrap... for me.' };
+TRAINERS.shrike = { cls: 'Snare Admin', name: 'Shrike', look: 'shrike', money: 120, items: ['super'], team: [['thornphasm', 28], ['canebrute', 28], ['tazzle', 29], ['fiercoil', 30]],
   win: 'Shrike: Caught in my own trap. How embarrassing.' };
 
 /* --- Jacaranda City -------------------------------------------------------------- */
@@ -285,7 +285,7 @@ MAPS.jacaranda = {
   triggers: [{ x: 20, y: 3, w: 4, h: 1, cond: jcBlocked, run: () => gateBlock('jcGateA', 'Grunt: Oi! The north road is closed. Nobody leaves the city. Boss\'s orders!', 'down') }],
   onEnter: async () => { if (!G.flags.jcIntro) await jcIntro(); }
 };
-MAPS.jcS = stationMap('jacaranda', 5, 26, FULL_STOCK, { look: 'suit', text: ['City Ranger Stations never close. Handy, with the Snare Gang about.'] });
+MAPS.jcS = stationMap('jacaranda', 5, 26, LATE_STOCK, { look: 'suit', text: ['City Ranger Stations never close. Handy, with the Snare Gang about.'] });
 MAPS.jcH1 = houseMap('jacaranda', 5, 33, { id: 'jcH1n', look: 'oldlady', talk: giftTalk('giftJCH1', 'Night nurse: I\'ve just finished a night shift at the hospital. You look like you need these more than I do.', 'tea', 2, 'Night nurse: Billy Tea gets me through a night shift. It works on Wildlings, too.') });
 MAPS.jcH2 = houseMap('jacaranda', 13, 33, { id: 'jcH2n', look: 'man', text: ['Uni student: Fun fact: jacaranda trees aren\'t from around here. They came over on ships a hundred years ago and never left.', 'Uni student: Now the whole city goes purple every spring.'] });
 MAPS.jcMart = {
@@ -293,7 +293,7 @@ MAPS.jcMart = {
   rows: ['wwWwwwwWwwwwWww', 'B__p___B___p__B', '_cccc____cccc__', '_______________', '_BB_BB___BB_BB_', '_BB_BB___BB_BB_', '_______________', 'p_____rrr_____p', '______rrr______', '______rrr______', '_______M_______'],
   warps: [{ x: 7, y: 10, to: 'jacaranda', tx: 13, ty: 26, dir: 'down' }],
   npcs: [
-    { id: 'jcClerk', x: 2, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(FULL_STOCK) },
+    { id: 'jcClerk', x: 2, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(LATE_STOCK) },
     { id: 'jcClerk2', x: 10, y: 1, dir: 'down', look: 'clerk', text: ['Clerk: Welcome to Reach Mart! Floors two to seven are closed for renovations.', 'Clerk: They\'ve been closed for renovations for eleven years.'] },
     { id: 'jcShop1', x: 3, y: 6, dir: 'right', look: 'oldlady', wander: true, text: ['I\'m buying Super Tonics in bulk. You never know when a Snare Gang grunt will jump out at you.'] },
     { id: 'jcShop2', x: 12, y: 8, dir: 'left', look: 'kid', text: ['I\'m saving up for a Swift Charm. I\'ve got four cents.'] }
@@ -336,7 +336,7 @@ MAPS.jcMuseum = {
     items: [{ id: 'a', x: 1, y: 15, item: 'tea', n: 1 }, { id: 'b', x: 18, y: 11, item: 'super', n: 2 }],
     npcs: hqTrainers('hqa', [
       [14, 13, 'left', 5, [['tazzle', 25], ['hisslet', 26]], 'Grunt: Popcorn? No popcorn. Only battles!', 'Grunt: Stale...', 'Grunt: The boss\'s office isn\'t up here. Not that I\'d tell YOU where it is.'],
-      [18, 6, 'down', 3, [['boomble', 26], ['redfang', 26]], 'Grunt: Shh! The film\'s starting! It\'s about a ranger getting thrashed. Starring you!', 'Grunt: Worst ending ever.', 'Grunt: There\'s no trapdoor behind the screen. Definitely not in the corner. Oops.'],
+      [18, 6, 'down', 3, [['boomble', 26], ['vanelet', 26]], 'Grunt: Shh! The film\'s starting! It\'s about a ranger getting thrashed. Starring you!', 'Grunt: Worst ending ever.', 'Grunt: There\'s no trapdoor behind the screen. Definitely not in the corner. Oops.'],
       [2, 3, 'right', 7, [['hisslet', 26], ['canebrute', 27]], 'Grunt: I\'m the projectionist! And you\'re about to see stars!', 'Grunt: Reel-y sorry about that.', 'Grunt: This place shut after the big flood. Perfect hideout, Admin Shrike said. Nobody comes to a closed cinema.']
     ])
   });
@@ -357,8 +357,8 @@ MAPS.jcMuseum = {
       Object.fromEntries(cages.map(([x, y]) => [x + ',' + y, cageTalk]))),
     npcs: [
       ...hqTrainers('hqb', [
-        [6, 13, 'up', 2, [['redfang', 27], ['tazzle', 27]], 'Grunt: How did you find the basement?! Stop right there!', 'Grunt: Boxed in.', 'Grunt: Jammed the crates? Climb back up the ladder and they\'ll be stacked the way they were.'],
-        [19, 7, 'down', 4, [['canebrute', 27], ['redfang', 27], ['hisslet', 27]], 'Grunt: Nobody gets past the loading dock!', 'Grunt: Somebody else can load the dock.', 'Grunt: The cages are for the next shipment. The boss pays for his digs with every Wildling we sell.'],
+        [6, 13, 'up', 2, [['thornphasm', 27], ['tazzle', 27]], 'Grunt: How did you find the basement?! Stop right there!', 'Grunt: Boxed in.', 'Grunt: Jammed the crates? Climb back up the ladder and they\'ll be stacked the way they were.'],
+        [19, 7, 'down', 4, [['canebrute', 27], ['vanelet', 27], ['hisslet', 27]], 'Grunt: Nobody gets past the loading dock!', 'Grunt: Somebody else can load the dock.', 'Grunt: The cages are for the next shipment. The boss pays for his digs with every Wildling we sell.'],
         [13, 3, 'right', 6, [['boomble', 27], ['hisslet', 28]], 'Grunt: You\'re not allowed down here! Admin Shrike\'s office is strictly no visitors!', 'Grunt: Locked out of my own job.', 'Grunt: The office code? It\'s 1-2-3-4. Shrike says it\'s unguessable. Don\'t tell anyone I told you.']
       ]),
       { id: 'shrike', x: 2, y: 3, dir: 'right', look: 'shrike', cond: () => !G.flags.jcHQ, talk: () => shrikeTalk() }

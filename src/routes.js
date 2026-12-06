@@ -160,9 +160,9 @@ async function beatBattle(trainer, cast) {
   return true;
 }
 
-TRAINERS.beatNetsGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 40, team: [['redbit', 15], ['toxoad', 16]], win: 'Grunt: My nets! My beautiful nets!' };
-TRAINERS.beatTruckGrunt = { cls: 'Snare Gang', name: 'Driver', look: 'grunt', money: 70, team: [['canebrute', 28], ['redfang', 28]], win: 'Driver: Bogged AND beaten. Great day.' };
-TRAINERS.beatPassGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 90, team: [['canebrute', 39], ['redfang', 39], ['thornmoloch', 40]], win: 'Grunt: Nooo! The cave was supposed to be a secret!' };
+TRAINERS.beatNetsGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 40, team: [['stickle', 15], ['toxoad', 16]], win: 'Grunt: My nets! My beautiful nets!' };
+TRAINERS.beatTruckGrunt = { cls: 'Snare Gang', name: 'Driver', look: 'grunt', money: 70, team: [['canebrute', 28], ['thornphasm', 28]], win: 'Driver: Bogged AND beaten. Great day.' };
+TRAINERS.beatPassGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 90, team: [['canebrute', 39], ['millstorm', 39], ['thornmoloch', 40]], win: 'Grunt: Nooo! The cave was supposed to be a secret!' };
 
 /* --- the nine new routes --------------------------------------------------- */
 const EXTRA_ROUTES = [
@@ -208,7 +208,7 @@ const EXTRA_ROUTES = [
     } } },
 
   { id: 'saltpan', name: 'Saltpan Flats', theme: 'coast', bg: 'beach', music: 'coast', seed: 303, lv: [14, 17], from: 'route3', to: 'coral', ew: true,
-    extras: ['icypip', 'seadrift'], items: [['super', 1], ['charm', 3], ['tonic', 2]],
+    extras: ['icelid', 'driftlet'], items: [['super', 1], ['charm', 3], ['tonic', 2]],
     trainers: [
       { cls: 'Angler', name: 'Reg', look: 'angler', before: 'Reg: Nothing\'s biting today. Except maybe you!', win: 'Reg: Off the hook.', post: 'Reg: The Snare Gang have been pinching fishing nets all week. What do they want with nets?' },
       { cls: 'Surfer', name: 'Tash', look: 'surfer', before: 'Tash: Waves are flat, so let\'s make our own excitement!', win: 'Tash: Totally wiped out.', post: 'Tash: Coral Cove\'s got the best Pipguin colony in the Reach. Cutest little things.' }
@@ -283,7 +283,7 @@ const EXTRA_ROUTES = [
     } } },
 
   { id: 'tidalcreek', name: 'Tidal Creek', theme: 'swamp', bg: 'swamp', music: 'forest', seed: 707, lv: [33, 36], from: 'route7', to: 'mangrove',
-    extras: ['gumshade', 'cuttlet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
+    extras: ['gumshade', 'numblet'], items: [['super', 3], ['balm', 3], ['swift', 2]],
     trainers: [
       { cls: 'Angler', name: 'Barry', look: 'angler', before: 'Barry: Mud crabs, mud flats, mud everywhere! Let\'s battle!', win: 'Barry: Stuck in the mud.', post: 'Barry: Saw someone in a dark coat sneaking along the creek earlier. Shifty sort.' },
       { cls: 'Swamp Ranger', name: 'Fen', look: 'ranger', before: 'Fen: Rangers patrol this creek day and night. Let\'s see if you\'d make a good one.', win: 'Fen: You\'d make a fine ranger.', post: 'Fen: The Snare Gang has been quieter round here lately. Something\'s changed.' }

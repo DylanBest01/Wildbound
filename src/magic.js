@@ -34,8 +34,8 @@ Object.assign(MOVES, {
   wardsong: { name: 'Ward Song', type: 'Plain', pow: 0, acc: 0, pp: 20, eff: { stat: 'wrd', n: 1, self: true }, desc: 'Hums a steady song. Raises the user\'s Warding.' }
 });
 
-const MAG_AFF = { Spirit: 1.3, Volt: 1.2, Frost: 1.15, Blaze: 1.15, Reef: 1.05, Bush: 1.05, Sky: 0.95, Venom: 0.95, Plain: 0.9, Earth: 0.8, Brawl: 0.7 };
-const WRD_AFF = { Spirit: 1.2, Frost: 1.1, Reef: 1.05, Bush: 1.05, Volt: 1.05, Blaze: 1, Sky: 1, Plain: 0.95, Venom: 0.95, Earth: 0.9, Brawl: 0.85 };
+const MAG_AFF = { Spirit: 1.3, Volt: 1.2, Frost: 1.15, Blaze: 1.15, Reef: 1.05, Bush: 1.05, Apex: 1, Sky: 0.95, Venom: 0.95, Plain: 0.9, Earth: 0.8, Brawl: 0.7 };
+const WRD_AFF = { Spirit: 1.2, Frost: 1.1, Reef: 1.05, Bush: 1.05, Volt: 1.05, Apex: 1, Blaze: 1, Sky: 1, Plain: 0.95, Venom: 0.95, Earth: 0.9, Brawl: 0.85 };
 // a few hand tweaks on top of the worked-out values
 const MAGIC_TWEAK = {
   magswoop: { mag: 8 }, minmirage: { mag: 12 }, australis: { mag: 10 },

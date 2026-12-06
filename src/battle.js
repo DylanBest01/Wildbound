@@ -62,13 +62,16 @@ async function battleIntroFx(trainer) {
   Game.fadeA = 1; Game.overlay = null;
 }
 
+const XP_RATE = 1.1;
+
 /* ---------------- start / end ---------------- */
 async function startBattle(o) {
   const prevScene = Game.scene;
   Game.lock++;
   const T = o.trainer ? TRAINERS[o.trainer] : null;
   Sound.play(o.music || (T && T.music ? T.music : T && /^Snare/.test(T.cls) ? 'snare' : T && T.cls === 'Rival' ? 'rival' : T && T.leader ? 'leader' : T ? 'trainer' : o.wild && SPECIES[o.wild.sp].legendary ? (TRACKS[o.wild.sp] ? o.wild.sp : 'legend') : 'battle'));
-  await battleIntroFx(!!T);
+  // o.intro: a special opening (the hidden Apex Wildling has its own)
+  await (o.intro || battleIntroFx)(!!T);
   const b = new Battle(o);
   Game.scene = b;
   await fadeIn(14);
@@ -644,6 +647,8 @@ class Battle {
     } else {
       removeUI(tb);
       await this.applyEffect(side, ds, mv.eff, false, mv.type);
+      // a few status moves do two things at once (Old Blood raises Attack and Speed)
+      if (mv.eff.and) await this.applyEffect(side, ds, mv.eff.and, false, mv.type);
     }
     await this.afterMove(side, ds, mv);
   }
@@ -744,7 +749,8 @@ class Battle {
     return null;
   }
   async giveXP() {
-    const foe = this.foe, base = Math.floor(SPECIES[foe.sp].xp * foe.lvl / 7 * (this.wild ? 1 : 1.5));
+    // XP_RATE: a flat boost to every Exp. gain (1.1 = 10% more, to shorten the grind)
+    const foe = this.foe, base = Math.floor(SPECIES[foe.sp].xp * foe.lvl / 7 * (this.wild ? 1 : 1.5) * XP_RATE);
     const parts = [...this.part].filter(i => G.party[i] && G.party[i].hp > 0);
     if (!parts.length) return;
     const each = Math.max(1, Math.floor(base / parts.length));
@@ -782,7 +788,10 @@ class Battle {
     useItem(id);
     await this.say(`{P} used a ${it.name}!`, 40);
     sfx('heal');
-    if (it.kind === 'heal') {
+    if (it.kind === 'revive') {
+      m.hp = Math.max(1, Math.floor(maxHP(m) / 2)); m.status = null;
+      await this.say(`${monName(m)} came to and is back on its feet!`);
+    } else if (it.kind === 'heal') {
       const amt = Math.min(it.heal, maxHP(m) - m.hp); m.hp += amt;
       if (ti === this.meI) await this.animHP('me', m.hp);
       await this.say(`${monName(m)} recovered ${amt} HP!`);
@@ -794,8 +803,9 @@ class Battle {
     else { m.status = null; await this.say(`${monName(m)} feels much better!`); }
   }
   shakeCount(bonus) {
-    // a status condition or being Winded each make a wild Wildling easier to bond with
-    const m = this.foe, mx = maxHP(m), rate = SPECIES[m.sp].catch, st = (m.status ? 1.5 : 1) * (gritState(m) === 'winded' ? 1.5 : 1);
+    // a status condition or being Winded each make a wild Wildling easier to bond with;
+    // m.catchRate overrides the species' rate for one special encounter (apexspawn.js)
+    const m = this.foe, mx = maxHP(m), rate = m.catchRate || SPECIES[m.sp].catch, st = (m.status ? 1.5 : 1) * (gritState(m) === 'winded' ? 1.5 : 1);
     const a = Math.floor(((3 * mx - 2 * m.hp) * rate * bonus) / (3 * mx) * st);
     if (a >= 255) return 4;
     const b = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a)));

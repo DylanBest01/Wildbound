@@ -74,10 +74,10 @@ const ABILITY_FAM = {
   // signatures
   opalgecko: 'opalshift', boomerang: 'boomerang', esky: 'eskychill', billy: 'billyboil', minmin: 'minmin', bunyip: 'billabongdread', thylarion: 'apexfury'
 };
-const ABILITY_SP = { moonhowl: 'dreaming', bunyawl: 'billabongdread', thylarion: 'apexfury' };
+const ABILITY_SP = { moonhowl: 'dreaming', bunyawl: 'billabongdread', thylarion: 'apexfury', scoriath: 'bushfireborn' };
 const ABILITY_TYPE = {
   Plain: 'pouchsnack', Bush: 'camouflage', Blaze: 'bushfireborn', Reef: 'salthardy', Sky: 'swooper', Earth: 'burrower',
-  Volt: 'stormrider', Venom: 'venomgland', Brawl: 'thickhide', Spirit: 'nighteyes', Frost: 'salthardy'
+  Volt: 'stormrider', Venom: 'venomgland', Brawl: 'thickhide', Spirit: 'nighteyes', Frost: 'salthardy', Apex: 'thickhide'
 };
 function abilityOf(m) {
   const id = typeof m === 'string' ? m : m && m.sp, S = SPECIES[id];

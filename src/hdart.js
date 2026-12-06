@@ -988,7 +988,7 @@ ART_HD.pygmypossum = (p, s) => {
   }
 };
 
-/* ---------------- Relicub, Aeonox ---------------- */
+/* ---------------- Relicub, Aeonodon (aeonox) ---------------- */
 ART_HD.diprotodon = (p, s) => {
   hdBase(p, () => ART.diprotodon(p, s));
   const q = at64(p), cl = '#e8dcc4';
@@ -1348,15 +1348,15 @@ ART_HD.esky = (p, s) => {
 /* Mindle, Minmirage: the light flickers round its edge like a flame */
 ART_HD.minmin = (p, s) => {
   hdBase(p, () => ART.minmin(p, s));
-  const q = at64(p), fl = '#c8ffe0';
+  const q = at64(p), fl = '#cce8ff';
   if (s === 0) {
     q.tufts(30, 36, 10, 10, fl, -2.8, -0.4, 6, 1.6, 1);
-    q.eye(26, 36, 1.9, '#2a6a5a'); q.eye(33, 36, 1.9, '#2a6a5a');
-    q.e(23, 39.6, 1.4, 0.8, '#ffc0d0'); q.e(36, 39.6, 1.4, 0.8, '#ffc0d0');
-    q.px(34, 30, '#ffffff'); q.px(44, 44, '#e8fff0'); q.px(48, 47, '#e8fff0');
+    q.eye(26, 36, 1.9, '#2a4a7a'); q.eye(33, 36, 1.9, '#2a4a7a');
+    q.e(23, 39.6, 1.4, 0.8, '#c8d8ff'); q.e(36, 39.6, 1.4, 0.8, '#c8d8ff');
+    q.px(34, 30, '#ffffff'); q.px(44, 44, '#eef8ff'); q.px(48, 47, '#eef8ff');
   } else {
     q.tufts(31, 33, 11, 11, fl, -2.8, -0.4, 7, 1.8, 1.1);
-    q.glow(27, 32, 2.2, '#4ad8a8'); q.glow(35, 32, 2.1, '#4ad8a8');
+    q.glow(27, 32, 2.2, '#4aa8e8'); q.glow(35, 32, 2.1, '#4aa8e8');
     q.px(10.6, 20.4, '#ffffff'); q.px(52.4, 18.2, '#ffffff'); q.px(20, 58, '#fff0c8'); q.px(44, 58, '#fff0c8');
   }
 };
@@ -1364,18 +1364,18 @@ ART_HD.minmin = (p, s) => {
 /* Dropcub, Dreadrop */
 ART_HD.dropbear = (p, s) => {
   hdBase(p, () => ART.dropbear(p, s));
-  const q = at64(p), fur = '#9a94b0', furL = '#d8d4e8', furD = '#6a6488', glow = '#c080ff';
+  const q = at64(p), fur = '#94949a', furL = '#d6d6da', furD = '#5e5e66', glow = '#ff4a3a';
   if (s === 0) {
     q.ln([4, 9.6, 28, 10.8], 1, '#9a7a52'); q.ln([36, 11.6, 60, 12.6], 1, '#5a3e24');
     q.tufts(20.5, 24, 5, 5, furL, -3.0, -1.6, 3, 1.6, 1); q.tufts(39.5, 24, 5, 5, furL, -1.5, -0.1, 3, 1.6, 1);
     q.tufts(30, 30, 10, 9, fur, 0.3, 1.0, 2, 1.8); q.tufts(30, 30, 10, 9, fur, 2.1, 2.8, 2, 1.8);
-    q.strands(31, 44, 8, 9, furD, -0.8, 0.9, 4, 2.4); q.strands(31, 46, 5, 6, '#b8b4d0', 1.8, 3.4, 3, 1.6);
+    q.strands(31, 44, 8, 9, furD, -0.8, 0.9, 4, 2.4); q.strands(31, 46, 5, 6, '#b8b8be', 1.8, 3.4, 3, 1.6);
     q.glow(25.5, 28.5, 1.9, glow); q.glow(34.5, 28.5, 1.9, glow); q.px(29, 30.6, '#5a5a66');
   } else {
     q.tufts(20, 15, 6, 6, furL, -3.0, -1.6, 3, 1.8, 1.1); q.tufts(44, 15, 6, 6, furL, -1.5, -0.1, 3, 1.8, 1.1);
     q.tufts(32, 22, 11, 9.5, fur, 0.2, 1.0, 3, 2); q.tufts(32, 22, 11, 9.5, fur, 2.1, 2.9, 3, 2);
     q.tufts(32, 37, 13, 13, fur, -0.6, 0.7, 4, 2.2); q.tufts(32, 37, 13, 13, fur, 2.4, 3.7, 4, 2.2);
-    q.strands(32, 37, 13, 13, furD, -0.5, 1.0, 5, 3); q.strands(32, 40, 8, 9.5, '#b8b4d0', 1.6, 3.4, 4, 2);
+    q.strands(32, 37, 13, 13, furD, -0.5, 1.0, 5, 3); q.strands(32, 40, 8, 9.5, '#b8b8be', 1.6, 3.4, 4, 2);
     q.glow(26.5, 20.5, 2.2, glow); q.glow(37.5, 20.5, 2.2, glow); q.px(31, 23, '#5a5a66');
   }
 };

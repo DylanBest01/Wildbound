@@ -264,6 +264,8 @@ const World = {
   afterStep() {
     const p = this.player;
     G.x = p.x; G.y = p.y; G.dir = p.dir;
+    // Citronella Spray counts down one step at a time and says so when it wears off
+    if (G.repel > 0 && --G.repel === 0) { runScript(() => say('The Citronella Spray wore off.')); return; }
     const w = this.warps.find(w => w.x === p.x && w.y === p.y);
     if (w) { runScript(() => warpTo(w.to, w.tx, w.ty, w.dir || p.dir, w.door)); return; }
     for (const tr of this.def.triggers || []) {
@@ -461,6 +463,9 @@ async function wildEncounter() {
   let r = rnd(100), pick = tbl[0];
   for (const e of tbl) { if (r < e.p) { pick = e; break; } r -= e.p; }
   const lvl = pick.min + rnd(pick.max - pick.min + 1);
+  // Citronella Spray: wild Wildlings weaker than the lead healthy one keep away
+  const lead = G.party.find(m => m.hp > 0);
+  if (G.repel > 0 && lead && lvl < lead.lvl) return;
   World.player.walking = false; World.player.frame = 0;
   await startBattle({ wild: makeMon(pick.sp, lvl) });
 }

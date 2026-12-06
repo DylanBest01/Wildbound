@@ -74,7 +74,7 @@ Object.assign(LOOKS, {
 
 /* --- trainers and story --------------------------------------------------------- */
 TRAINERS.gtGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 60, team: [['canebrute', 25], ['hisslet', 25]], win: 'Grunt: Dug myself into a hole there.' };
-TRAINERS.gsGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 64, team: [['redfang', 26], ['canebrute', 27]], win: 'Grunt: Argh! Stone the crows!' };
+TRAINERS.gsGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 64, team: [['thornphasm', 27], ['canebrute', 27]], win: 'Grunt: Argh! Stone the crows!' };
 TRAINERS.raven2 = { cls: 'Snare Admin', name: 'Raven', look: 'raven', money: 130, items: ['super', 'super'], team: [['canebrute', 35], ['fiercoil', 36], ['millstorm', 38]],
   win: 'Raven: Twice. Unbelievable.' };
 
@@ -120,9 +120,9 @@ async function dryGlimpse() {
   Sound.play('legend');
   const k = World.addEnt({ id: 'dryKeeper', x: 14, y: 9, mon: 'arridune', still: true });
   await wait(30);
-  await say('Through the haze, something big is lying beside the old stone marker. A low, thorny shape, the colour of sand.');
+  await say('Through the haze, something big is crouched beside the old stone marker. A ridge of red sandstone... with legs.');
   cry('arridune'); Game.shake = 4;
-  await say('A frill of rippling heat rises around its head, like the air over a road in summer.');
+  await say('A great tail curls up over its back, and the tip blazes like a second sun, rippling the air like a road in summer.');
   await say('It turns slowly to look at you... and the shimmer swallows it whole.');
   await vanish(k.id);
   Sound.play(World.def.music);
@@ -240,9 +240,9 @@ const mural = (text) => () => say(text);
     signs: { '3,6': 'SALT LAKE TRACK\nEast: Dry Lake\nWest: Gibber Track' },
     items: [{ id: 'a', x: 34, y: 1, item: 'super', n: 1 }, { id: 'b', x: 7, y: 13, item: 'swift', n: 2 }, { id: 'c', x: 18, y: 7, item: 'tea', n: 1 }],
     npcs: trailTrainers('sl', [
-      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['scoopling', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
+      [10, 9, 'left', 3, 'Birdwatcher', 'Kip', 'birder', [['numblet', 26], ['swooplet', 25]], 'Kip: Pelicans fly hundreds of kilometres to get here after rain. Battle while we wait for them?', 'Kip: Flown the coop.', 'Kip: When this lake fills, the whole desert turns up for a drink. Once in ten years, if you\'re lucky.'],
       [18, 5, 'down', 3, 'Salt Miner', 'Ruth', 'miner', [['dustling', 26], ['mindle', 26]], 'Ruth: Hands off my salt! ...Oh, you only want a battle. Fair enough!', 'Ruth: Rubbed salt in the wound.', 'Ruth: See the little lights drifting over the lake at night? Don\'t follow them. Trust me.'],
-      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['scoopling', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
+      [26, 9, 'left', 3, 'Hiker', 'Bo', 'hiker2', [['mindle', 26], ['cogwind', 27], ['swooplet', 27]], 'Bo: Nearly made it to Dry Lake. Just one more battle for the road!', 'Bo: Dried out.', 'Bo: Nobody camps at Dry Lake. They say the ground out there breathes.']
     ])
   });
 }
@@ -306,7 +306,7 @@ const mural = (text) => () => say(text);
       { x: 15, y: 18, w: 9, h: 2, cond: () => !G.flags.gsTheft, run: () => gsTheft() }
     ]
   });
-  MAPS.stationGS = stationMap('gibbersprings', 5, 8, FULL_STOCK, { look: 'hiker', text: ['I came for the hot springs and stayed a whole month. Don\'t tell my boss.'] });
+  MAPS.stationGS = stationMap('gibbersprings', 5, 8, LATE_STOCK, { look: 'hiker', text: ['I came for the hot springs and stayed a whole month. Don\'t tell my boss.'] });
   MAPS.gshouse = houseMap('gibbersprings', 21, 7, { id: 'gsmae', look: 'oldlady', talk: giftTalk('giftGS',
     'Old Mae: You came across the gibber in this heat? Take some damper, love. Fresh this morning.', 'damper', 3,
     'Old Mae: The springs have run warm since before the rangers came. Something deep under the Divide keeps them hot.') });
@@ -371,7 +371,7 @@ const mural = (text) => () => say(text);
     boulders: [[8, 4]], fill: [[10, 4]],
     items: [{ id: 'a', x: 13, y: 3, item: 'swift', n: 3 }, { id: 'b', x: 21, y: 10, item: 'tea', n: 1 }],
     npcs: caveTrainers('dw2', [
-      [12, 14, 'left', 4, 'Hiker', 'Ned', 'hiker', [['redfang', 27], ['flitlet', 28]], 'Ned: Lost? Me too! Let\'s battle until one of us remembers the way.', 'Ned: Still lost.', 'Ned: Push that boulder into the stream, and you can reach the nook behind it. I tried. I\'m not strong enough.']
+      [12, 14, 'left', 4, 'Hiker', 'Ned', 'hiker', [['redbit', 27], ['flitlet', 28]], 'Ned: Lost? Me too! Let\'s battle until one of us remembers the way.', 'Ned: Still lost.', 'Ned: Push that boulder into the stream, and you can reach the nook behind it. I tried. I\'m not strong enough.']
     ])
   });
 }
@@ -419,7 +419,7 @@ const mural = (text) => () => say(text);
     items: [{ id: 'a', x: 22, y: 17, item: 'super', n: 1 }, { id: 'b', x: 2, y: 3, item: 'balm', n: 2 }],
     npcs: caveTrainers('dh', [
       [10, 19, 'right', 4, 'Climber', 'Hamish', 'hiker', [['floelet', 34], ['tazzle', 35]], 'Hamish: Cold enough in here to freeze your billy solid. Warm up with a battle!', 'Hamish: Frozen out.', 'Hamish: The way up is down. Take the ladder in the corner and come back up on the far side.'],
-      [18, 11, 'left', 4, 'Ranger', 'Bree', 'ranger', [['icypip', 35], ['kookit', 35]], 'Bree: Nobody comes up here unless they\'re bound for Elderwood. Let\'s see if you\'re ready!', 'Bree: You\'re ready.', 'Bree: Elderwood is just above us. The rangers\' Archive there is older than any road in the Reach.']
+      [18, 11, 'left', 4, 'Ranger', 'Bree', 'ranger', [['mindle', 35], ['kookit', 35]], 'Bree: Nobody comes up here unless they\'re bound for Elderwood. Let\'s see if you\'re ready!', 'Bree: You\'re ready.', 'Bree: Elderwood is just above us. The rangers\' Archive there is older than any road in the Reach.']
     ])
   });
   const h = trGrid(24, 20, '^');
@@ -481,7 +481,7 @@ const mural = (text) => () => say(text);
       { x: 12, y: 1, w: 4, h: 1, cond: () => !G.flags.ewDone && !G.flags.badge6, run: () => ewBlock() }
     ]
   });
-  MAPS.stationEW = stationMap('elderwood', 4, 7, FULL_STOCK, { look: 'skier', text: ['I skied all the way here from the Snowy Mountains. Took me a month. Worth it!'] });
+  MAPS.stationEW = stationMap('elderwood', 4, 7, LATE_STOCK, { look: 'skier', text: ['I skied all the way here from the Snowy Mountains. Took me a month. Worth it!'] });
   MAPS.ewhouse = houseMap('elderwood', 10, 7, { id: 'ewrowan', look: 'man', talk: giftTalk('giftEW',
     'Rowan: A visitor! Here, have some billy tea. Keeps the cold out up here.', 'tea', 3,
     'Rowan: I carve snow gum. The wood is so twisted it never splits the same way twice.') });
@@ -519,7 +519,7 @@ const mural = (text) => () => say(text);
     npcs: trailTrainers('es', [
       [7, 15, 'left', 1, 'Hiker', 'Moe', 'hiker', [['cassowlet', 35], ['coilet', 35]], 'Moe: All downhill from here! Great for the knees. Terrible for battles. Let\'s fix that!', 'Moe: Rolled downhill.', 'Moe: From up here you can see right across the mangroves to the sea.'],
       [17, 25, 'right', 1, 'Jillaroo', 'Tess', 'jillaroo', [['kookit', 35], ['fronglet', 35], ['glintle', 36]], 'Tess: The escarpment\'s steep, but my team is steeper!', 'Tess: Over the edge.', 'Tess: That scarp back there? You can hop down it, but you\'ll never climb back up.'],
-      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['scoopling', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
+      [9, 8, 'down', 1, 'Birdwatcher', 'Lark', 'birder', [['numbskate', 36], ['kookit', 35]], 'Lark: The cassowaries come up from the coast to feed here. Battle me while we wait!', 'Lark: Flushed.', 'Lark: Mangrove Hollow is just down the boardwalk. Watch out for crocs!']
     ])
   });
 }

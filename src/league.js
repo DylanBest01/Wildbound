@@ -259,28 +259,28 @@ function mv(sp, lvl, ...extra) {
 const rematch = () => G.flags.champion ? 6 : 0;
 const COUNCIL = [
   { id: 'sleet', name: 'Sleet', look: 'sleet', floor: 'g', pillar: 'X', bg: 'snow', title: 'Councillor of the High Country',
-    team: b => [mv('frostbark', 53 + b, 'icicledrop'), mv('coolabox', 53 + b, 'icicledrop'), mv('wombolith', 54 + b, 'blizzard'), mv('hibernox', 56 + b, 'blizzard', 'icicledrop')],
+    team: b => [mv('frostbark', 53 + b, 'icicledrop'), mv('coolabox', 53 + b, 'icicledrop'), mv('bergalith', 54 + b), mv('wombolith', 54 + b, 'blizzard'), mv('hibernox', 56 + b, 'blizzard', 'icicledrop')],
     intro: ['Sleet: Welcome to the Ranger Council. I\'m Sleet, Councillor of the High Country.', 'Sleet: Up here the cold tests everything. Patience. Endurance. Nerve.', 'Sleet: Let\'s see if your team can survive a mountain winter.'],
     rematch: ['Sleet: Back again, Champion? The snow has been waiting for you.'],
     win: 'Sleet: You thawed my whole team. Impressive.',
     won: ['Sleet: Go on through. Vesper is next, and Vesper is nothing like me.'],
     after: 'Sleet: The next chamber is through that door. Stay warm.' },
   { id: 'vesper', name: 'Vesper', look: 'vesper', floor: 'Q', pillar: 'J', bg: 'night', title: 'Councillor of the Old Stories',
-    team: b => [mv('minmirage', 54 + b, 'eerieglow'), mv('wraithgum', 54 + b, 'wraithwail'), mv('dreadrop', 55 + b, 'spiritgrip'), mv('willywraith', 57 + b, 'ancientecho', 'wraithwail')],
+    team: b => [mv('minmirage', 54 + b, 'eerieglow'), mv('wraithgum', 54 + b, 'wraithwail'), mv('dreadrop', 55 + b, 'spiritgrip'), mv('yowrath', 56 + b), mv('willywraith', 57 + b, 'ancientecho', 'wraithwail')],
     intro: ['Vesper: Ahh, a new face by candlelight. I am Vesper, Councillor of the Old Stories.', 'Vesper: Every Wildling carries a story older than the hills. Mine carry the oldest of all.', 'Vesper: Shall we tell one together? Do mind it doesn\'t end with you.'],
     rematch: ['Vesper: The Champion returns! Every legend deserves a sequel.'],
     win: 'Vesper: Bravo! What a tale that was.',
     won: ['Vesper: Pearl awaits you in the next chamber. Do bring a towel.'],
     after: 'Vesper: Every great story needs a next chapter. Yours is through that door.' },
   { id: 'pearl', name: 'Pearl', look: 'pearl', floor: 'q', pillar: 'A', bg: 'tide', title: 'Councillor of the Reef',
-    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
+    team: b => [mv('tidemane', 55 + b), mv('mantaurora', 55 + b), mv('numbskate', 56 + b), mv('crocodread', 56 + b), mv('breachorus', 57 + b)],
     intro: ['Pearl: G\'day! I\'m Pearl, Councillor of the Reef. I spend more time underwater than on dry land!', 'Pearl: The reef is the most beautiful place in the Reach, and the most dangerous.', 'Pearl: Let\'s dive in!'],
     rematch: ['Pearl: Champion! The swell\'s up today. Paddle out with me!'],
     win: 'Pearl: Wow! Swept clean away.',
     won: ['Pearl: You\'re the real deal. Only Ridge stands between you and the Champion now!'],
     after: 'Pearl: Ridge is next. Don\'t let the gruff act fool you. ...Actually, it\'s not an act.' },
   { id: 'ridge', name: 'Ridge', look: 'ridge', floor: 'u', pillar: 'k', bg: 'dry', title: 'Councillor of the Outback',
-    team: b => [mv('dromornox', 56 + b), mv('cathedrite', 56 + b), mv('boomeroo', 57 + b), mv('aeonox', 58 + b)],
+    team: b => [mv('dromornox', 56 + b), mv('cathedrite', 56 + b), mv('ochrelith', 57 + b), mv('boomeroo', 57 + b), mv('aeonox', 58 + b)],
     intro: ['Ridge: Hmph. So you\'re the one carving through my Council.', 'Ridge: Name\'s Ridge. I run cattle on a station the size of a small country, and my Wildlings are as tough as the land.', 'Ridge: Nobody gets past me without earning it. Come on, then!'],
     rematch: ['Ridge: You again. Good. I\'ve been training.'],
     win: 'Ridge: ...Well, I\'ll be.',
@@ -290,11 +290,13 @@ const COUNCIL = [
 COUNCIL.forEach(C => {
   TRAINERS[C.id] = { cls: 'Councillor', name: C.name, look: C.look, money: 160, leader: true, music: 'elite', items: ['super', 'super'], team: () => C.team(rematch()), win: C.win };
 });
-TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 250, leader: true, music: 'champion', items: ['super', 'super', 'super'],
-  team: () => { const b = rematch(); return [mv('firebrand', 58 + b), mv('opalisk', 58 + b), mv('starmaw', 59 + b), mv('megalanox', 59 + b), mv('thylaspectre', 60 + b), mv('aquilarch', 62 + b)]; },
+// the last battle of the story, and the hardest: the highest levels in the game and every Wildling fully grown.
+// His Dinglet from the Saltbush Trail is a Moonhowl now; Aquilarch (his pseudo-legendary) leads the way home
+TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 250, leader: true, music: 'champion', items: ['super', 'super', 'super', 'super'],
+  team: () => { const b = rematch(); return [mv('starmaw', 58 + b), mv('thylaspectre', 59 + b), mv('australis', 59 + b), mv('moonhowl', 60 + b), mv('megalanox', 60 + b), mv('aquilarch', 62 + b)]; },
   win: 'Kestrel: ...That\'s it. That\'s the one.' };
 TRAINERS.rival5 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 90, items: ['super'],
-  team: () => [['grinokka', 50], ['voltglider', 50], ['cassowrath', 51], ['crocodread', 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
+  team: () => [['grinokka', 50], ['voltglider', 50], [jarrahSixth(), 51], [evolvedFor(jarrahPseudo(), 51), 51], [evolvedFor(jarrahMate(), 51), 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
   win: 'Jarrah: Every single time! How?!' };
 
 /* --- Council chambers ------------------------------------------------------ */
@@ -332,7 +334,7 @@ MAPS.councilhall = {
   warps: [{ x: 5, y: 8, to: 'summit', tx: 11, ty: 7, dir: 'down' }, { x: 5, y: 0, to: 'council1', tx: 6, ty: 14, dir: 'up' }],
   npcs: [
     { id: 'nurse', x: 3, y: 1, dir: 'down', look: 'ranger', talk: () => nurseTalk() },
-    { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(FULL_STOCK) },
+    { id: 'clerk', x: 7, y: 1, dir: 'down', look: 'clerk', talk: () => clerkTalk(LATE_STOCK) },
     { id: 'steward', x: 6, y: 3, dir: 'left', look: 'aide', text: () => G.flags.champion
       ? ['Steward: Welcome back, Champion. The Councillors train harder every time you visit.']
       : ['Steward: Welcome to the Council Hall. Four Councillors and the Champion wait beyond that door.', 'Steward: Beat all five in a row and your name goes in the Hall of Fame. Lose, and you start again from the first chamber.'] }
@@ -465,7 +467,7 @@ EndScene.draw = function () {
       { id: 'jarrahS2', x: 14, y: 10, dir: 'down', look: 'rival', cond: () => G.flags.champion, text: ['Jarrah: Champion {P}. Still sounds weird.', 'Jarrah: I\'m training up here until I can beat you. Might take a while. ...Don\'t say it.'] }
     ]
   };
-  MAPS.summitS = stationMap('summit', 18, 7, FULL_STOCK, { look: 'skier', text: ['The Council Hall has its own Ranger Station inside. Stock up before you go in!'] });
+  MAPS.summitS = stationMap('summit', 18, 7, LATE_STOCK, { look: 'skier', text: ['The Council Hall has its own Ranger Station inside. Stock up before you go in!'] });
 
   // open the top of the Snowy Mountains onto the summit
   const R12 = MAPS.route12;
@@ -481,12 +483,13 @@ async function rival5Event() {
   await emote(j); await approach(j);
   await say('Jarrah: {P}! I knew you\'d be heading for the Council. I\'ve got all eight badges too, you know.');
   await say('Jarrah: We started this together in Wattle Creek. Before either of us walks into that hall, let\'s have one last battle.');
+  for (const s of jarrahApexLines(51)) await say(s);
   await say('Jarrah: Everything I\'ve got. No holding back!');
   if (!await beatBattle('rival5', ['jarrah5'])) return;
   await say('Jarrah: ...Yeah. I knew it. You\'re the best trainer I know, {P}. Always have been.');
   await say('Jarrah: Go and win it. I\'ll be waiting at the summit to hear all about it.');
   await vanish('jarrah5');
-  G.flags.rival5 = true;
+  G.flags.rival5 = true; jarrahApexTold();
 }
 buildExtraRoute({ id: 'summittrack', name: 'Summit Track', theme: 'snow', bg: 'snow', music: 'route', seed: 1212, lv: [50, 53], from: 'route12', to: 'summit',
   extras: ['dingorra', 'wedgetalon'], items: [['super', 3], ['balm', 2], ['swift', 3]],

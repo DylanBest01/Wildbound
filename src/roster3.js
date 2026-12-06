@@ -136,7 +136,7 @@ addSpecies([
     dex: 'Campers find its huge footprints by the creek and never see who made them. It is shy, and much smaller than its feet suggest.' }],
   ['yowlurk', { name: 'Yowlurk', types: ['Brawl'], base: { hp: 76, atk: 84, def: 64, spd: 50 }, evo: [42, 'yowrath'], art: ['yowie', 1], catch: 90, xp: 135, learn: YOWIE_LEARN,
     dex: 'It watches bushwalkers from the ferns with gum leaves tangled in its fur. A whiff of wet dog is all that gives it away.' }],
-  ['yowrath', { name: 'Yowrath', types: ['Brawl', 'Spirit'], base: { hp: 104, atk: 118, def: 82, spd: 64 }, art: ['yowie', 2], catch: 35, xp: 215, learn: YOWIE_LEARN,
+  ['yowrath', { name: 'Yowraith', types: ['Brawl', 'Spirit'], base: { hp: 104, atk: 118, def: 82, spd: 64 }, art: ['yowie', 2], catch: 35, xp: 215, learn: YOWIE_LEARN,
     dex: 'The giant of every campfire tale. Mist pours off its fur, and its roar rolls down the valley like thunder.' }],
   ['glintseed', { name: 'Glintseed', types: ['Sky'], base: { hp: 42, atk: 40, def: 42, spd: 56 }, evo: [24, 'starstride'], art: ['fallenstar', 0], catch: 150, xp: 62, learn: STAR_LEARN,
     dex: 'A little star that fell too far and landed in the scrub. It sits in its crater humming, waiting to grow tall enough to go home.' }],
@@ -390,7 +390,7 @@ ART.ochre = (p, s) => {
 };
 
 /* =========================================================
-   THIRD STAGES: Goanlet > Goannox (24) > Megalanox (44), a giant prehistoric goanna,
+   THIRD STAGES: Goanlet > Goannox (24) > Megalasaur (44; id megalanox), a giant prehistoric goanna,
    and Emulet > Emurge (22) > Dromornox (42), one of the giant "thunder birds" of the ice age.
    Goannox and Emurge become mid stages with mid-stage stats.
    ========================================================= */
@@ -404,9 +404,9 @@ Object.assign(SPECIES.emulet, { evo: [25, 'emurge'], learn: EMU_LEARN });
 Object.assign(SPECIES.emurge, { base: { hp: 66, atk: 80, def: 58, spd: 88 }, evo: [42, 'dromornox'], catch: 90, xp: 140, learn: EMU_LEARN });
 delete SPECIES.goannox.mystic; delete SPECIES.emurge.mystic;
 addSpecies([
-  ['megalanox', { name: 'Megalanox', types: ['Earth', 'Venom'], base: { hp: 94, atk: 116, def: 90, spd: 82 }, art: ['goanna', 2], catch: 30, xp: 225, learn: GOANNA_LEARN,
+  ['megalanox', { name: 'Megalasaur', types: ['Earth', 'Venom'], base: { hp: 94, atk: 116, def: 90, spd: 82 }, art: ['goanna', 2], catch: 30, xp: 225, learn: GOANNA_LEARN,
     dex: 'A goanna as long as a bus, from the age of giant beasts. When it rears up and hisses, even crocodiles back away.' }],
-  ['dromornox', { name: 'Dromornox', types: ['Brawl', 'Earth'], base: { hp: 98, atk: 116, def: 82, spd: 86 }, art: ['emu', 2], catch: 30, xp: 225, learn: EMU_LEARN,
+  ['dromornox', { name: 'Dromornox', types: ['Plain', 'Brawl'], base: { hp: 98, atk: 116, def: 82, spd: 86 }, art: ['emu', 2], catch: 30, xp: 225, learn: EMU_LEARN,
     dex: 'A giant bird from the ice age, taller than a doorway, with a beak like an axe. The ground booms like thunder when it runs.' }]
 ]);
 const ART_GOANNA_12 = ART.goanna, ART_EMU_12 = ART.emu;
@@ -562,12 +562,13 @@ function moonhowlArt(p) {
    Rare, slow-growing lines in the Platinum mould: they evolve later than the starters
    (at 30 and 50) and their stats add up to about 300, 420 and 600 (all six, Magic and
    Warding included). The four new lines, plus a signature line each for Kestrel (the
-   wedge-tailed eagle), Crake (the kangaroo) and Jarrah (the crocodile).
+   wedge-tailed eagle), Crake (the funnel-web spider; the kangaroo line was his until 07/12/2026 and is a
+   normal line again) and Jarrah (the crocodile).
    This runs before routes.js and dungeons.js work out trainer teams with evolvedFor.
    ========================================================= */
 const PSEUDO_LINES = [
   ['kindlet', 'smoulderkite', 'firebrand'], ['cumulet', 'stormbank', 'hectorus'], ['yowlet', 'yowlurk', 'yowrath'],
-  ['glintseed', 'starstride', 'skywarden'], ['wedgling', 'wedgetalon', 'aquilarch'], ['joeling', 'boxaroo', 'boomeroo'],
+  ['glintseed', 'starstride', 'skywarden'], ['wedgling', 'wedgetalon', 'aquilarch'], ['redbit', 'redfang', 'funnelord'],
   ['snapling', 'saltjaw', 'crocodread']
 ];
 const PSEUDO_BASE = {
@@ -586,9 +587,9 @@ const PSEUDO_BASE = {
   wedgling: { hp: 46, atk: 58, def: 42, spd: 56, mag: 54, wrd: 44 },
   wedgetalon: { hp: 64, atk: 84, def: 57, spd: 78, mag: 78, wrd: 59 },
   aquilarch: { hp: 95, atk: 130, def: 84, spd: 115, mag: 90, wrd: 86 },
-  joeling: { hp: 51, atk: 64, def: 44, spd: 58, mag: 44, wrd: 39 },
-  boxaroo: { hp: 73, atk: 92, def: 61, spd: 77, mag: 61, wrd: 56 },
-  boomeroo: { hp: 104, atk: 135, def: 92, spd: 105, mag: 80, wrd: 84 },
+  redbit: { hp: 44, atk: 62, def: 44, spd: 62, mag: 46, wrd: 42 },
+  redfang: { hp: 62, atk: 88, def: 62, spd: 84, mag: 62, wrd: 62 },
+  funnelord: { hp: 90, atk: 135, def: 92, spd: 105, mag: 88, wrd: 90 },
   snapling: { hp: 49, atk: 57, def: 51, spd: 37, mag: 53, wrd: 53 },
   saltjaw: { hp: 72, atk: 85, def: 77, spd: 46, mag: 66, wrd: 74 },
   crocodread: { hp: 105, atk: 135, def: 110, spd: 65, mag: 80, wrd: 105 }

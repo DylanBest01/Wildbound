@@ -156,8 +156,8 @@ function spliceChain(A, B, chain) {
 }
 
 /* --- Wildflower Flat: trainers and story ---------------------------------------- */
-TRAINERS.wfGrunt1 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 40, team: [['redbit', 13], ['toxoad', 13]], win: 'Grunt: Stung!' };
-TRAINERS.wfGrunt2 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 44, team: [['hisslet', 14], ['redbit', 14]], win: 'Grunt: Ow, ow, OW! Stung again!' };
+TRAINERS.wfGrunt1 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 40, team: [['stickle', 13], ['toxoad', 13]], win: 'Grunt: Stung!' };
+TRAINERS.wfGrunt2 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 44, team: [['hisslet', 14], ['vanelet', 14]], win: 'Grunt: Ow, ow, OW! Stung again!' };
 async function wfMeadow() {
   const a = World.ent('wfgA'), b = World.ent('wfgB');
   if (!a) return;
@@ -231,7 +231,7 @@ async function hollisTalk() {
     ],
     triggers: [{ x: 20, y: 14, w: 2, h: 1, cond: () => !G.flags.pumpKey, run: () => wfMeadow() }]
   });
-  MAPS.stationWF = stationMap('wildflower', 4, 9, FULL_STOCK, { look: 'botanist', text: ['Bond Charms work best on a Wildling that\'s worn out. Weaken it first, then throw!'] });
+  MAPS.stationWF = stationMap('wildflower', 4, 9, LATE_STOCK, { look: 'botanist', text: ['Bond Charms work best on a Wildling that\'s worn out. Weaken it first, then throw!'] });
   MAPS.wfhouse = houseMap('wildflower', 12, 9, { id: 'wfgran', look: 'oldlady', talk: giftTalk('giftWF',
     'Gran Ivy: A ranger! Here, take some of my Swift Charms. My knees are too old to chase Wildlings these days.', 'swift', 2,
     'Gran Ivy: Bees always find their way home. So will you, love.') });

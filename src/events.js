@@ -34,7 +34,7 @@ async function giftMon(sp, lvl, msg) {
 /* --- trainers -------------------------------------------------------------- */
 TRAINERS.kestrelA = { cls: 'Ace Ranger', name: 'Kestrel', look: 'kestrel', money: 40, team: [['wedgling', 15], ['dinglet', 16]], win: 'Kestrel: Ha! Now that\'s a ranger.' };
 TRAINERS.kestrelB = { cls: 'Ace Ranger', name: 'Kestrel', look: 'kestrel', money: 70, items: ['super'], team: [['dingorra', 39], ['crescentail', 40], ['wedgetalon', 41]], win: 'Kestrel: You\'ve been busy since the coast road.' };
-TRAINERS.stormGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 50, team: [['redfang', 26], ['canebrute', 27]], win: 'Grunt: Lightning AND a ranger. Worst. Shift. Ever.' };
+TRAINERS.stormGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 50, team: [['vanelet', 26], ['canebrute', 27]], win: 'Grunt: Lightning AND a ranger. Worst. Shift. Ever.' };
 TRAINERS.foreman = { cls: 'Snare Foreman', name: 'Gus', look: 'foreman', money: 60, items: ['super'], team: [['canebrute', 30], ['redfang', 30], ['saltjaw', 31]], win: 'Foreman: Timber... for real this time.' };
 TRAINERS.banksiaB = { cls: 'Ranger', name: 'Banksia', look: 'banksia', money: 50, leader: true, items: ['super'], team: [['thornmoloch', 32], ['echidrill', 33], ['cackaburra', 34]],
   win: 'Banksia: My word, you\'ve grown strong!', lose: 'Banksia: Ha! The old ranger\'s still got it. Come and try again!' };
@@ -45,14 +45,23 @@ async function kestrelLookout() {
   const k = spawnNear('kestrel1', { look: 'kestrel', dir: 'right' }, [[2, -2], [2, 2], [3, -1], [3, 1], [-2, -2]]);
   await say('A ranger in a grey coat is staring out to sea through a pair of binoculars.');
   await emote(k); await approach(k);
-  await say('???: Easy there, you\'ll spook my birds. ...Hang on. You\'re the kid who sent that grunt packing in Ironbark Woods.');
-  await say('Kestrel: Name\'s Kestrel. Ace Ranger. I\'m tracking a dinghy that\'s been creeping up and down this coast all week.');
-  await say('Kestrel: Snare Gang, I\'d bet my hat on it. But before I tell you any more, let\'s see what you\'re made of.');
+  // met already? Kestrel turned up when you caught this save's hidden Apex Wildling (apexspawn.js)
+  if (G.flags.kestrelApex) {
+    const nm = SPECIES[(G.apexSpawn && G.apexSpawn.sp) || 'relicub'].name;
+    await say(`Kestrel: Well, if it isn't {P}! The junior ranger with the ${nm}. Told you I'd remember the name.`);
+    await say('Kestrel: We only had a quick chat last time. And now I hear you sent a grunt packing in Ironbark Woods too.');
+    await say('Kestrel: I\'m tracking a dinghy that\'s been creeping up and down this coast all week. Snare Gang, I\'d bet my hat on it.');
+    await say('Kestrel: But first, I want to test you. I\'ve been wondering ever since whether catching that giant was more than beginner\'s luck.');
+  } else {
+    await say('???: Easy there, you\'ll spook my birds. ...Hang on. You\'re the kid who sent that grunt packing in Ironbark Woods.');
+    await say('Kestrel: Name\'s Kestrel. Ace Ranger. I\'m tracking a dinghy that\'s been creeping up and down this coast all week.');
+    await say('Kestrel: Snare Gang, I\'d bet my hat on it. But before I tell you any more, let\'s see what you\'re made of.');
+  }
   if (!await beatBattle('kestrelA', ['kestrel1'])) return;
   await say('Kestrel: Not bad at all. You battle like you mean it.');
   await say('Kestrel: That dinghy keeps putting in at Coral Cove. If you\'re heading that way, keep your eyes open.');
   await gift('charm', 3, 'Kestrel: Here. Rangers look after each other. {P} received 3 Bond Charms!');
-  await say('Kestrel: We\'ll cross paths again. I\'ve got a feeling about you.');
+  await say(G.flags.kestrelApex ? 'Kestrel: Not beginner\'s luck, then. We\'ll cross paths again, {P}.' : 'Kestrel: We\'ll cross paths again. I\'ve got a feeling about you.');
   await vanish('kestrel1');
   G.flags.evKestrel1 = true;
 }

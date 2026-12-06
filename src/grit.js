@@ -28,7 +28,8 @@ Object.assign(MOVES, {
   lastbite: allIn('Last Bite', 'Venom'),
   haymaker: allIn('Haymaker', 'Brawl'),
   spiritsurge: allIn('Spirit Surge', 'Spirit', true),
-  whiteout: allIn('Whiteout', 'Frost', true)
+  whiteout: allIn('Whiteout', 'Frost', true),
+  ageofgiants: allIn('Age of Giants', 'Apex')
 });
 Object.assign(MOVE_INFO, {
   fullsend: 'Holds nothing back and throws everything it has at the foe.',
@@ -41,10 +42,11 @@ Object.assign(MOVE_INFO, {
   lastbite: 'Sinks in its fangs with everything it has left.',
   haymaker: 'One huge, wild, swinging punch.',
   spiritsurge: 'Pours out every bit of its spirit at once.',
-  whiteout: 'Buries the foe in a blinding blizzard.'
+  whiteout: 'Buries the foe in a blinding blizzard.',
+  ageofgiants: 'Calls up the whole weight of the first age in one earth-shaking blow.'
 });
 const ALLIN_BY_TYPE = { Plain: 'fullsend', Bush: 'bushbash', Blaze: 'wildfire', Reef: 'bigwet', Sky: 'southerly', Earth: 'landslip',
-  Volt: 'supercell', Venom: 'lastbite', Brawl: 'haymaker', Spirit: 'spiritsurge', Frost: 'whiteout' };
+  Volt: 'supercell', Venom: 'lastbite', Brawl: 'haymaker', Spirit: 'spiritsurge', Frost: 'whiteout', Apex: 'ageofgiants' };
 const allinFor = m => ALLIN_BY_TYPE[SPECIES[m.sp].types[0]];
 
 // offered once, at the first level-up from Lv. 30 (so Wildlings from older saves get it too)

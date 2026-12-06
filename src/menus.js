@@ -338,10 +338,11 @@ async function bagScreen(mode, battle) {
     const id = list[i], it = ITEMS[id];
     if (mode === 'battle') {
       if (it.kind === 'charm') { removeUI(ui); return { item: id }; }
+      if (it.kind === 'repel') { await say('Use it while you\'re out walking, not in a battle.'); continue; }
       const t = await partyScreen('item');
       if (t < 0) continue;
       const m = G.party[t];
-      const ok = it.kind === 'heal' ? (m.hp > 0 && m.hp < maxHP(m)) : it.kind === 'grit' ? (m.hp > 0 && gritOf(m) < gritMax(m)) : !!m.status;
+      const ok = it.kind === 'revive' ? m.hp <= 0 : it.kind === 'heal' ? (m.hp > 0 && m.hp < maxHP(m)) : it.kind === 'grit' ? (m.hp > 0 && gritOf(m) < gritMax(m)) : !!m.status;
       if (!ok) { await say('It won\'t have any effect.'); continue; }
       removeUI(ui); return { item: id, target: t };
     }
@@ -349,10 +350,21 @@ async function bagScreen(mode, battle) {
     if (it.kind === 'tool') { await say(it.use); continue; }
     if (it.kind === 'charm') { await say('Throw this at a wild Wildling during a battle.'); continue; }
     if (!G.party.length) { await say('You don\'t have any Wildlings yet.'); continue; }
+    if (it.kind === 'repel') {
+      if (G.repel > 0) { await say('The last spray hasn\'t worn off yet.'); continue; }
+      G.repel = it.steps; useItem(id); sfx('heal');
+      await say('You sprayed on the Citronella. Weaker wild Wildlings will keep away for a while.');
+      if (ui.i >= ui.items.length) ui.i = ui.items.length - 1;
+      continue;
+    }
     const t = await partyScreen('item');
     if (t < 0) continue;
     const m = G.party[t];
-    if (it.kind === 'heal') {
+    if (it.kind === 'revive') {
+      if (m.hp > 0) { await say('It won\'t have any effect.'); continue; }
+      m.hp = Math.max(1, Math.floor(maxHP(m) / 2)); m.status = null; useItem(id); sfx('heal');
+      await say(`${monName(m)} came to and is back on its feet!`);
+    } else if (it.kind === 'heal') {
       if (m.hp <= 0 || m.hp >= maxHP(m)) { await say('It won\'t have any effect.'); continue; }
       const amt = Math.min(it.heal, maxHP(m) - m.hp); m.hp += amt; useItem(id); sfx('heal');
       await say(`${monName(m)} recovered ${amt} HP!`);
@@ -485,7 +497,7 @@ const GUIDE = [
   ['Grit', 'Moves cost Grit, not PP. FIRED UP (3/4 or more): hits harder, more critical hits. WINDED (under 1/4): hits softer, aims worse, no critical hits. REST: a BREATHER wins back half, or BRACE for less Grit and half damage that turn. Out of Grit? DIG DEEP and pay HP to use a move anyway. Wildlings waiting in your party slowly get Grit back.'],
   ['Grit tricks', 'A super-effective or critical hit gives the target a SECOND WIND. A knockout ROUSES the winner. Some attacks sap the foe\'s Grit. ALL-IN moves (offered from Lv. 30) spend every point and hit harder the more they spend. Winded wild Wildlings bond more easily. Bosses come fired up. Anzac Biscuits and Damper help too.'],
   ['Magic', 'Physical moves pit Attack against Defence. Magic moves (beams, songs, glows and elemental blasts) pit Magic against Warding. A burn only weakens physical moves. A move\'s details say PHYSICAL, MAGIC or STATUS.'],
-  ['Types', 'There are 11 types. A move that matches its user\'s type hits 1.5x as hard. Against the right type a move is super effective (2x), against the wrong one it\'s not very effective (half), and a few do nothing at all.'],
+  ['Types', 'There are 12 types. A move that matches its user\'s type hits 1.5x as hard. Against the right type a move is super effective (2x), against the wrong one it\'s not very effective (half), and a few do nothing at all. APEX Wildlings, the giants of the first age, shrug off most elements; only Apex and Frost moves hit them hard.'],
   ['Abilities', 'Every Wildling has an ability that works by itself in battle. Some soften blows, some hit back, some heal or strike first. A Wildling\'s summary gives a hint; watch the battle messages to learn the rest.'],
   ['Status', 'POISON and BURNS hurt at the end of every turn. PARALYSIS halves Speed and can stop a move. SLEEP lasts a few turns. Tea Tree Balm cures them all. Venom types can\'t be poisoned, Blaze types can\'t be burned and Volt types can\'t be paralysed.'],
   ['Bonding', 'Wear a wild Wildling down, then throw a Bond Charm from your Bag. The more worn out it is, the better your chances. Swift Charms work even better. Bonding earns Exp. Points too. Trainers\' Wildlings can\'t be bonded with.'],

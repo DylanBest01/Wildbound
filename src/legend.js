@@ -93,7 +93,8 @@ ART.thylarion = (p) => {
   for (const [x, y] of [[44, 6], [61, 12], [60, 44]]) p.star(x, y, 1.8, '#ffffff');
 };
 TRAINERS.crake3 = { cls: 'Ex-Boss', name: 'Crake', look: 'boss', money: 250, leader: true, music: 'crake', items: ['super', 'super'],
-  team: [['stingulus', 51], ['devilash', 52], ['gibberfang', 52], ['boomeroo', 54, ['starpunch', 'tailkick', 'quickhop', 'flex']]],
+  // his last stand: six, all fully grown, with a snared giant (Scoriath) and Funnelord, his pseudo-legendary, in front
+  team: [['stingulus', 51], ['gibberfang', 52], ['nightgnash', 52], ['moonhowl', 53], ['scoriath', 53], ['funnelord', 55, ['deathbite', 'burrowbash', 'coilstrike', 'websnare']]],
   win: 'Crake: No... not now... not when I\'m this close!' };
 
 MAPS.gorge = {
@@ -123,6 +124,8 @@ MAPS.gorge = {
    Cavernlume was folded into the firefly line. Old saves swap each one for a
    Wildling of the same stage, keeping its level, moves and nickname. */
 const RETIRED = {
+  // the leafy seadragon became a pseudo-legendary line (seadragon.js)
+  seadrift: 'driftlet', seadryad: 'frondrake',
   // batch 1 roster overhaul: small-marsupial lines cut, spiders merged
   nectip: 'larvel', honeyglow: 'azurelle', snufflo: 'numbling', delvicoot: 'stripestral', hopplet: 'bilbit', sunhopper: 'lunabil',
   possip: 'sugaspark', lumitail: 'voltglider', canopeep: 'coilet', arborroo: 'tapestrix', wetwhisk: 'flipup', tidewhisker: 'tidemane',
@@ -131,7 +134,7 @@ const RETIRED = {
   // fourth roster update: spare Reef lines cut for new Spirit and Frost Wildlings
   codling: 'floelet', murraydon: 'bergalith', mudgill: 'floelet', paleofin: 'bergalith',
   wadelet: 'peglet', stiltlance: 'hoistergeist', halberdill: 'hoistergeist',
-  hammerpup: 'dropcub', malleshark: 'dreadrop', yabblet: 'icypip', crayvalier: 'frostpole',
+  hammerpup: 'dropcub', malleshark: 'dreadrop', yabblet: 'mindle', crayvalier: 'minmirage',
   sawling: 'gumshade', serratide: 'wraithgum', clamlet: 'auralet', nacrevault: 'australis',
   lorilet: 'wedgling', prismakeet: 'aquilarch',
   tittawee: 'wedgling', cobaltail: 'wedgetalon', sapphirix: 'aquilarch',
@@ -147,7 +150,13 @@ const RETIRED = {
   cavernlume: 'lumiflare',
   // third roster update: four Sky bird lines made way for Wildlings born from Aussie things
   galahoo: 'vanelet', galaxah: 'millstorm', lyrelet: 'mindle', lyrequill: 'minmirage',
-  brolette: 'icelid', danzaria: 'coolabox', sootatoo: 'billet', pyratoo: 'billyblaze'
+  brolette: 'icelid', danzaria: 'coolabox', sootatoo: 'billet', pyratoo: 'billyblaze',
+  // the icy pole line cut; the Min Min lights became Spirit/Frost and take their place
+  icypip: 'mindle', frostpole: 'minmirage',
+  // three Venom/Reef lines cut (too many of them) to make room for Apex, Volt and Blaze lines
+  spinestar: 'cuttlet', thornacle: 'chromacuttle', kraitlet: 'jellbox', tidelash: 'stingulus', nudiling: 'ringling', opaluster: 'octavenom',
+  // the hoop snake was the Blaze line for a day (local builds only) before the ash quoll took its place
+  hoopling: 'ashkit', ouroblaze: 'cinderquoll'
 };
 (function migrateRetired() {
   const load0 = loadSave;

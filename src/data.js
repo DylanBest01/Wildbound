@@ -3,27 +3,30 @@
    WILDBOUND — data.js
    Types, moves, species, items, trainers.
    ========================================================= */
-const TYPES = ['Plain', 'Bush', 'Blaze', 'Reef', 'Sky', 'Earth', 'Volt', 'Venom', 'Brawl', 'Spirit', 'Frost'];
+const TYPES = ['Plain', 'Bush', 'Blaze', 'Reef', 'Sky', 'Earth', 'Volt', 'Venom', 'Brawl', 'Spirit', 'Frost', 'Apex'];
 const TYPE_COL = {
   Plain: '#a8a090', Bush: '#5fae4a', Blaze: '#e86a30', Reef: '#3a8ee0', Sky: '#7ab4e8',
   Earth: '#c0864a', Volt: '#e8c020', Venom: '#9a58c0', Brawl: '#c8483a',
-  Spirit: '#3aa898', Frost: '#78d0ec'
+  Spirit: '#3aa898', Frost: '#78d0ec', Apex: '#5a48c8'
 };
 // attacking type -> defending type -> multiplier (unlisted = 1)
 // Spirit: the legends. Plain moves pass straight through them; lightning and other spirits hurt.
 // Frost: the alpine high country. Melts to Blaze, cracks under Earth and Brawl.
+// Apex: the giants of the first age (the megafauna; apex.js). Fire, water, scrub and lightning barely
+//   scratch them; only their own kind and the cold of the ice age bring them down, and the ice shrugs them off.
 const CHART = {
   Plain: { Spirit: 0 },
-  Bush: { Reef: 2, Earth: 2, Blaze: 0.5, Bush: 0.5, Sky: 0.5, Venom: 0.5 },
-  Blaze: { Bush: 2, Frost: 2, Reef: 0.5, Blaze: 0.5, Earth: 0.5 },
-  Reef: { Blaze: 2, Earth: 2, Reef: 0.5, Bush: 0.5 },
+  Bush: { Reef: 2, Earth: 2, Blaze: 0.5, Bush: 0.5, Sky: 0.5, Venom: 0.5, Apex: 0.5 },
+  Blaze: { Bush: 2, Frost: 2, Reef: 0.5, Blaze: 0.5, Earth: 0.5, Apex: 0.5 },
+  Reef: { Blaze: 2, Earth: 2, Reef: 0.5, Bush: 0.5, Apex: 0.5 },
   Sky: { Bush: 2, Brawl: 2, Volt: 0.5, Earth: 0.5 },
   Earth: { Blaze: 2, Volt: 2, Venom: 2, Frost: 2, Bush: 0.5, Sky: 0.5 },
-  Volt: { Reef: 2, Sky: 2, Spirit: 2, Volt: 0.5, Bush: 0.5, Earth: 0 },
+  Volt: { Reef: 2, Sky: 2, Spirit: 2, Volt: 0.5, Bush: 0.5, Earth: 0, Apex: 0.5 },
   Venom: { Bush: 2, Venom: 0.5, Earth: 0.5, Spirit: 0.5 },
   Brawl: { Plain: 2, Earth: 2, Frost: 2, Sky: 0.5, Venom: 0.5, Spirit: 0.5 },
   Spirit: { Spirit: 2, Brawl: 2, Plain: 0.5, Volt: 0.5 },
-  Frost: { Bush: 2, Sky: 2, Earth: 2, Blaze: 0.5, Reef: 0.5, Frost: 0.5 }
+  Frost: { Bush: 2, Sky: 2, Earth: 2, Apex: 2, Blaze: 0.5, Reef: 0.5, Frost: 0.5 },
+  Apex: { Apex: 2, Frost: 0.5 }
 };
 function typeEff(atk, defTypes) { let m = 1; for (const d of defTypes) { const v = CHART[atk][d]; if (v !== undefined) m *= v; } return m; }
 
@@ -235,12 +238,26 @@ for (const k in MYSTIC) SPECIES[k].mystic = MYSTIC[k];
 const DEX_ORDER = Object.keys(SPECIES);
 const STARTERS = ['koalip', 'frillit', 'platypup'];
 const COUNTER = { koalip: 'frillit', frillit: 'platypup', platypup: 'koalip' };
+// Jarrah's team is rounded out around the starter he took, so he never doubles up on its type. His 'new mate' is a
+// different Apex line for each starter: Yowlet (Yowraith) with Koalip, Snapling (Crocodread) with Frillit, Hornlet
+// (Tortitan) with Platypup. From his fourth battle he also has a pseudo-legendary: Pyrequoll with Koalip, Hectorus
+// with Frillit, Skywarden with Platypup. (Kestrel's is Aquilarch and Crake's is Boomeroo.)
+const jarrahMate = () => ({ koalip: 'yowlet', frillit: 'snapling', platypup: 'hornlet' })[G.rivalStarter] || 'snapling';
+// where he says he found it
+const jarrahMateFound = () => ({ yowlet: 'hiding in a hollow log up in the ranges', snapling: 'sunning itself on a creek bank', hornlet: 'plodding along a dry creek bed' })[jarrahMate()] || 'out in the bush';
+// his sixth for the last battle fills the types the rest of his team lacks
+const jarrahSixth = () => ({ koalip: 'barrascald', frillit: 'bergalith', platypup: 'pyroxanth' })[G.rivalStarter] || 'bergalith';
+const jarrahPseudo = () => ({ koalip: 'ashkit', frillit: 'cumulet', platypup: 'glintseed' })[G.rivalStarter] || 'cumulet';
 
 const ITEMS = {
   charm: { name: 'Bond Charm', price: 200, kind: 'charm', bonus: 1, desc: 'Throw it at a weakened wild Wildling to bond with it. Works best on a tired one.' },
   swift: { name: 'Swift Charm', price: 600, kind: 'charm', bonus: 1.6, desc: 'A finer charm that bonds far more easily than a Bond Charm.' },
+  opalc: { name: 'Opal Charm', price: 1200, kind: 'charm', bonus: 2.4, desc: 'A charm set with a fire opal. Bonds with even tough, wary Wildlings.' },
   tonic: { name: 'Gum Tonic', price: 300, kind: 'heal', heal: 20, desc: 'A eucalyptus tonic that restores 20 HP to one Wildling.' },
   super: { name: 'Super Tonic', price: 700, kind: 'heal', heal: 50, desc: 'A strong gum tonic that restores 50 HP to one Wildling.' },
+  kakadu: { name: 'Kakadu Tonic', price: 1200, kind: 'heal', heal: 120, desc: 'Made with Kakadu plum. Restores 120 HP to one Wildling.' },
+  salts: { name: 'Rousing Salts', price: 1500, kind: 'revive', desc: 'Sharp-smelling salts that wake a fainted Wildling and restore half its HP.' },
+  spray: { name: 'Citronella Spray', price: 350, kind: 'repel', steps: 100, desc: 'For 100 steps, wild Wildlings weaker than your lead one keep their distance.' },
   balm: { name: 'Tea Tree Balm', price: 150, kind: 'cure', desc: 'Cures poison, burns and paralysis, and wakes a sleeping Wildling.' },
   tea: { name: 'Billy Tea', price: 400, kind: 'grit', grit: 50, desc: 'A hot brew from the billy. Restores half of a Wildling\'s Grit.' },
   biscuit: { name: 'Anzac Biscuit', price: 150, kind: 'grit', grit: 25, desc: 'A chewy oat and golden syrup biscuit. Restores a quarter of a Wildling\'s Grit.' },
@@ -249,7 +266,7 @@ const ITEMS = {
   hook: { name: 'Lantana Hook', kind: 'tool', desc: 'Ranger Wren\'s spare. Face a lantana thicket and press A to hook it out by the roots.', use: 'Face a lantana thicket and press A to clear it.' },
   rope: { name: 'Ranger\'s Rope', kind: 'tool', desc: 'A gift from Jarrah. Face a ranger\'s stake at the top or bottom of a cliff and press A to climb.', use: 'Face a ranger\'s stake at a cliff edge and press A to climb.' }
 };
-const ITEM_ORDER = ['charm', 'swift', 'tonic', 'super', 'balm', 'tea', 'biscuit', 'damper'];
+const ITEM_ORDER = ['charm', 'swift', 'opalc', 'tonic', 'super', 'kakadu', 'salts', 'balm', 'spray', 'tea', 'biscuit', 'damper'];
 
 /* trainers. team entries: [species, level, optional fixed moves] */
 const TRAINERS = {
@@ -261,13 +278,13 @@ const TRAINERS = {
   r1b: { cls: 'Birdwatcher', name: 'Elle', look: 'birder', money: 18, team: [['swooplet', 5], ['kookit', 5]],
     before: 'Elle: Shh! You\'ll scare the birds... unless you want to battle them?', win: 'Elle: My birds need more practice.',
     post: 'Elle: Swooplets get cranky in spring. Keep your hat on!' },
-  w1: { cls: 'Critter Catcher', name: 'Sam', look: 'kid', money: 12, team: [['redbit', 7], ['redbit', 8]],
+  w1: { cls: 'Critter Catcher', name: 'Sam', look: 'kid', money: 12, team: [['stickle', 7], ['redbit', 8]],
     before: 'Sam: I\'ve got jars full of Redbits! Wanna see?', win: 'Sam: Aww, they ran out of puff.',
     post: 'Sam: Redbits are harmless if you leave them alone. Mostly.' },
   w2: { cls: 'Bushwalker', name: 'Jo', look: 'hiker2', money: 16, team: [['spikidna', 8], ['joeling', 8]],
     before: 'Jo: These woods are a maze. A battle helps me think!', win: 'Jo: Ha! I\'m lost AND beaten.',
     post: 'Jo: Look for gaps in the tree lines. That\'s how you get through.' },
-  grunt: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 20, team: [['toxoad', 9], ['redbit', 10]],
+  grunt: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 20, team: [['toxoad', 9], ['hisslet', 10]],
     win: 'Grunt: Strewth! Beaten by a junior ranger...' },
   rival2: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 30, team: () => [['quokkit', 9], [G.rivalStarter, 12]],
     win: 'Jarrah: Argh! Again?!' },
@@ -288,13 +305,13 @@ const TRAINERS = {
   r3b: { cls: 'Angler', name: 'Hugh', look: 'angler', money: 22, sight: 3, team: [['toxoad', 14], ['pipguin', 15]],
     before: 'Hugh: Nothing\'s biting today. Maybe you will!', win: 'Hugh: The one that got away...',
     post: 'Hugh: Coral Cove is just east. Folks there are having Snare Gang trouble.' },
-  pg1: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 24, sight: 4, team: [['redbit', 15], ['toxoad', 16]],
+  pg1: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 24, sight: 4, team: [['stickle', 15], ['toxoad', 16]],
     before: 'Grunt: This pier is closed! Snare Gang business!', win: 'Grunt: Not again!',
     post: 'Grunt: Ugh. The Admin is going to be furious.' },
-  pg2: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 24, sight: 5, team: [['spikidna', 15], ['redfang', 16]],
+  pg2: { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 24, sight: 5, team: [['spikidna', 15], ['hisslet', 16]],
     before: 'Grunt: Those Pipguins in our nets are worth a fortune. Back off!', win: 'Grunt: Argh, my nets!',
     post: 'Grunt: Go bother the Admin if you\'re so tough.' },
-  dusk: { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 40, team: [['toxoad', 17], ['redfang', 17], ['joeling', 20]],
+  dusk: { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 40, team: [['toxoad', 17], ['hisslet', 18], ['boxaroo', 20]],
     win: 'Dusk: Tch. So the boss was right about you.' },
   t1: { cls: 'Lodge Ranger', name: 'Kel', look: 'swimA', money: 24, sight: 4, team: [['pipguin', 17], ['toxoad', 17]],
     before: 'Kel: Watch your step, the floor in here is slippery!', win: 'Kel: Washed out...',
@@ -314,7 +331,7 @@ const TRAINERS = {
   r4c: { cls: 'Prospector', name: 'Doug', look: 'prospector', money: 28, sight: 2, team: [['spikidna', 20], ['echidrill', 22]],
     before: 'Doug: After my opals, are you? Not on my watch!', win: 'Doug: Fine, fine. Still no opals for you.',
     post: 'Doug: Opal Ridge is just north. Leader Jasper knows every tunnel under it.' },
-  rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], ['snapling', 22], [SPECIES[G.rivalStarter].evo[1], 24]],
+  rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], [jarrahMate(), 22], [SPECIES[G.rivalStarter].evo[1], 24]],
     win: 'Jarrah: You\'re seriously good now. Annoyingly good.' },
   o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['spikidna', 21], ['echidrill', 22]],
     before: 'Clem: Mind your head in here, the ceiling bites!', win: 'Clem: Struck out!',
@@ -326,7 +343,7 @@ const TRAINERS = {
     team: [['echidrill', 22, ['quillspray', 'digclaw', 'mudsplash', 'hunker']], ['thornmoloch', 23, ['spikeroll', 'sandblast', 'embersp', 'heathaze']], ['azurascale', 25]],
     win: 'Jasper: Now that\'s a ranger with real shine.' },
   crake: { cls: 'Snare Boss', name: 'Crake', look: 'boss', money: 100, leader: true, music: 'crake', items: ['super'],
-    team: [['redfang', 22], ['canebrute', 23], ['boxaroo', 25, ['onetwo', 'tailkick', 'quickhop', 'flex']]],
+    team: [['redbit', 22], ['canebrute', 23], ['boxaroo', 25, ['onetwo', 'tailkick', 'quickhop', 'flex']]],
     win: 'Crake: Impossible... beaten by a kid in a bush hat.' }
 };
 function trainerTeam(id) { const t = TRAINERS[id]; return typeof t.team === 'function' ? t.team() : t.team; }

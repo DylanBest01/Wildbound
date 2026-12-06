@@ -170,7 +170,7 @@ const caveMap = (o) => Object.assign({ music: 'cave', cave: true, border: '^', c
    GLOWWORM GROTTO (Thunderhead > Fernvale)
    ========================================================= */
 {
-  const enc = encFor([['dangleglow', 28, 31, 33], ['flitlet', 28, 31, 15], ['fluttle', 28, 31, 15], ['redbit', 29, 31, 10], ['numbling', 28, 30, 10], ['spikidna', 29, 31, 10], ['geckopal', 28, 30, 7]]);
+  const enc = encFor([['dangleglow', 28, 31, 33], ['flitlet', 28, 31, 15], ['fluttle', 28, 31, 15], ['redbit', 28, 29, 3], ['numbling', 28, 30, 10], ['spikidna', 29, 31, 10], ['geckopal', 28, 30, 7]]);
   MAPS.grotto1 = caveMap({
     name: 'Glowworm Grotto', theme: 'glow', bg: 'grotto', dark: 60, encounters: enc,
     rows: [
@@ -343,7 +343,7 @@ function extendRoute(id, seed, trainers, at = 2) {
     const s = gen.trainers[k];
     m.npcs.push({ id: tid + 'n', x: s.x, y: s.y - 1 + at, dir: s.dir, sight: 3, look: t[2], trainer: tid });
   });
-  const loot = hi < 12 ? [['tonic', 2], ['charm', 3], ['tea', 1]] : hi < 30 ? [['super', 1], ['tea', 2], ['swift', 2]] : [['super', 2], ['tea', 2], ['swift', 3]];
+  const loot = hi < 12 ? [['tonic', 2], ['charm', 3], ['tea', 1]] : hi < 30 ? [['super', 1], ['tea', 2], ['swift', 2]] : [['kakadu', 1], ['salts', 1], ['tea', 2], ['swift', 3]];
   gen.items.forEach((it, k) => { m.items = m.items || []; m.items.push({ id: 'x' + k, x: it.x, y: it.y - 1 + at, item: loot[k % 3][0], n: loot[k % 3][1] }); });
   EXTENDED[id] = { at, n };
 }

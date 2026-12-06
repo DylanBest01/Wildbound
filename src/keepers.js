@@ -3,7 +3,8 @@
    THE THREE KEEPERS (phase C, v82)
    In the old rangers' tellings three Wildlings keep the seasons turning:
      Monsoona   the Wet   Reef/Sky      a heron of storm cloud; rain falls from its plumes
-     Arridune   the Dry   Earth/Spirit  a thorny-devil guardian with a frill of heat haze
+     Arridune   the Dry   Earth/Spirit  a red sandstone scorpion with a sun in its tail
+                                        (it was a thorny devil; legendart.js has the new art)
      Ashbloom   the Burn  Blaze/Bush    a small possum whose banksia-cone crown opens in fire
    Each answers to a stone from its own country. Crake wants all three, because the
    Old Telling says that when the Three sing as one, the sleeper under the Divide wakes.
@@ -27,7 +28,7 @@ addSpecies([
     dex: 'The Wet. In the old rangers\' tellings it walks in with the first storm of summer and leaves every billabong brimming. Rain falls from its plumes wherever it stands.' }],
   ['arridune', { name: 'Arridune', types: ['Earth', 'Spirit'], base: { hp: 100, atk: 110, def: 125, spd: 65, mag: 85, wrd: 95 }, art: ['arridune', 0], catch: 3, xp: 300, mystic: '#ffc860', legendary: true,
     learn: L(1, 'sandblast', 1, 'burrowbash', 1, 'stare', 1, 'wraithwail', 50, 'ochrestorm', 55, 'droughtquake', 60, 'monolith', 66, 'ancientecho'),
-    dex: 'The Dry. It lies so still on the gibber plains that travellers mistake it for a low hill in the heat haze. Its frill holds the heat of a hundred summers.' }],
+    dex: 'The Dry. It sleeps under the gibber plains for years at a time, and travellers mistake its back for a ridge of red sandstone. The sun in its tail holds the heat of a hundred summers.' }],
   ['ashbloom', { name: 'Ashbloom', types: ['Blaze', 'Bush'], base: { hp: 80, atk: 100, def: 80, spd: 120, mag: 115, wrd: 85 }, art: ['ashbloom', 0], catch: 3, xp: 300, mystic: '#ff9a40', legendary: true,
     learn: L(1, 'embersp', 1, 'gumleaf', 1, 'jab', 1, 'sapdrain', 50, 'inferno', 55, 'seedfire', 60, 'flowerspike', 66, 'sootstorm'),
     dex: 'The Burn. The rangers say it wanders the old scrub every few years. Wherever its crown flares, banksia cones crack open, and green shoots follow the ash.' }]

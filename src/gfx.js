@@ -119,8 +119,8 @@ class Painter {
 const OPAL = ['#8ae8ff', '#c0a8ff', '#ff9ad8', '#a8ffc8', '#fff0a0'];
 
 /* soft dithered glow around a mystical Wildling */
-// a touch of the Wildling's element over its glow: Blaze embers, Frost glints, Volt crackle, Spirit wisps
-const AURA_FX = { Blaze: ['#ffd060', '#ff7a28'], Frost: ['#f0fbff', '#9ad8ff'], Volt: ['#fff27a', '#ffb020'], Spirit: ['#e8dcff', '#a890f0'] };
+// a touch of the Wildling's element over its glow: Blaze embers, Frost glints, Volt crackle, Spirit wisps, Apex amber motes
+const AURA_FX = { Blaze: ['#ffd060', '#ff7a28'], Frost: ['#f0fbff', '#9ad8ff'], Volt: ['#fff27a', '#ffb020'], Spirit: ['#e8dcff', '#a890f0'], Apex: ['#ffe6a0', '#e8a040'], Gloom: ['#e0f2ff', '#5aa0ff'] };
 function addAura(c, col, R, kind) {
   const g = c.getContext('2d'), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, N = w * h;
   const dist = new Uint8Array(N).fill(255); let q = [];
@@ -950,8 +950,8 @@ const ART_FIT = { grinokka: 0.93, magswoop: 0.91, cackaburra: 0.96, boxaroo: 0.9
   stripestral: 0.93, mandibull: 0.86, pelagrand: 0.93, pterolune: 0.93, aquilarch: 0.86, azurelle: 0.96, starmaw: 0.93,
   thylaspectre: 0.96, barrascald: 0.96, lumiflare: 0.96, scorchemist: 0.93, mantaurora: 0.93, azurascale: 0.93, swanoir: 0.96,
   fiercoil: 0.89, mothalune: 0.96, gurgulon: 0.96, mirelong: 0.91, funnelord: 0.96, zephyrdart: 0.86,
-  citadclaw: 0.93, tidelash: 0.87, crescentail: 0.95, dronewood: 0.93, opalisk: 0.96, millstorm: 0.93, dropcub: 0.93, dreadrop: 0.96,
-  frostpole: 0.96, bergalith: 0.96, hibernox: 0.94, tidemane: 0.95, pyrobeard: 0.96 };
+  citadclaw: 0.93, crescentail: 0.95, dronewood: 0.93, opalisk: 0.96, millstorm: 0.93, dropcub: 0.93, dreadrop: 0.96,
+  bergalith: 0.96, hibernox: 0.94, tidemane: 0.95, pyrobeard: 0.96 };
 function renderMon(spId, size, flip) {
   // hand-detailed lines (ART_HD) are drawn in an 80-unit space, the rest in 64 units
   const sp = SPECIES[spId], hd = typeof ART_HD !== 'undefined' && ART_HD[sp.art[0]], s = size / (hd ? 80 : 64), p = new Painter(size, s);
@@ -963,7 +963,7 @@ function renderMon(spId, size, flip) {
   // the common families hand-detailed later keep their fur, scale or shell texture under the hand detail
   const tex = p.det || (hd && size >= 64 && typeof HD_TEXTURED !== 'undefined' && HD_TEXTURED.has(sp.art[0]));
   const c = finishSprite(pixelize(p.c, p.pal, false), Math.max(2, size * 0.075), tex ? { cover: COVER[sp.art[0]], flip, keep: p.keep } : null);
-  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1, sp.types.find(t => AURA_FX[t]));
+  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1, sp.auraFx || sp.types.find(t => AURA_FX[t]));
   return c;
 }
 function monSprite(spId, size = 80) {
@@ -1186,6 +1186,22 @@ function itemIcon(id) {
   } else if (id === 'tonic' || id === 'super') {
     const liq = id === 'tonic' ? '#5ac06a' : '#b060c0';
     p.r(6, 1, 4, 2, '#a8784a'); p.r(6, 3, 4, 3, '#d8e8e8'); p.b(8, 10, 5, 5.2, liq); p.r(5, 8, 1, 3, '#ffffff');
+  } else if (id === 'opalc') {
+    // a silver charm set with a fire opal that flashes green, blue and red
+    p.r(7, 1, 2, 3, '#9aa4b0'); p.ci(8, 9, 6, '#7a8494'); p.ci(8, 9, 4.8, '#dfe6ee'); p.ci(8, 9, 3.2, '#3a7ad8');
+    p.r(6, 8, 2, 2, '#5ad8a0'); p.r(9, 9, 2, 2, '#ff6a4a'); p.r(8, 7, 1, 1, '#ffe07a'); p.r(6, 7, 1, 1, '#ffffff');
+  } else if (id === 'kakadu') {
+    // a tall bottle of golden Kakadu plum tonic with a leaf on the label
+    p.r(6, 0, 4, 2, '#a8784a'); p.r(6, 2, 4, 2, '#d8e8e8'); p.b(8, 10, 5.5, 5.8, '#e0a81a'); p.b(8, 10, 3.2, 3.4, '#f4d050');
+    p.e(8, 10, 1.6, 2.6, '#4a9a3a', 0.5); p.r(4, 7, 1, 4, '#ffffff');
+  } else if (id === 'salts') {
+    // a small glass jar of white smelling salts with a cork stopper
+    p.r(5, 1, 6, 3, '#b88a54'); p.r(5, 1, 6, 1, '#d8a86a'); p.r(4, 4, 8, 11, '#a8c8d8'); p.r(5, 7, 6, 7, '#f4f4f8');
+    p.r(6, 8, 1, 1, '#c8d8e8'); p.r(9, 10, 1, 1, '#c8d8e8'); p.r(7, 12, 1, 1, '#c8d8e8'); p.r(4, 5, 1, 9, '#e8f4fa');
+  } else if (id === 'spray') {
+    // a yellow citronella spray bottle with a green nozzle and a puff of mist
+    p.r(5, 6, 7, 9, '#e8c828'); p.r(5, 6, 2, 9, '#f8e070'); p.r(7, 9, 3, 3, '#7ab84a');
+    p.r(7, 3, 3, 3, '#3a8a4a'); p.r(10, 3, 2, 1, '#3a8a4a'); p.r(13, 2, 1, 1, '#e8f0f8'); p.r(14, 4, 1, 1, '#e8f0f8'); p.r(13, 6, 1, 1, '#e8f0f8');
   } else if (id === 'balm') {
     p.r(3, 5, 10, 9, '#f2e4c4'); p.r(2, 3, 12, 3, '#4a9a5a'); p.r(5, 8, 6, 3, '#6ab07a'); p.r(4, 6, 1, 6, '#ffffff');
   } else if (id === 'tea') {

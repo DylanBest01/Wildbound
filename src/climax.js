@@ -48,13 +48,13 @@ TOWN2_BUILD.lighthouse = (R) => {
 };
 
 /* --- trainers ------------------------------------------------------------------ */
-TRAINERS.ahGrunt1 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 90, team: [['canebrute', 41], ['funnelord', 42]], win: 'Grunt: Ow! Hot, hot, HOT!' };
+TRAINERS.ahGrunt1 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 90, team: [['canebrute', 41], ['millstorm', 42]], win: 'Grunt: Ow! Hot, hot, HOT!' };
 TRAINERS.ahGrunt2 = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 90, team: [['fiercoil', 42], ['thornmoloch', 42]], win: 'Grunt: Burnt to a crisp.' };
 TRAINERS.shrike2 = { cls: 'Snare Admin', name: 'Shrike', look: 'shrike', money: 150, items: ['super', 'super'],
-  team: [['funnelord', 43], ['canebrute', 43], ['devilash', 44], ['gibberfang', 45]], win: 'Shrike: Beaten by a junior ranger. Again.' };
-TRAINERS.gpGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 96, team: [['tidelash', 44], ['canebrute', 44], ['funnelord', 45]], win: 'Grunt: Man overboard!' };
+  team: [['redfang', 43], ['canebrute', 43], ['devilash', 44], ['gibberfang', 45]], win: 'Shrike: Beaten by a junior ranger. Again.' };
+TRAINERS.gpGrunt = { cls: 'Snare Gang', name: 'Grunt', look: 'grunt', money: 96, team: [['octavenom', 44], ['canebrute', 44], ['gibberfang', 45]], win: 'Grunt: Man overboard!' };
 TRAINERS.raven3 = { cls: 'Snare Admin', name: 'Raven', look: 'raven', money: 170, items: ['super', 'super'],
-  team: [['millstorm', 46], ['tidelash', 46], ['gibberfang', 47], ['nightgnash', 48]], win: 'Raven: Three times. Maybe you really are the real thing.' };
+  team: [['millstorm', 46], ['octavenom', 46], ['gibberfang', 47], ['nightgnash', 48]], win: 'Raven: Three times. Maybe you really are the real thing.' };
 
 /* --- gates ----------------------------------------------------------------------- */
 // the Alpine Way opens once the Keepers have been taken up it (or on any save past the climax)
@@ -227,7 +227,7 @@ async function peakClimax() {
   cry('monsoona'); await wait(20); World.removeEnt('pkW');
   await say('Monsoona spreads its storm-cloud plumes and rises into the sky, trailing soft rain back towards Billabong Lagoon.');
   cry('arridune'); await wait(20); World.removeEnt('pkD');
-  await say('Arridune shakes the snow off its spines and melts into a shimmer of heat, heading west for Dry Lake.');
+  await say('Arridune shakes the snow off its armour and melts into a shimmer of heat, heading west for Dry Lake.');
   cry('ashbloom'); await wait(20); World.removeEnt('pkB');
   await say('Ashbloom bursts into a little ball of flame and streaks away south, home to Ashen Heart.');
   faceTo(c, p);
@@ -281,7 +281,7 @@ async function peakClimax() {
         [9, 35, 'left', 3, 'Fire Ranger', 'Kerry', 'chaser', [['billyblaze', 40], ['torchgrass', 40]], 'Kerry: This whole hillside burnt last summer. Look how fast it\'s coming back! Battle?', 'Kerry: Burnt out.', 'Kerry: Grass trees flower straight after a fire. Give it a month and this slope will be gold.'],
         [4, 26, 'right', 3, 'Bushwalker', 'Rhys', 'hiker2', [['thornphasm', 40], ['dronewood', 41]], 'Rhys: Mind the ash, it gets into everything. Even battles!', 'Rhys: Smoked.', 'Rhys: Termites hollow out the old trees. After a fire, the wind makes them hum like didgeridoos.'],
         [17, 28, 'left', 3, 'Botanist', 'Hazel', 'botanist', [['dronewood', 41], ['torchgrass', 42]], 'Hazel: Some seeds only open in a fire. Isn\'t that wonderful? Let\'s battle!', 'Hazel: Gone to seed.', 'Hazel: Banksia cones crack open in the heat. The old rangers said a Keeper of fire looks after that.'],
-        [8, 6, 'down', 4, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 40], ['funnelord', 41]], 'Grunt: The boss wants to know where that ranger\'s stake goes. Scram!', 'Grunt: Scorched.', 'Grunt: There\'s an old crater up the ridge. Something lives up there that the boss wants very, very badly.']
+        [8, 6, 'down', 4, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 40], ['fiercoil', 41]], 'Grunt: The boss wants to know where that ranger\'s stake goes. Scram!', 'Grunt: Scorched.', 'Grunt: There\'s an old crater up the ridge. Something lives up there that the boss wants very, very badly.']
       ]),
       { id: 'bcRanger', x: 15, y: 23, dir: 'right', look: 'ranger', text: () => G.flags.raidAsh
         ? ['Fire Ranger: A helicopter came over the ridge with a cage swinging under it. I\'ve never felt so useless.']
@@ -327,8 +327,8 @@ async function peakClimax() {
     items: [{ id: 'a', x: 34, y: 1, item: 'super', n: 1 }, { id: 'b', x: 1, y: 10, item: 'swift', n: 2 }, { id: 'c', x: 16, y: 1, item: 'tonic', n: 2 }],
     npcs: [
       ...trailTrainers('sb', [
-        [9, 4, 'down', 3, 'Surfer', 'Shaz', 'surfer', [['seadryad', 44], ['coralback', 44]], 'Shaz: Surf\'s flat today. Wanna battle instead?', 'Shaz: Dumped!', 'Shaz: Seadryads ride the swell in to shore and plant their kelp in the rock pools.'],
-        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['chromacuttle', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: Chromacuttles flash every colour there is when they\'re cranky. Mine\'s always cranky.'],
+        [9, 4, 'down', 3, 'Surfer', 'Shaz', 'surfer', [['frondrake', 44], ['coralback', 44]], 'Shaz: Surf\'s flat today. Wanna battle instead?', 'Shaz: Dumped!', 'Shaz: I found my Frondrake as a tiny Driftlet in a rock pool. Took forever to grow, but look at it now!'],
+        [21, 9, 'left', 3, 'Angler', 'Merv', 'angler', [['octavenom', 44], ['numbskate', 45]], 'Merv: Something\'s been nicking my bait. Was it your Wildlings?', 'Merv: Hook, line and sinker.', 'Merv: A Numbskate will zap you right up the fishing line when it\'s cranky. Mine\'s always cranky.'],
         [28, 5, 'down', 3, 'Birdwatcher', 'Lou', 'birder', [['swanoir', 45], ['tidemane', 45], ['coralback', 45]], 'Lou: Shh! There\'s a black swan on the water... Oh, never mind. Battle!', 'Lou: Flown off.', 'Lou: The gannets nest out on the point. The village is named after them.']
       ]),
       { id: 'sbComber', x: 31, y: 9, dir: 'left', look: 'oldlady', text: () => G.flags.raidAsh && !G.flags.gannetDock
@@ -365,7 +365,7 @@ async function peakClimax() {
     ],
     triggers: [{ x: 3, y: 10, w: 1, h: 2, cond: () => !!G.flags.raidAsh && !G.flags.gannetDock && !G.flags.crakeFinal, run: () => gannetDock() }]
   });
-  MAPS.stationGP = stationMap('gannet', 4, 7, FULL_STOCK, { look: 'surfer', text: ['I came for the surf and stayed for the fish and chips.'] });
+  MAPS.stationGP = stationMap('gannet', 4, 7, LATE_STOCK, { look: 'surfer', text: ['I came for the surf and stayed for the fish and chips.'] });
   MAPS.gphouse = houseMap('gannet', 10, 7, { id: 'gpmara', look: 'oldlady', talk: giftTalk('giftGP',
     'Mara: A ranger, at my door! Here, love, take some Billy Tea for the road. Nothing beats a cuppa on a cold climb.', 'tea', 3,
     'Mara: My husband keeps the light. I keep him. It\'s a full-time job, believe me.') });
@@ -385,7 +385,7 @@ async function peakClimax() {
     signs: { '13,33': 'LIGHTHOUSE ROAD\nNorth: Harbour Heights\nSouth: Gannet Point' },
     items: [{ id: 'a', x: 1, y: 1, item: 'super', n: 1 }, { id: 'b', x: 15, y: 34, item: 'tonic', n: 2 }, { id: 'c', x: 1, y: 20, item: 'balm', n: 2 }],
     npcs: trailTrainers('lh', [
-      [7, 27, 'right', 3, 'Surfer', 'Kai', 'surfer', [['tidelash', 45], ['dugaia', 45]], 'Kai: The point break here is legendary. So am I. Battle!', 'Kai: Wiped out.', 'Kai: Dugaias graze the seagrass in the coves. Gentle as anything.'],
+      [7, 27, 'right', 3, 'Surfer', 'Kai', 'surfer', [['mantaurora', 45], ['dugaia', 45]], 'Kai: The point break here is legendary. So am I. Battle!', 'Kai: Wiped out.', 'Kai: Dugaias graze the seagrass in the coves. Gentle as anything.'],
       [14, 17, 'left', 3, 'Angler', 'Wal', 'angler', [['breachorus', 46], ['stingulus', 46]], 'Wal: Whale season! Well, nearly. Battle while we wait?', 'Wal: Breached.', 'Wal: Breachorus sing to each other across the whole bay. You can hear it through the hull of a boat.'],
       [8, 11, 'right', 3, 'Birdwatcher', 'Nell', 'birder', [['faerguin', 46], ['swanoir', 46], ['hoistergeist', 47]], 'Nell: Ooh, a ranger! Let\'s see your birds. And your not-birds.', 'Nell: Plucked.', 'Nell: Something white flaps on the old clothes lines along this road at night. It is NOT a bird.'],
       [13, 4, 'down', 3, 'Hiker', 'Ted', 'hiker', [['hoistergeist', 46], ['grinokka', 46]], 'Ted: Last hill before Harbour Heights. Then it\'s fish and chips. Battle first!', 'Ted: Battered.', 'Ted: The Iron Lodge has been shut for days. Rocco\'s never done that before.']
@@ -415,13 +415,13 @@ async function peakClimax() {
     items: [{ id: 'a', x: 1, y: 38, item: 'tonic', n: 2 }, { id: 'b', x: 22, y: 1, item: 'super', n: 2 }, { id: 'c', x: 1, y: 23, item: 'swift', n: 2 }, { id: 'd', x: 22, y: 12, item: 'balm', n: 2 }],
     npcs: [
       ...trailTrainers('aw', [
-        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['zephyrdart', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
+        [8, 34, 'right', 3, 'Skier', 'Mitzi', 'skier', [['coolabox', 46], ['tyrandart', 46]], 'Mitzi: First snow of the season! Let\'s celebrate with a battle!', 'Mitzi: Snowed under.', 'Mitzi: Coolaboxes sit in the snow banks to keep their insides cold. Don\'t ask what\'s inside.'],
         [15, 21, 'right', 3, 'Hiker', 'Gus', 'hiker', [['dreadrop', 46], ['thylaspectre', 47]], 'Gus: Watch the snow gums. Drop bears love a high branch.', 'Gus: Dropped.', 'Gus: Bogong moths fly all the way up here every summer. The Azurelles follow them.'],
         [16, 9, 'left', 4, 'Ace Ranger', 'Yara', 'ranger', [['azurelle', 47], ['grinokka', 47], ['dreadrop', 47]], 'Yara: Rocco left me to watch the road. Nobody said I couldn\'t battle!', 'Yara: Fair enough. Up you go.', 'Yara: The Peak Climb is three floors of ice. There\'s a ranger at the top who can patch up your team.']
       ]),
       ...trailTrainers('awg', [
-        [5, 8, 'down', 2, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 45], ['funnelord', 46]], 'Grunt: The Peak Climb is closed! By order of... um... the Snare Gang!', 'Grunt: Frozen out.', 'Grunt: The boss went up with the cages hours ago. You\'ll never catch him.'],
-        [3, 11, 'up', 2, 'Snare Gang', 'Grunt', 'grunt', [['tidelash', 45], ['fiercoil', 46]], 'Grunt: Nobody goes up the mountain today!', 'Grunt: Brr. I hate the cold.', 'Grunt: Admin Raven is up at the top. Raven doesn\'t lose. Well. Hardly ever.']
+        [5, 8, 'down', 2, 'Snare Gang', 'Grunt', 'grunt', [['canebrute', 45], ['millstorm', 46]], 'Grunt: The Peak Climb is closed! By order of... um... the Snare Gang!', 'Grunt: Frozen out.', 'Grunt: The boss went up with the cages hours ago. You\'ll never catch him.'],
+        [3, 11, 'up', 2, 'Snare Gang', 'Grunt', 'grunt', [['octavenom', 45], ['fiercoil', 46]], 'Grunt: Nobody goes up the mountain today!', 'Grunt: Brr. I hate the cold.', 'Grunt: Admin Raven is up at the top. Raven doesn\'t lose. Well. Hardly ever.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.crakeFinal })),
       { id: 'awGuard', x: 13, y: 1, dir: 'down', look: 'ranger', text: () => G.flags.badge8
         ? ['Ranger: The Snowy Mountains are just ahead, Grand Ranger. Rug up!']
@@ -448,10 +448,10 @@ async function peakClimax() {
     npcs: [
       ...caveTrainers('pc', [
         [19, 18, 'left', 4, 'Climber', 'Skye', 'hiker', [['coolabox', 46], ['millstorm', 47]], 'Skye: Climbing the Divide in one day? Let\'s see if your team has the legs for it!', 'Skye: Fell off the wall.', 'Skye: The ice up here never melts. Not even in summer.'],
-        [16, 3, 'left', 4, 'Climber', 'Dale', 'hiker2', [['barrascald', 46], ['thylaspectre', 46], ['funnelord', 47]], 'Dale: Made it this far? Respect. Now battle!', 'Dale: Rope burn.', 'Dale: Push the boulder over there into the stream, and you can reach the nook behind it.']
+        [16, 3, 'left', 4, 'Climber', 'Dale', 'hiker2', [['barrascald', 46], ['thylaspectre', 46], ['redfang', 47]], 'Dale: Made it this far? Respect. Now battle!', 'Dale: Rope burn.', 'Dale: Push the boulder over there into the stream, and you can reach the nook behind it.']
       ]),
       ...caveTrainers('pcg', [
-        [6, 8, 'right', 4, 'Snare Gang', 'Grunt', 'grunt', [['funnelord', 46], ['canebrute', 46]], 'Grunt: Nobody follows the boss up the mountain! Nobody!', 'Grunt: Iced.', 'Grunt: Those cages were so heavy. And so LOUD. The singing never stopped.']
+        [6, 8, 'right', 4, 'Snare Gang', 'Grunt', 'grunt', [['gibberfang', 46], ['canebrute', 46]], 'Grunt: Nobody follows the boss up the mountain! Nobody!', 'Grunt: Iced.', 'Grunt: Those cages were so heavy. And so LOUD. The singing never stopped.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.crakeFinal }))
     ]
   });
@@ -472,7 +472,7 @@ async function peakClimax() {
         [18, 15, 'left', 4, 'Skier', 'Mitch', 'skier', [['coolabox', 47], ['azurelle', 47]], 'Mitch: I came up here to ski down the other side. Battle while I wax my board?', 'Mitch: Wiped out.', 'Mitch: There\'s a ranger\'s stake at the ice wall. Your rope will get you up.']
       ]),
       ...caveTrainers('pc2g', [
-        [7, 3, 'right', 4, 'Snare Gang', 'Grunt', 'grunt', [['tidelash', 47], ['funnelord', 47]], 'Grunt: You climbed the ice wall?! That\'s cheating!', 'Grunt: Snowed under.', 'Grunt: One more floor and you\'re at the top. Not that it\'ll help you.']
+        [7, 3, 'right', 4, 'Snare Gang', 'Grunt', 'grunt', [['stingulus', 47], ['millstorm', 47]], 'Grunt: You climbed the ice wall?! That\'s cheating!', 'Grunt: Snowed under.', 'Grunt: One more floor and you\'re at the top. Not that it\'ll help you.']
       ]).map(n => Object.assign(n, { cond: () => !G.flags.crakeFinal }))
     ]
   });
@@ -636,8 +636,8 @@ MAPS.lagoon.npcs.push({ id: 'pg_monsoona', x: 12, y: 10, dir: 'down', mon: 'mons
   'Monsoona folds its plumes around you like the first cool rain of the Wet. The Keeper of the Wet is travelling with you now.') });
 MAPS.drylake.npcs.push({ id: 'pg_arridune', x: 14, y: 9, dir: 'left', mon: 'arridune', cond: () => postGame() && !G.flags.keeper_arridune,
   talk: () => keeperTalk('arridune', 52, 'dry', [
-    'The heat haze over the salt thickens and rises into a low, thorny shape beside the old stone marker.',
-    'Arridune lifts its shimmering frill. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
+    'The heat haze over the salt thickens into a great armoured shape beside the old stone marker, its tail curled high.',
+    'Arridune raises the blazing sun in its tail. It remembers you from Divide Peak, and it wants to see how strong you\'ve grown.'],
   'The heat haze settles over the salt. The Keeper of the Dry has chosen to walk with you.') });
 MAPS.ashenheart.npcs.push({ id: 'pg_ashbloom', x: 10, y: 7, dir: 'down', mon: 'ashbloom', cond: () => postGame() && !G.flags.keeper_ashbloom,
   talk: () => keeperTalk('ashbloom', 52, 'lava', [

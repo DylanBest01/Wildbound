@@ -457,12 +457,13 @@ addSpecies([
   ['coolabox', { name: 'Coolabox', types: ['Frost', 'Brawl'], base: { hp: 92, atk: 84, def: 100, spd: 48 }, art: ['esky', 1], catch: 40, xp: 200, mystic: '#c8f4ff',
     learn: L(1, 'bump', 1, 'hunker', 6, 'frostnip', 11, 'bubblejet', 16, 'shellguard', 21, 'snowflurry', 26, 'coldsnap', 32, 'icicledrop', 38, 'riptide', 44, 'blizzard'),
     dex: 'A burly cooler that stomps about on thick legs, with ice blocks for teeth and fists. Its frosty breath turns the sand around it white, even on the hottest day of summer.' }],
-  ['mindle', { name: 'Mindle', types: ['Spirit'], base: { hp: 44, atk: 52, def: 42, spd: 70 }, evo: [40, 'minmirage'], art: ['minmin', 0], catch: 60, xp: 90,
-    learn: L(1, 'eerieglow', 1, 'stare', 8, 'quickhop', 14, 'spiritgrip', 20, 'moonbeam', 26, 'phantomlight', 32, 'glowpulse', 38, 'wraithwail', 44, 'ancientecho'),
-    dex: 'A floating light seen over the outback at night. Follow it and it drifts just out of reach, then winks out.' }],
-  ['minmirage', { name: 'Minmirage', types: ['Spirit'], base: { hp: 72, atk: 104, def: 68, spd: 112 }, art: ['minmin', 1], catch: 25, xp: 215, mystic: '#d8ffe8',
-    learn: L(1, 'eerieglow', 1, 'stare', 8, 'quickhop', 14, 'spiritgrip', 20, 'moonbeam', 26, 'phantomlight', 32, 'glowpulse', 38, 'wraithwail', 44, 'ancientecho'),
-    dex: 'A cluster of ghostly lights that dance over the plains. Travellers who chase them find themselves back where they started, hours later.' }],
+  // the Min Min lights: Spirit/Frost, cold lights that leave frost wherever they hover
+  ['mindle', { name: 'Mindle', types: ['Spirit', 'Frost'], base: { hp: 44, atk: 52, def: 42, spd: 70 }, evo: [40, 'minmirage'], art: ['minmin', 0], catch: 60, xp: 90,
+    learn: L(1, 'eerieglow', 1, 'frostnip', 8, 'quickhop', 13, 'hailpelt', 18, 'spiritgrip', 23, 'snowflurry', 28, 'phantomlight', 34, 'glowpulse', 38, 'wraithwail', 44, 'blizzard', 50, 'ancientecho'),
+    dex: 'A cold light seen over the outback on frosty winter nights. Follow it and it drifts just out of reach, and wherever it hovered, the ground turns white with frost.' }],
+  ['minmirage', { name: 'Minmirage', types: ['Spirit', 'Frost'], base: { hp: 72, atk: 104, def: 68, spd: 112 }, art: ['minmin', 1], catch: 25, xp: 215, mystic: '#d8f0ff',
+    learn: L(1, 'eerieglow', 1, 'frostnip', 8, 'quickhop', 13, 'hailpelt', 18, 'spiritgrip', 23, 'snowflurry', 28, 'phantomlight', 34, 'glowpulse', 38, 'wraithwail', 44, 'blizzard', 50, 'ancientecho'),
+    dex: 'A cluster of icy ghost lights that dance over the frozen plains. Travellers who chase them find themselves back where they started hours later, with frost in their hair.' }],
   ['vanelet', { name: 'Vanelet', types: ['Volt'], base: { hp: 46, atk: 50, def: 52, spd: 56 }, evo: [36, 'millstorm'], art: ['windmill', 0], catch: 130, xp: 66,
     learn: L(1, 'zap', 1, 'hunker', 6, 'staticsnap', 11, 'quickhop', 16, 'sparktrinket', 22, 'tremor', 28, 'turbinespin', 34, 'glidespark', 40, 'burrowbash', 46, 'thunderclap'),
     dex: 'It wanders from paddock to paddock on its lattice legs, spinning in the wind and humming to itself. On stormy nights its blades throw off sparks.' }],
@@ -575,26 +576,31 @@ ART.esky = (p, s) => {
   }
 };
 
-/* --- Min Min light: a floating outback ghost light --- */
+/* --- Min Min light: a cold floating outback ghost light (Spirit/Frost) --- */
 ART.minmin = (p, s) => {
-  const g1 = '#9af0c8', g2 = '#d8fff0', core = '#ffffff', trail = '#c8ffe0';
+  const g1 = '#96d4f4', g2 = '#dcf2ff', core = '#ffffff', trail = '#c4e4ff';
   const orb = (x, y, r) => { p.ci(x, y, r, g1); p.ci(x - r * 0.1, y - r * 0.1, r * 0.78, g2); p.ci(x - r * 0.3, y - r * 0.32, r * 0.36, core); };
+  // a six-armed snowflake
+  const flake = (x, y, r, c) => { for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + 0.3; p.ln([x - Math.cos(a) * r, y - Math.sin(a) * r, x + Math.cos(a) * r, y + Math.sin(a) * r], 0.7, c); } };
   if (s === 0) {
-    p.e(32, 60, 8, 1.6, '#7a5a44');
-    p.wisp(37, 42, 13, 0.5, trail); p.wisp(36, 38, 10, 0.1, '#b0f8d0');
+    p.e(32, 60, 8, 1.6, '#7a6a74');
+    p.wisp(37, 42, 13, 0.5, trail); p.wisp(36, 38, 10, 0.1, '#b4dcff');
     orb(30, 36, 10);
-    p.eye(26, 36, 1.8); p.eye(33, 36, 1.8); p.ln([28, 41, 29.5, 42, 31, 41], 1, '#5aa884');
-    for (const [x, y] of [[13, 22], [50, 26], [46, 50], [16, 50]]) p.star(x, y, 1.5, '#e8fff0');
+    // a crown of frost spikes round the top of the light
+    for (const [x, y, a] of [[23, 28, -2.4], [27.6, 25.6, -1.9], [32.6, 25.4, -1.3], [37, 27.6, -0.8]]) p.p([x - 1.1, y + 1, x + Math.cos(a) * 4.4, y + Math.sin(a) * 4.4, x + 1.1, y + 1], '#eaf8ff');
+    p.eye(26, 36, 1.8); p.eye(33, 36, 1.8); p.ln([28, 41, 29.5, 42, 31, 41], 1, '#5a8ec0');
+    for (const [x, y] of [[13, 22], [50, 26], [46, 50], [16, 50]]) flake(x, y, 2, '#eef8ff');
   } else {
-    // Minmirage: three lights drifting together over a shimmering mirage
-    p.ln([4, 59, 12, 57, 20, 59, 28, 57, 36, 59, 44, 57, 52, 59, 60, 57], 1, '#c8a070');
-    p.ln([8, 62, 16, 60, 24, 62, 32, 60, 40, 62, 48, 60, 56, 62], 1, '#e8c890');
+    // Minmirage: three lights drifting together over a frozen shimmer
+    p.ln([4, 59, 12, 57, 20, 59, 28, 57, 36, 59, 44, 57, 52, 59, 60, 57], 1, '#a8c8e4');
+    p.ln([8, 62, 16, 60, 24, 62, 32, 60, 40, 62, 48, 60, 56, 62], 1, '#e4f2ff');
     p.wisp(38, 38, 16, 0.6, trail); p.wisp(16, 26, 9, 0.9, trail); p.wisp(56, 24, 8, 1.3, trail); p.wisp(52, 48, 6, 0.9, trail);
     orb(12, 22, 5); orb(54, 20, 6); orb(50, 46, 3.5);
     orb(31, 33, 11);
-    p.glowEye(27, 32, 2.2, '#4ad8a8'); p.glowEye(35, 32, 2.1, '#4ad8a8'); p.ci(31, 39, 1.3, '#3a8a6a');
-    p.r(10, 21, 1, 1, '#3a8a6a'); p.r(13, 21, 1, 1, '#3a8a6a'); p.r(52, 19, 1, 1, '#3a8a6a'); p.r(55, 19, 1, 1, '#3a8a6a');
-    for (const [x, y] of [[24, 10], [44, 8], [6, 44], [60, 34]]) p.star(x, y, 1.6, '#ffffff');
+    for (const [x, y, a] of [[22.6, 24.6, -2.4], [27.4, 21.6, -1.9], [33, 21.4, -1.3], [38.4, 24, -0.8], [41.4, 29, -0.3]]) p.p([x - 1.2, y + 1, x + Math.cos(a) * 5, y + Math.sin(a) * 5, x + 1.2, y + 1], '#eaf8ff');
+    p.glowEye(27, 32, 2.2, '#4aa8e8'); p.glowEye(35, 32, 2.1, '#4aa8e8'); p.ci(31, 39, 1.3, '#3a6a9a');
+    p.r(10, 21, 1, 1, '#3a6a9a'); p.r(13, 21, 1, 1, '#3a6a9a'); p.r(52, 19, 1, 1, '#3a6a9a'); p.r(55, 19, 1, 1, '#3a6a9a');
+    for (const [x, y] of [[24, 10], [44, 8], [6, 44], [60, 34]]) flake(x, y, 2.2, '#ffffff');
   }
 };
 
@@ -670,7 +676,8 @@ addEnc('route11', [{ sp: 'coolabox', min: 46, max: 48, p: 4 }]);
    - Clothesline ghost (Spirit, then Spirit/Plain): Peglet > Hoistergeist
    - Ghost gum (Spirit/Bush): Gumshade > Wraithgum
    - Drop bear (Spirit, then Spirit/Brawl): Dropcub > Dreadrop
-   - Icy pole (Frost): Icypip > Frostpole
+   - Icy pole (Frost): Icypip > Frostpole (retired later: old saves swap them for Mindle and
+     Minmirage, see RETIRED in legend.js; ART.icypole below is no longer used)
    - Southern lights (Frost, then Frost/Spirit): Auralet > Australis
    - Iceberg (Frost/Earth): Floelet > Bergalith
    ========================================================= */
@@ -703,12 +710,8 @@ addSpecies([
     dex: 'Its white trunk glows under the full moon. Lost bushwalkers who follow its light always find the track again.' }],
   ['dropcub', { name: 'Dropcub', types: ['Spirit'], base: { hp: 50, atk: 60, def: 44, spd: 54 }, evo: [34, 'dreadrop'], art: ['dropbear', 0], catch: 120, xp: 70, learn: L_DROP,
     dex: 'It hangs from gum branches and drops onto anyone who walks underneath. Locals swear it is real. Visitors never believe them.' }],
-  ['dreadrop', { name: 'Dreadrop', types: ['Spirit', 'Brawl'], base: { hp: 84, atk: 112, def: 74, spd: 82 }, art: ['dropbear', 1], catch: 40, xp: 205, mystic: '#d8c8ff', learn: L_DROP,
+  ['dreadrop', { name: 'Dreadrop', types: ['Spirit', 'Brawl'], base: { hp: 84, atk: 112, def: 74, spd: 82 }, art: ['dropbear', 1], catch: 40, xp: 205, mystic: '#bfe0ff', auraFx: 'Gloom', learn: L_DROP,
     dex: 'Nobody has ever seen it climb a tree, only fall out of one. Rangers advise wearing a saucepan on your head.' }],
-  ['icypip', { name: 'Icypip', types: ['Frost'], base: { hp: 42, atk: 48, def: 46, spd: 64 }, evo: [28, 'frostpole'], art: ['icypole', 0], catch: 150, xp: 62, learn: L_ICY,
-    dex: 'It hops about the beach on its little stick, dripping. If it stands in the sun too long it has to dive into the nearest freezer.' }],
-  ['frostpole', { name: 'Frostpole', types: ['Frost'], base: { hp: 70, atk: 92, def: 72, spd: 104 }, art: ['icypole', 1], catch: 50, xp: 185, mystic: '#f8c8e8', learn: L_ICY,
-    dex: 'It sprints along the sand so fast it never has time to melt. Its icicle arms are sharp enough to shave ice for a whole beach.' }],
   ['auralet', { name: 'Auralet', types: ['Frost'], base: { hp: 46, atk: 56, def: 44, spd: 66 }, evo: [42, 'australis'], art: ['aurora', 0], catch: 45, xp: 95, learn: L_AURA,
     dex: 'A scrap of the southern lights that drifted too far north. It swims through cold night air, trailing green and pink.' }],
   ['australis', { name: 'Australis', types: ['Frost', 'Spirit'], base: { hp: 80, atk: 110, def: 76, spd: 106 }, art: ['aurora', 1], catch: 20, xp: 230, mystic: '#a0ffd8', learn: L_AURA,
@@ -812,9 +815,9 @@ ART.ghostgum = (p, s) => {
   }
 };
 
-/* --- drop bear: the bush legend that falls on you from above --- */
+/* --- drop bear: the bush legend that falls on you from above (both stages redrawn in rusty orange and blue in marsupart.js) --- */
 ART.dropbear = (p, s) => {
-  const fur = '#9a94b0', furL = '#d8d4e8', furD = '#6a6488', ear = '#e8c8e0', nose = '#2a2a30', claw = '#f4f4f8', glow = '#c080ff', br = '#7a5a3a';
+  const fur = '#94949a', furL = '#d6d6da', furD = '#5e5e66', ear = '#d8505a', nose = '#2a2a30', claw = '#e8323c', tooth = '#f4f4f8', glow = '#ff3a3a', br = '#7a5a3a';
   if (s === 0) {
     // hanging one-handed from a gum branch, ready to let go
     p.ln([2, 10, 62, 13], 3, br); p.e(10, 14, 3.4, 1.2, '#8ab890', 0.5); p.e(54, 16.5, 3.4, 1.2, '#5a8a6a', -0.6);
@@ -823,7 +826,7 @@ ART.dropbear = (p, s) => {
     p.ln([27, 50, 25, 57], 3.4, fur); p.ci(24.8, 58, 2.4, furD);
     p.ln([35, 50, 39, 55], 3.4, fur); p.ci(39.6, 56, 2.4, furD);
     // the body with a pale belly and a ghostly wisp of a tail
-    p.wisp(31, 50, 7, 1.9, '#d8d0f0');
+    p.wisp(31, 50, 7, 1.9, '#f0c0c0');
     p.e(31, 44, 8, 9, fur); p.e(31, 46, 5, 6, furL);
     // the free arm swiping, claws out
     p.ln([24, 41, 16, 44, 12, 40], 3, fur); for (const [x, y] of [[8, 36], [9.5, 35], [11.5, 35]]) p.ln([11.6, 39.6, x, y], 0.9, claw);
@@ -834,11 +837,11 @@ ART.dropbear = (p, s) => {
     p.e(30, 32, 2.6, 3, nose);
     p.glowEye(25.5, 28.5, 1.9, glow); p.glowEye(34.5, 28.5, 1.9, glow);
     p.ln([27.5, 36, 30, 37, 32.5, 36], 1, nose);
-    p.p([28, 36.2, 28.8, 38.2, 29.4, 36.4], claw); p.p([30.6, 36.4, 31.2, 38.2, 32, 36.2], claw);
+    p.p([28, 36.2, 28.8, 38.2, 29.4, 36.4], tooth); p.p([30.6, 36.4, 31.2, 38.2, 32, 36.2], tooth);
   } else {
     // Dreadrop: a hulking drop bear in mid-pounce, arms flung wide
     // speed lines streaming up behind it as it falls
-    for (const [x, y] of [[9, 4], [14, 1], [50, 1], [55, 4]]) p.ln([x, y, x, y + 12], 1.2, '#c8b8f0');
+    for (const [x, y] of [[9, 4], [14, 1], [50, 1], [55, 4]]) p.ln([x, y, x, y + 12], 1.2, '#f0a8a8');
     // legs tucked under for the landing, claws out
     p.ln([25, 46, 21, 53, 24, 58.5], 4.4, fur); p.e(25, 59.5, 3.6, 2, furD);
     p.ln([39, 46, 43, 53, 40, 58.5], 4.4, fur); p.e(39.5, 59.5, 3.6, 2, furD);
@@ -856,7 +859,7 @@ ART.dropbear = (p, s) => {
     p.glowEye(26.5, 20.5, 2.2, glow); p.glowEye(37.5, 20.5, 2.2, glow);
     p.ln([22.5, 17.4, 29, 19.4], 1.4, furD); p.ln([35, 19.4, 41.5, 17.4], 1.4, furD);
     p.p([27, 28, 37, 28, 35.5, 31.5, 28.5, 31.5], '#3a1a2a');
-    p.p([28, 28, 29, 31, 30, 28], claw); p.p([34, 28, 35, 31, 36, 28], claw);
+    p.p([28, 28, 29, 31, 30, 28], tooth); p.p([34, 28, 35, 31, 36, 28], tooth);
     p.e(10, 50, 2.6, 0.9, '#8ab890', 0.6); p.e(54, 48, 2.6, 0.9, '#5a8a6a', -0.5);
   }
 };
@@ -983,11 +986,11 @@ ART.berg = (p, s) => {
 };
 
 // where they live: spread across the routes where the cut Reef lines used to turn up
-addEnc('route3', [{ sp: 'icypip', min: 12, max: 15, p: 5 }, { sp: 'peglet', min: 12, max: 14, p: 4 }]);
+addEnc('route3', [{ sp: 'peglet', min: 12, max: 14, p: 4 }]);
 addEnc('route5', [{ sp: 'gumshade', min: 24, max: 27, p: 5 }, { sp: 'peglet', min: 24, max: 26, p: 4 }]);
-addEnc('route7', [{ sp: 'floelet', min: 31, max: 34, p: 6 }, { sp: 'dropcub', min: 30, max: 33, p: 4 }, { sp: 'icypip', min: 30, max: 32, p: 3 }]);
+addEnc('route7', [{ sp: 'floelet', min: 31, max: 34, p: 6 }, { sp: 'dropcub', min: 30, max: 33, p: 4 }]);
 addEnc('route8', [{ sp: 'hoistergeist', min: 36, max: 39, p: 3 }, { sp: 'auralet', min: 36, max: 38, p: 2 }]);
-addEnc('route9', [{ sp: 'wombit', min: 38, max: 40, p: 5 }, { sp: 'frostpole', min: 39, max: 42, p: 3 }, { sp: 'wraithgum', min: 40, max: 42, p: 3 }, { sp: 'bergalith', min: 41, max: 43, p: 3 }]);
+addEnc('route9', [{ sp: 'wombit', min: 38, max: 40, p: 5 },{ sp: 'wraithgum', min: 40, max: 42, p: 3 }, { sp: 'bergalith', min: 41, max: 43, p: 3 }]);
 addEnc('route10', [{ sp: 'dreadrop', min: 45, max: 47, p: 3 }, { sp: 'wraithgum', min: 45, max: 48, p: 3 }]);
 addEnc('route11', [{ sp: 'bergalith', min: 46, max: 48, p: 4 }, { sp: 'hoistergeist', min: 45, max: 47, p: 3 }]);
-addEnc('route12', [{ sp: 'wombit', min: 44, max: 46, p: 5 }, { sp: 'frostpole', min: 45, max: 47, p: 3 }, { sp: 'australis', min: 46, max: 48, p: 2 }]);
+addEnc('route12', [{ sp: 'wombit', min: 44, max: 46, p: 5 },{ sp: 'australis', min: 46, max: 48, p: 2 }]);

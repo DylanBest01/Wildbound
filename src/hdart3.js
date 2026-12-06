@@ -31,10 +31,10 @@ ART_HD.firehawk = (p, s) => {
    star and moon themed finals and the legends. Tough, earthy finals lose it and rely on their shapes instead. */
 for (const k of ['grinokka', 'boomeroo', 'echidrill', 'canebrute', 'thornmoloch', 'cassowrath', 'frondfrog', 'crocodread', 'stingulus',
   'pyrobeard', 'devilash', 'emurge', 'dingorra', 'coralback', 'goannox', 'octavenom', 'stripestral', 'mandibull', 'pelagrand', 'aquilarch',
-  'hollowmaw', 'barrascald', 'thornphasm', 'scorchemist', 'azurascale', 'fiercoil', 'aurumole', 'tidemane', 'tapestrix', 'thornacle',
-  'cathedrite', 'gurgulon', 'mirelong', 'funnelord', 'citadclaw', 'tidelash', 'anemonarch', 'crescentail', 'dronewood', 'billyblaze']) if (SPECIES[k]) delete SPECIES[k].mystic;
+  'hollowmaw', 'barrascald', 'thornphasm', 'scorchemist', 'azurascale', 'fiercoil', 'aurumole', 'tidemane', 'tapestrix',
+  'cathedrite', 'gurgulon', 'mirelong', 'funnelord', 'citadclaw', 'anemonarch', 'crescentail', 'dronewood', 'billyblaze']) if (SPECIES[k]) delete SPECIES[k].mystic;
 
-/* Megalanox and Dromornox: the third stages added to the goanna and emu families */
+/* Megalasaur (megalanox) and Dromornox: the third stages added to the goanna and emu families */
 const HD_GOANNA_12 = ART_HD.goanna, HD_EMU_12 = ART_HD.emu;
 ART_HD.goanna = (p, s) => {
   if (s < 2) return HD_GOANNA_12(p, s);
