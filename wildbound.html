@@ -1510,7 +1510,7 @@ const OPAL = ['#8ae8ff', '#c0a8ff', '#ff9ad8', '#a8ffc8', '#fff0a0'];
 
 /* soft dithered glow around a mystical Wildling */
 // a touch of the Wildling's element over its glow: Blaze embers, Frost glints, Volt crackle, Spirit wisps, Apex amber motes
-const AURA_FX = { Blaze: ['#ffd060', '#ff7a28'], Frost: ['#f0fbff', '#9ad8ff'], Volt: ['#fff27a', '#ffb020'], Spirit: ['#e8dcff', '#a890f0'], Apex: ['#ffe6a0', '#e8a040'] };
+const AURA_FX = { Blaze: ['#ffd060', '#ff7a28'], Frost: ['#f0fbff', '#9ad8ff'], Volt: ['#fff27a', '#ffb020'], Spirit: ['#e8dcff', '#a890f0'], Apex: ['#ffe6a0', '#e8a040'], Gloom: ['#e0f2ff', '#5aa0ff'] };
 function addAura(c, col, R, kind) {
   const g = c.getContext('2d'), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, N = w * h;
   const dist = new Uint8Array(N).fill(255); let q = [];
@@ -2353,7 +2353,7 @@ function renderMon(spId, size, flip) {
   // the common families hand-detailed later keep their fur, scale or shell texture under the hand detail
   const tex = p.det || (hd && size >= 64 && typeof HD_TEXTURED !== 'undefined' && HD_TEXTURED.has(sp.art[0]));
   const c = finishSprite(pixelize(p.c, p.pal, false), Math.max(2, size * 0.075), tex ? { cover: COVER[sp.art[0]], flip, keep: p.keep } : null);
-  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1, sp.types.find(t => AURA_FX[t]));
+  if (sp.mystic) addAura(c, sp.mystic, size >= 64 ? 3 : 1, sp.auraFx || sp.types.find(t => AURA_FX[t]));
   return c;
 }
 function monSprite(spId, size = 80) {
@@ -3190,6 +3190,11 @@ for (const k in MYSTIC) SPECIES[k].mystic = MYSTIC[k];
 const DEX_ORDER = Object.keys(SPECIES);
 const STARTERS = ['koalip', 'frillit', 'platypup'];
 const COUNTER = { koalip: 'frillit', frillit: 'platypup', platypup: 'koalip' };
+// Jarrah's team is rounded out around the starter he took, so he never doubles up on its type: his 'new mate' is
+// the Snapling line unless he has Platypup (two Reef types), then it's a Hornlet; his Apex is Cassoraptor unless he
+// has Koalip (two Bush types), then it's Scoriath. With Frillit he keeps both.
+const jarrahMate = () => G.rivalStarter === 'platypup' ? 'hornlet' : 'snapling';
+const jarrahApex = () => G.rivalStarter === 'koalip' ? 'scoriath' : 'cassowrath';
 
 const ITEMS = {
   charm: { name: 'Bond Charm', price: 200, kind: 'charm', bonus: 1, desc: 'Throw it at a weakened wild Wildling to bond with it. Works best on a tired one.' },
@@ -3273,7 +3278,7 @@ const TRAINERS = {
   r4c: { cls: 'Prospector', name: 'Doug', look: 'prospector', money: 28, sight: 2, team: [['spikidna', 20], ['echidrill', 22]],
     before: 'Doug: After my opals, are you? Not on my watch!', win: 'Doug: Fine, fine. Still no opals for you.',
     post: 'Doug: Opal Ridge is just north. Leader Jasper knows every tunnel under it.' },
-  rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], ['snapling', 22], [SPECIES[G.rivalStarter].evo[1], 24]],
+  rival3: { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 34, team: () => [['grinokka', 22], ['sugaspark', 21], [jarrahMate(), 22], [SPECIES[G.rivalStarter].evo[1], 24]],
     win: 'Jarrah: You\'re seriously good now. Annoyingly good.' },
   o1: { cls: 'Opal Miner', name: 'Clem', look: 'miner', money: 28, sight: 8, team: [['spikidna', 21], ['echidrill', 22]],
     before: 'Clem: Mind your head in here, the ceiling bites!', win: 'Clem: Struck out!',
@@ -4336,7 +4341,7 @@ async function rival3Event() {
   faceTo(j, p); faceTo(p, j);
   await say('Jarrah: {P}! I\'ve been tracking the Snare Gang across the desert.');
   await say('Jarrah: Their boss is called Crake. He\'s after the opal fields at Opal Ridge, and every Wildling that lives there.');
-  await say('Jarrah: And meet my new mate! A Snapling I found sunning itself on a creek bank. The old rangers reckon its kind grows into something huge.');
+  await say(`Jarrah: And meet my new mate! A ${SPECIES[jarrahMate()].name} I found sunning itself on a creek bank. The old rangers reckon its kind grows into something huge.`);
   await say('Jarrah: But first... I\'ve been training non-stop. Let\'s see who\'s stronger now!');
   const res = await startBattle({ trainer: 'rival3' });
   if (res !== 'win') return;
@@ -7396,12 +7401,12 @@ addSpecies([
   ['pyrobeard', { name: 'Pyrobeard', types: ['Blaze', 'Earth'], base: { hp: 78, atk: 94, def: 90, spd: 72 }, art: ['dragon', 1], catch: 45, xp: 210, mystic: '#ffd090',
     learn: [[1, 'swipe'], [1, 'heathaze'], [8, 'embersp'], [14, 'digclaw'], [20, 'frillflare'], [28, 'sandblast'], [34, 'cinderrush'], [40, 'inferno'], [46, 'sootstorm']],
     dex: 'When it flares its beard, it bursts into flame. Glowing cracks run along its back like cooling lava.' }],
-  ['tazzle', { name: 'Tazzle', types: ['Brawl'], base: { hp: 50, atk: 60, def: 44, spd: 60 }, evo: [40, 'devilash'], art: ['tasdevil', 0], catch: 110, xp: 74,
-    learn: [[1, 'jab'], [1, 'grin'], [8, 'swipe'], [14, 'tailkick'], [20, 'fangjab'], [28, 'onetwo'], [36, 'deathbite'], [42, 'rampage']],
-    dex: 'Small but fearless. Its screeching growl at night has startled many a camper.' }],
-  ['devilash', { name: 'Devilash', types: ['Brawl', 'Venom'], base: { hp: 82, atk: 112, def: 72, spd: 96 }, art: ['tasdevil', 1], catch: 40, xp: 220, mystic: '#ffa0a0',
-    learn: [[1, 'jab'], [1, 'grin'], [8, 'swipe'], [14, 'tailkick'], [20, 'fangjab'], [28, 'onetwo'], [36, 'deathbite'], [42, 'rampage']],
-    dex: 'A crimson haze of venom steams off its shoulders when it charges. Its howl echoes through the southern forests.' }]
+  ['tazzle', { name: 'Tazzle', types: ['Frost'], base: { hp: 50, atk: 60, def: 44, spd: 60 }, evo: [40, 'devilash'], art: ['tasdevil', 0], catch: 110, xp: 74,
+    learn: [[1, 'jab'], [1, 'grin'], [1, 'frostnip'], [8, 'swipe'], [14, 'tailkick'], [20, 'hailpelt'], [28, 'onetwo'], [34, 'icicledrop'], [42, 'rampage']],
+    dex: 'Small but fearless. It curls up to sleep in snow banks, and its screeching growl on frosty nights has startled many a camper.' }],
+  ['devilash', { name: 'Devilash', types: ['Frost', 'Brawl'], base: { hp: 82, atk: 112, def: 72, spd: 96 }, art: ['tasdevil', 1], catch: 40, xp: 220, mystic: '#ffa0a0',
+    learn: [[1, 'jab'], [1, 'grin'], [1, 'frostnip'], [8, 'swipe'], [14, 'tailkick'], [20, 'hailpelt'], [28, 'onetwo'], [34, 'icicledrop'], [42, 'rampage']],
+    dex: 'A freezing mist steams off its shoulders when it charges, and frost creeps over the ground where it runs. Its howl echoes through the southern forests.' }]
 ]);
 ART.cassowary = (p, s) => {
   const bk = '#24242c', b2 = '#3a3a48', bl = '#3a8ae0', rd = '#e03a3a', lg = '#c8a860';
@@ -7744,7 +7749,7 @@ REGIONS.push(
       ],
       tips: ['Guide: Rocco\'s Brawl Wildlings hit harder than anything in the Reach.', 'Guide: Sky moves knock them flat. Venom and Sky types resist their punches!'] },
     leader: { id: 'rocco', name: 'Rocco', look: 'rocco', title: 'The iron fist!', badgeName: 'Iron Badge', money: 150, items: ['super', 'super'],
-      team: [['boxaroo', 47, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 48, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['dromornox', 48], ['devilash', 50, ['rampage', 'deathbite', 'quickhop', 'grin']]],
+      team: [['boxaroo', 47, ['starpunch', 'tailkick', 'quickhop', 'flex']], ['cassowrath', 48, ['vinelash', 'onetwo', 'tailkick', 'stare']], ['dromornox', 48], ['devilash', 50, ['rampage', 'icicledrop', 'quickhop', 'grin']]],
       intro: ['Rocco: There you are, kid! I said I\'d open the Lodge once Crake was sorted, and here we are.', 'Rocco: Every Lodge Leader gave you a test. Mine is simple: can you take a hit and keep standing?', 'Rocco: Eighth badge, final round. Gloves on!'],
       winLine: 'Rocco: Ha! Knocked out cold. What a fighter!',
       won: 'Rocco: You took everything I had and kept coming. That\'s a Grand Ranger if ever I saw one.',
@@ -7753,7 +7758,7 @@ REGIONS.push(
       onWin: () => finalShowdown() }
   }
 );
-TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], ['saltjaw', 36], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
+TRAINERS.rival4 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 60, team: () => [['grinokka', 35], ['voltglider', 35], [evolvedFor(jarrahMate(), 36), 36], [SPECIES[SPECIES[G.rivalStarter].evo[1]].evo[1], 38]], win: 'Jarrah: Again?! How do you keep doing that?' };
 TRAINERS.dusk2 = { cls: 'Snare Admin', name: 'Dusk', look: 'admin', money: 80, team: [['stingulus', 39], ['saltjaw', 39], ['boxaroo', 41]], win: 'Dusk: Defeated again. Maybe it\'s time I changed sides.' };
 
 function buildRegions() {
@@ -8340,7 +8345,7 @@ addSpecies([
   ['starmaw', { name: 'Starmaw', types: ['Reef', 'Plain'], base: { hp: 124, atk: 88, def: 92, spd: 56 }, art: ['whaleshark', 1], catch: 25, xp: 240, mystic: '#a0c8ff',
     learn: L(1, 'bump', 1, 'hunker', 8, 'bubblejet', 14, 'finslap', 20, 'billsplash', 26, 'bowlover', 32, 'riptide', 38, 'moonbeam', 42, 'pearlbeam', 46, 'kingtide'),
     dex: 'The spots on its back are a map of the night sky. Navigators of old followed it across the ocean.' }],
-  ['relicub', { name: 'Relicub', types: ['Earth'], base: { hp: 70, atk: 62, def: 70, spd: 26 }, evo: [42, 'aeonox'], art: ['diprotodon', 0], catch: 30, xp: 110,
+  ['relicub', { name: 'Relicub', types: ['Earth', 'Plain'], base: { hp: 70, atk: 62, def: 70, spd: 26 }, evo: [42, 'aeonox'], art: ['diprotodon', 0], catch: 30, xp: 110,
     learn: L(1, 'bump', 1, 'stare', 8, 'digclaw', 14, 'mudsplash', 20, 'hunker', 26, 'tremor', 32, 'burrowbash', 38, 'bowlover', 44, 'aeoncrush'),
     dex: 'A creature from the age before people, thought long gone. A few still wander the far outback.' }],
   ['aeonox', { name: 'Aeonodon', types: ['Earth', 'Plain'], base: { hp: 120, atk: 104, def: 108, spd: 38 }, art: ['diprotodon', 1], catch: 15, xp: 260, mystic: '#ffc860',
@@ -10070,7 +10075,7 @@ addSpecies([
     dex: 'Its white trunk glows under the full moon. Lost bushwalkers who follow its light always find the track again.' }],
   ['dropcub', { name: 'Dropcub', types: ['Spirit'], base: { hp: 50, atk: 60, def: 44, spd: 54 }, evo: [34, 'dreadrop'], art: ['dropbear', 0], catch: 120, xp: 70, learn: L_DROP,
     dex: 'It hangs from gum branches and drops onto anyone who walks underneath. Locals swear it is real. Visitors never believe them.' }],
-  ['dreadrop', { name: 'Dreadrop', types: ['Spirit', 'Brawl'], base: { hp: 84, atk: 112, def: 74, spd: 82 }, art: ['dropbear', 1], catch: 40, xp: 205, mystic: '#d8c8ff', learn: L_DROP,
+  ['dreadrop', { name: 'Dreadrop', types: ['Spirit', 'Brawl'], base: { hp: 84, atk: 112, def: 74, spd: 82 }, art: ['dropbear', 1], catch: 40, xp: 205, mystic: '#bfe0ff', auraFx: 'Gloom', learn: L_DROP,
     dex: 'Nobody has ever seen it climb a tree, only fall out of one. Rangers advise wearing a saucepan on your head.' }],
   ['auralet', { name: 'Auralet', types: ['Frost'], base: { hp: 46, atk: 56, def: 44, spd: 66 }, evo: [42, 'australis'], art: ['aurora', 0], catch: 45, xp: 95, learn: L_AURA,
     dex: 'A scrap of the southern lights that drifted too far north. It swims through cold night air, trailing green and pink.' }],
@@ -10175,9 +10180,9 @@ ART.ghostgum = (p, s) => {
   }
 };
 
-/* --- drop bear: the bush legend that falls on you from above --- */
+/* --- drop bear: the bush legend that falls on you from above (both stages redrawn in rusty orange and blue in marsupart.js) --- */
 ART.dropbear = (p, s) => {
-  const fur = '#9a94b0', furL = '#d8d4e8', furD = '#6a6488', ear = '#e8c8e0', nose = '#2a2a30', claw = '#f4f4f8', glow = '#c080ff', br = '#7a5a3a';
+  const fur = '#94949a', furL = '#d6d6da', furD = '#5e5e66', ear = '#d8505a', nose = '#2a2a30', claw = '#e8323c', tooth = '#f4f4f8', glow = '#ff3a3a', br = '#7a5a3a';
   if (s === 0) {
     // hanging one-handed from a gum branch, ready to let go
     p.ln([2, 10, 62, 13], 3, br); p.e(10, 14, 3.4, 1.2, '#8ab890', 0.5); p.e(54, 16.5, 3.4, 1.2, '#5a8a6a', -0.6);
@@ -10186,7 +10191,7 @@ ART.dropbear = (p, s) => {
     p.ln([27, 50, 25, 57], 3.4, fur); p.ci(24.8, 58, 2.4, furD);
     p.ln([35, 50, 39, 55], 3.4, fur); p.ci(39.6, 56, 2.4, furD);
     // the body with a pale belly and a ghostly wisp of a tail
-    p.wisp(31, 50, 7, 1.9, '#d8d0f0');
+    p.wisp(31, 50, 7, 1.9, '#f0c0c0');
     p.e(31, 44, 8, 9, fur); p.e(31, 46, 5, 6, furL);
     // the free arm swiping, claws out
     p.ln([24, 41, 16, 44, 12, 40], 3, fur); for (const [x, y] of [[8, 36], [9.5, 35], [11.5, 35]]) p.ln([11.6, 39.6, x, y], 0.9, claw);
@@ -10197,11 +10202,11 @@ ART.dropbear = (p, s) => {
     p.e(30, 32, 2.6, 3, nose);
     p.glowEye(25.5, 28.5, 1.9, glow); p.glowEye(34.5, 28.5, 1.9, glow);
     p.ln([27.5, 36, 30, 37, 32.5, 36], 1, nose);
-    p.p([28, 36.2, 28.8, 38.2, 29.4, 36.4], claw); p.p([30.6, 36.4, 31.2, 38.2, 32, 36.2], claw);
+    p.p([28, 36.2, 28.8, 38.2, 29.4, 36.4], tooth); p.p([30.6, 36.4, 31.2, 38.2, 32, 36.2], tooth);
   } else {
     // Dreadrop: a hulking drop bear in mid-pounce, arms flung wide
     // speed lines streaming up behind it as it falls
-    for (const [x, y] of [[9, 4], [14, 1], [50, 1], [55, 4]]) p.ln([x, y, x, y + 12], 1.2, '#c8b8f0');
+    for (const [x, y] of [[9, 4], [14, 1], [50, 1], [55, 4]]) p.ln([x, y, x, y + 12], 1.2, '#f0a8a8');
     // legs tucked under for the landing, claws out
     p.ln([25, 46, 21, 53, 24, 58.5], 4.4, fur); p.e(25, 59.5, 3.6, 2, furD);
     p.ln([39, 46, 43, 53, 40, 58.5], 4.4, fur); p.e(39.5, 59.5, 3.6, 2, furD);
@@ -10219,7 +10224,7 @@ ART.dropbear = (p, s) => {
     p.glowEye(26.5, 20.5, 2.2, glow); p.glowEye(37.5, 20.5, 2.2, glow);
     p.ln([22.5, 17.4, 29, 19.4], 1.4, furD); p.ln([35, 19.4, 41.5, 17.4], 1.4, furD);
     p.p([27, 28, 37, 28, 35.5, 31.5, 28.5, 31.5], '#3a1a2a');
-    p.p([28, 28, 29, 31, 30, 28], claw); p.p([34, 28, 35, 31, 36, 28], claw);
+    p.p([28, 28, 29, 31, 30, 28], tooth); p.p([34, 28, 35, 31, 36, 28], tooth);
     p.e(10, 50, 2.6, 0.9, '#8ab890', 0.6); p.e(54, 48, 2.6, 0.9, '#5a8a6a', -0.5);
   }
 };
@@ -12292,7 +12297,7 @@ TRAINERS.kestrelC = { cls: 'Champion', name: 'Kestrel', look: 'kestrel', money: 
   team: () => { const b = rematch(); return [mv('firebrand', 58 + b), mv('opalisk', 58 + b), mv('starmaw', 59 + b), mv('megalanox', 59 + b), mv('thylaspectre', 60 + b), mv('aquilarch', 62 + b)]; },
   win: 'Kestrel: ...That\'s it. That\'s the one.' };
 TRAINERS.rival5 = { cls: 'Rival', name: 'Jarrah', look: 'rival', money: 90, items: ['super'],
-  team: () => [['grinokka', 50], ['voltglider', 50], ['cassowrath', 51], ['crocodread', 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
+  team: () => [['grinokka', 50], ['voltglider', 50], [jarrahApex(), 51], [evolvedFor(jarrahMate(), 51), 51], [evolvedFor(G.rivalStarter || 'koalip', 54), 54]],
   win: 'Jarrah: Every single time! How?!' };
 
 /* --- Council chambers ------------------------------------------------------ */
@@ -13352,20 +13357,24 @@ REACH_TOWNS.jacaranda = [128, 64];
      Ashkit > Cinderquoll                Blaze, Blaze/Brawl       a quoll with a coat of ash and live
                                                                   embers for spots (32); new ids, since
                                                                   the old cut quoll line's ids are in RETIRED
-   The sprites are in linesart.js; the wild spots are in encounters.js.
+     Scoriath                            Apex/Blaze               the Blaze Apex, added later: a giant fire python
+                                                                  of the lava tubes, one stage, rare in the wild
+   The sprites are in linesart.js (Scoriath's in apexfinals.js); the wild spots are in encounters.js.
    Loaded after city.js and before apex.js.
    ========================================================= */
 Object.assign(MOVES, {
   clubtail: { name: 'Club Tail', type: 'Apex', pow: 90, acc: 90, pp: 10, sec: { stat: 'spd', n: -1, p: 0.3 } },
   crystalbite: { name: 'Crystal Bite', type: 'Volt', pow: 75, acc: 100, pp: 15, sec: { stat: 'def', n: -1, p: 0.2 } },
   thunderegg: { name: 'Thunder Egg', type: 'Volt', pow: 100, acc: 90, pp: 10, fx: 'proj', cat: 'mag', sec: { status: 'par', p: 0.1 } },
-  spotfire: { name: 'Spot Fire', type: 'Blaze', pow: 75, acc: 100, pp: 15, fx: 'proj', cat: 'mag', sec: { status: 'brn', p: 0.3 } }
+  spotfire: { name: 'Spot Fire', type: 'Blaze', pow: 75, acc: 100, pp: 15, fx: 'proj', cat: 'mag', sec: { status: 'brn', p: 0.3 } },
+  magmacoil: { name: 'Magma Coil', type: 'Blaze', pow: 95, acc: 95, pp: 10, sec: { status: 'brn', p: 0.3 } }
 });
 Object.assign(MOVE_INFO, {
   clubtail: 'Swings a tail club studded with bony spikes. May lower Speed.',
   crystalbite: 'Bites down with teeth of glittering crystal. May lower Defence.',
   thunderegg: 'Hurls a geode that bursts open in a crack of lightning. May paralyse.',
-  spotfire: 'Shakes embers off its spots. They land around the foe and flare up like spot fires. May burn.'
+  spotfire: 'Shakes embers off its spots. They land around the foe and flare up like spot fires. May burn.',
+  magmacoil: 'Wraps the foe in coils as hot as running lava. May burn.'
 });
 
 const TURTLE_LEARN = () => L(1, 'bump', 1, 'hunker', 6, 'digclaw', 11, 'tailkick', 16, 'tremor', 21, 'moundwall', 26, 'spikeroll', 30, 'clubtail',
@@ -13402,10 +13411,14 @@ addSpecies([
     dex: 'Its coat is the soft grey of cold ash, but every spot on it is a live ember. Kits roll in the ashes after a bushfire to keep their spots glowing.' }],
   ['cinderquoll', { name: 'Cinderquoll', types: ['Blaze', 'Brawl'], base: { hp: 74, atk: 108, def: 70, spd: 104 }, art: ['ashquoll', 1],
     catch: 45, xp: 185, learn: QUOLL_LEARN().concat(L(50, 'bonecrunch')),
-    dex: 'It hunts the burnt bush by night with ash streaming off its coat like smoke. When it shakes, embers fly from its spots and flare up wherever they land.' }]
+    dex: 'It hunts the burnt bush by night with ash streaming off its coat like smoke. When it shakes, embers fly from its spots and flare up wherever they land.' }],
+  // the Blaze Apex: a giant python of the first age's volcanoes, found alone in the Lava Tubes and on Basalt Steps
+  ['scoriath', { name: 'Scoriath', types: ['Apex', 'Blaze'], base: { hp: 100, atk: 118, def: 92, spd: 72, mag: 100, wrd: 86 }, art: ['scoriath', 0],
+    catch: 20, xp: 240, learn: L(1, 'embersp', 1, 'stare', 1, 'cinderrush', 1, 'heathaze', 38, 'magmacoil', 42, 'apexstrike', 46, 'inferno', 50, 'oldblood', 56, 'deeptime'),
+    dex: 'A python as long as a road train, from the first age, when the volcanoes of the south were still awake. It sleeps coiled in the lava tubes, and the cracks between its basalt scales glow like running lava.' }]
 ]);
 // linesart.js draws every stage; these stand in until it loads
-ART.hornturtle = () => {}; ART.thunderegg = () => {}; ART.ashquoll = () => {};
+ART.hornturtle = () => {}; ART.thunderegg = () => {}; ART.ashquoll = () => {}; ART.scoriath = () => {};   // Scoriath is drawn in apexfinals.js
 
 /* ---- apex.js ---- */
 'use strict';
@@ -13418,9 +13431,11 @@ ART.hornturtle = () => {}; ART.thunderegg = () => {}; ART.ashquoll = () => {};
      Crocodread  Apex/Reef     the ancient river giant                   (was Reef/Brawl)
      Megalasaur  Apex/Venom    the goanna as long as a bus               (was Earth/Venom; id megalanox)
      Cassoraptor Apex/Bush     the rainforest's oldest hunter            (was Bush/Brawl; id cassowrath)
-     Nightgnash  Apex/Frost    the ice-age devil                         (was Brawl/Venom, then Apex/Brawl;
-                               learns Frost Nip and Icicle Drop)
+     Nightgnash  Apex/Frost    the ice-age devil                         (was Brawl/Venom, then Apex/Brawl; the whole devil
+                               line is Frost now: Tazzle Frost, Devilash Frost/Brawl, in chapter2.js)
      Aeonodon    Apex/Plain    the diprotodon                            (was Earth/Plain, then Apex/Earth; id aeonox)
+     Scoriath    Apex/Blaze    a giant fire python of the lava tubes, the Blaze Apex (roster4.js;
+                               drawn in apexfinals.js)
      Tyrandart   Apex/Sky      a griffinfly from the age of giant insects: the new third stage of
                                the Nymphlet line
      Yowraith    Apex/Spirit   the haunting giant of the first-age forests (was Brawl/Spirit,
@@ -13460,7 +13475,7 @@ const APEX_GIANTS = {
   crocodread: { types: ['Apex', 'Reef'], mag: 80, wrd: 105, learn: [[42, 'apexstrike'], [52, 'oldblood']] },
   megalanox: { types: ['Apex', 'Venom'], mag: 91, wrd: 85, learn: [[44, 'apexstrike'], [56, 'oldblood']] },
   cassowrath: { types: ['Apex', 'Bush'], mag: 97, wrd: 82, learn: [[42, 'apexstrike'], [48, 'oldblood']] },
-  nightgnash: { types: ['Apex', 'Frost'], mag: 86, wrd: 83, learn: [[1, 'frostnip'], [38, 'icicledrop'], [50, 'apexstrike'], [54, 'oldblood']] },
+  nightgnash: { types: ['Apex', 'Frost'], mag: 86, wrd: 83, learn: [[50, 'apexstrike'], [54, 'oldblood']] },
   aeonox: { types: ['Apex', 'Plain'], mag: 74, wrd: 104, learn: [[50, 'oldblood']] }
 };
 for (const [id, g] of Object.entries(APEX_GIANTS)) {
@@ -13635,7 +13650,7 @@ const ABILITY_FAM = {
   // signatures
   opalgecko: 'opalshift', boomerang: 'boomerang', esky: 'eskychill', billy: 'billyboil', minmin: 'minmin', bunyip: 'billabongdread', thylarion: 'apexfury'
 };
-const ABILITY_SP = { moonhowl: 'dreaming', bunyawl: 'billabongdread', thylarion: 'apexfury' };
+const ABILITY_SP = { moonhowl: 'dreaming', bunyawl: 'billabongdread', thylarion: 'apexfury', scoriath: 'bushfireborn' };
 const ABILITY_TYPE = {
   Plain: 'pouchsnack', Bush: 'camouflage', Blaze: 'bushfireborn', Reef: 'salthardy', Sky: 'swooper', Earth: 'burrower',
   Volt: 'stormrider', Venom: 'venomgland', Brawl: 'thickhide', Spirit: 'nighteyes', Frost: 'salthardy', Apex: 'thickhide'
@@ -13937,9 +13952,9 @@ const ENC_TABLE = {
   croccrossing: [[34, 37], ['citadclaw', 48], ['mirelong', 22], ['tidemane', 15], ['raylet', 12], ['snapling', 3, 28, 29]],
   // fire country (Lodge 7)
   route8: [[36, 39], ['beardlet', 30], ['termound', 22], ['goldig', 20, 33, 37], ['billet', 15, 33, 36], ['scorchemist', 10], ['smoulderkite', 3]],
-  'lava1,lava2': [[37, 40], ['thornmoloch', 28], ['goannox', 25], ['aurumole', 21], ['beardlet', 20], ['ochrewalk', 4], ['pyrobeard', 2, 38, 40]],
+  'lava1,lava2': [[37, 40], ['thornmoloch', 26], ['goannox', 25], ['aurumole', 21], ['beardlet', 20], ['ochrewalk', 4], ['pyrobeard', 2, 38, 40], ['scoriath', 2, 40, 40]],
   obsidianpass: [[38, 41], ['thornmoloch', 30], ['scorchemist', 24], ['cathedrite', 20], ['crackerjaw', 15], ['auralet', 13], ['lumiflare', 2]],
-  basaltsteps: [[40, 43], ['billyblaze', 25], ['cathedrite', 20], ['aurumole', 18], ['pyrobeard', 18], ['auralet', 15], ['pyroxanth', 4]],
+  basaltsteps: [[40, 43], ['billyblaze', 23], ['cathedrite', 20], ['aurumole', 18], ['pyrobeard', 18], ['auralet', 15], ['pyroxanth', 4], ['scoriath', 2, 42, 43]],
   burntcountry: [[39, 42], ['dronewood', 30], ['torchgrass', 24], ['tapestrix', 18], ['cinderquoll', 14], ['billyblaze', 14], ['pyroxanth', 2, 41, 42]],
   // the south coast (Lodge 8)
   route9: [[38, 43], ['tazzle', 27], ['dugling', 22], ['speckling', 20], ['wombastion', 15], ['relicub', 13], ['devilash', 3, 40, 43]],
@@ -14016,7 +14031,7 @@ const REGIONAL_DEX = [
   'mudnip', 'citadclaw', 'neckling', 'mirelong', 'jellbox', 'stingulus',
   'ringling', 'octavenom', 'flipup', 'tidemane', 'raylet', 'mantaurora', 'calfin', 'breachorus',
   // Ashfall Road, the Lava Tubes, Obsidian Pass and Basalt Steps
-  'beardlet', 'pyrobeard', 'termound', 'cathedrite', 'goldig', 'aurumole', 'billet', 'billyblaze', 'auralet', 'australis',
+  'beardlet', 'pyrobeard', 'termound', 'cathedrite', 'goldig', 'aurumole', 'billet', 'billyblaze', 'auralet', 'australis', 'scoriath',
   // Coastline Highway and Clifftop Way
   'dugling', 'dugaia', 'speckling', 'starmaw', 'wombit', 'wombastion', 'wombolith', 'relicub', 'aeonox',
   // the Snowy Mountains
@@ -18348,18 +18363,18 @@ ART_HD.minmin = (p, s) => {
 /* Dropcub, Dreadrop */
 ART_HD.dropbear = (p, s) => {
   hdBase(p, () => ART.dropbear(p, s));
-  const q = at64(p), fur = '#9a94b0', furL = '#d8d4e8', furD = '#6a6488', glow = '#c080ff';
+  const q = at64(p), fur = '#94949a', furL = '#d6d6da', furD = '#5e5e66', glow = '#ff4a3a';
   if (s === 0) {
     q.ln([4, 9.6, 28, 10.8], 1, '#9a7a52'); q.ln([36, 11.6, 60, 12.6], 1, '#5a3e24');
     q.tufts(20.5, 24, 5, 5, furL, -3.0, -1.6, 3, 1.6, 1); q.tufts(39.5, 24, 5, 5, furL, -1.5, -0.1, 3, 1.6, 1);
     q.tufts(30, 30, 10, 9, fur, 0.3, 1.0, 2, 1.8); q.tufts(30, 30, 10, 9, fur, 2.1, 2.8, 2, 1.8);
-    q.strands(31, 44, 8, 9, furD, -0.8, 0.9, 4, 2.4); q.strands(31, 46, 5, 6, '#b8b4d0', 1.8, 3.4, 3, 1.6);
+    q.strands(31, 44, 8, 9, furD, -0.8, 0.9, 4, 2.4); q.strands(31, 46, 5, 6, '#b8b8be', 1.8, 3.4, 3, 1.6);
     q.glow(25.5, 28.5, 1.9, glow); q.glow(34.5, 28.5, 1.9, glow); q.px(29, 30.6, '#5a5a66');
   } else {
     q.tufts(20, 15, 6, 6, furL, -3.0, -1.6, 3, 1.8, 1.1); q.tufts(44, 15, 6, 6, furL, -1.5, -0.1, 3, 1.8, 1.1);
     q.tufts(32, 22, 11, 9.5, fur, 0.2, 1.0, 3, 2); q.tufts(32, 22, 11, 9.5, fur, 2.1, 2.9, 3, 2);
     q.tufts(32, 37, 13, 13, fur, -0.6, 0.7, 4, 2.2); q.tufts(32, 37, 13, 13, fur, 2.4, 3.7, 4, 2.2);
-    q.strands(32, 37, 13, 13, furD, -0.5, 1.0, 5, 3); q.strands(32, 40, 8, 9.5, '#b8b4d0', 1.6, 3.4, 4, 2);
+    q.strands(32, 37, 13, 13, furD, -0.5, 1.0, 5, 3); q.strands(32, 40, 8, 9.5, '#b8b8be', 1.6, 3.4, 4, 2);
     q.glow(26.5, 20.5, 2.2, glow); q.glow(37.5, 20.5, 2.2, glow); q.px(31, 23, '#5a5a66');
   }
 };
@@ -22752,10 +22767,12 @@ const WK = (() => {
 /* =========================================================
    WILDBOUND — marsupart.js
    The Tassie devil and thylacine lines redrawn, at the user's request ("could look a bit better"):
-     Tazzle       perched on a mossy rock, head thrown back in a screech, ears flushed red
-     Devilash     charging low through the leaf litter, a crimson haze of venom steaming off it
-     Nightgnash   the ice-age giant on frosty ground, a great bone under its claws, ears glowing
-                  like embers as it screeches at the moon
+     Tazzle       perched on a snow-capped rock, head thrown back in a screech, ears flushed red
+     Devilash     charging low over frozen ground, a freezing mist steaming off it (Frost/Brawl)
+     Nightgnash   the ice-age giant on frosty ground, a great bone under its talons, eyes red,
+                  ears flushed red and swept back as it screeches at a blood moon, eyes narrowed under a scowling brow: jagged ice crystals burst from its
+                  spine, a frost-tipped ruff round its neck, old scars on its
+                  flank (Apex/Frost: snow on its back and round its paws, snow falling)
      Thylakit     a stripy pup in the tussocks, mid-way through a huge yawn
      Thylaspectre bounding across a storm cloud, its stripes crackling with lightning, jaws wide
    The Field Journal entries stay as they were. Aeonox (now Aeonodon) was redrawn here too, then again
@@ -22800,9 +22817,10 @@ const WK = (() => {
   const devilEar = (p, x, y, s, rot, c, inner) => { p.e(x, y, 3.6 * s, 4.4 * s, c, rot); p.e(x, y + 0.5 * s, 2 * s, 2.8 * s, inner, rot); };
 
   redrawStage('tazzle', p => {
-    const D = DV, mo = '#5f8f3c', ml = '#8abf5a', rk = '#7a7468';
-    // a mossy rock to shout from, grass round its foot
-    p.e(10, 61, 9, 1.6, '#4a7a34'); for (const x of [4, 8, 12, 16]) p.p([x - 1, 61.6, x + 0.6, 57, x + 1, 61.6], '#6aa84e');
+    const D = DV, mo = '#dce8f2', ml = '#ffffff', rk = '#7a7e88';
+    // a snow-capped rock to shout from, frosted grass and a drift round its foot, snow falling
+    p.e(10, 61, 9, 1.6, '#cfdeea'); for (const x of [4, 8, 12, 16]) p.p([x - 1, 61.6, x + 0.6, 57, x + 1, 61.6], '#9ab8b0'); for (const x of [4, 8, 12, 16]) p.r(x + 0.2, 57.2, 0.8, 1, '#ffffff');
+    for (const [x, y] of [[6, 8], [44, 6], [56, 16], [50, 30], [10, 40], [60, 42]]) { p.r(x - 1, y, 3, 1, '#e8f4ff'); p.r(x, y - 1, 1, 3, '#e8f4ff'); }
     p.b(38, 56, 21, 6.4, rk); p.e(36, 59, 16, 1.6, '#5e5a50');
     p.e(38, 51.4, 19.4, 2.6, mo); p.e(33, 50.8, 10, 1.1, ml);
     for (const x of [22, 28, 47, 54]) p.p([x - 1.2, 51.6, x, 49, x + 1.2, 51.6], ml);
@@ -22824,6 +22842,8 @@ const WK = (() => {
     // head thrown back in a screech
     devilHead(p, 21.6, 27.4, 1, 7.4, 2.2, (x, y) => p.eye(x, y, 1.8));
     cry(p, 6, 26, '#c8b8c8');
+    // breath fogging in the cold
+    puffs(p, [[4.4, 33.6, 1.4, '#c8d4e0'], [2, 31.4, 1, '#dce6ee']]);
   }, q => {
     q.eye(17.6, 24.4, 1.8, '#6a2a2a');
     q.tufts(33, 39, 9.8, 10.8, '#4e4450', -2.6, -1.2, 4, 1.6);
@@ -22832,10 +22852,11 @@ const WK = (() => {
   }, 0.95);
 
   redrawStage('devilash', p => {
-    const D = DV, hz = ['#7a1a44', '#a8285a', '#d04a7a', '#ec82a6'];
-    litter(p, 34, 59, 28);
-    for (const [x, y] of [[8, 54], [12, 56.6], [5, 57.6]]) p.ci(x, y, 1, '#8a6a48');
-    // the crimson haze of venom steaming off its shoulders and back
+    const D = DV, hz = ['#3a6a9a', '#5a9ac8', '#8ac8f0', '#d4f0ff'];
+    // frozen ground, frost spreading out where it runs
+    p.e(34, 61, 29, 2.6, '#c8d8e6'); p.e(32, 60.2, 20, 1.2, '#eef6fc');
+    for (const [x, y] of [[8, 59.6], [20, 60.4], [42, 60.6], [56, 59.8]]) p.p([x, y - 2, x + 1, y, x, y + 0.7, x - 1, y], '#a8d8f0');
+    // a freezing mist steaming off its shoulders and back
     for (const [x, y, l, a, c] of [[30, 31, 13, -1.35, hz[0]], [36.6, 30, 14, -1.1, hz[0]], [43, 31, 12, -0.85, hz[0]], [33, 27, 10, -1.4, hz[1]], [39.4, 26, 11, -1.05, hz[1]],
       [45.4, 28, 9, -0.75, hz[1]], [35.4, 21, 7, -1.25, hz[2]], [42, 21, 7, -0.95, hz[2]], [38, 16, 4.6, -1.1, hz[3]], [45, 17.6, 4, -0.8, hz[3]]]) p.wisp(x, y, l, a, c);
     // the tail, up as it charges
@@ -22857,56 +22878,83 @@ const WK = (() => {
     devilEar(p, 26.6, 24.6, 0.86, 0.9, D.fd, '#d83a4a'); devilEar(p, 23, 23.6, 0.96, 0.7, D.fu, D.rd);
     // the head low and forward, jaws wide, venom-red eye
     devilHead(p, 18, 32, 1, 7, 0, (x, y) => { p.ci(x, y, 2, D.fd); p.glowEye(x, y, 1.6, '#ff3a5a'); });
-    // haze curling off the shoulders in front of it
+    // mist curling off the shoulders in front of it
     p.wisp(29, 30.6, 5, -1.4, hz[2]); p.wisp(32.6, 29.4, 4, -1.2, hz[3]);
   }, q => {
-    q.glow(14, 29, 1.8, '#ff6a8a');
+    q.glow(14, 29, 1.8, '#ff5a4a');
     q.tufts(38, 37.6, 14.6, 9.2, '#4e4450', -2.4, -0.6, 6, 1.6);
     q.px(3.8, 28.6, '#ffd0d8');
   }, 0.94);
 
   redrawStage('nightgnash', p => {
-    const D = DV, fr = '#b8c8d8', bn = '#e8e0cc', bnd = '#b8ae98', em = '#ff6a2a', emc = '#ffc060';
+    const D = DV, fr = '#b8c8d8', bn = '#e8e0cc', bnd = '#b8ae98', snow = '#f4f8fc', snd = '#c4d4e4', ice = '#cfe8f8', rime = '#e8f4ff';
     // frosty ground, a crescent moon behind it
     p.e(33, 61, 30, 2.6, '#3e4652'); p.e(30, 60.2, 20, 1.2, '#7a8a9c');
     for (const [x, y] of [[10, 61], [40, 61.6], [54, 60.6]]) p.r(x, y, 1, 1, '#e8f4ff');
-    p.ci(55, 9, 5.2, '#f4ecc8'); p.e(53.4, 8, 1.4, 1.1, '#ddd2aa'); p.e(56.6, 11.4, 1, 0.8, '#ddd2aa');
+    for (const [x, y, rx] of [[40, 60.4, 7], [56, 60.2, 6], [8, 60.4, 5]]) { p.e(x, y, rx, 1.4, snd); p.e(x, y - 0.3, rx * 0.85, 1, snow); }
+    p.ci(55, 9, 5.2, '#e8a090'); p.e(53.4, 8, 1.4, 1.1, '#c87a6a'); p.e(56.6, 11.4, 1, 0.8, '#c87a6a');
+    // snowflakes drifting down, and ice crystals in the frozen ground
+    for (const [x, y] of [[8, 8], [14, 3], [41, 5], [47, 11], [61, 21], [5, 41], [60, 36]]) { p.r(x - 1, y, 3, 1, rime); p.r(x, y - 1, 1, 3, rime); }
+    for (const [x, y] of [[38, 60.2], [12, 59.6], [58, 59.8]]) p.p([x, y - 2.2, x + 1.1, y, x, y + 0.8, x - 1.1, y], '#a8d8f0');
     // the giant bone under its claws
     p.ln([4, 57.6, 27, 55.2], 3.4, bn); p.ln([5, 56.6, 26, 54.4], 1, '#ffffff');
     for (const [x, y] of [[3.2, 55.8], [4, 59.2], [27, 53.6], [28.2, 56.8]]) p.ci(x, y, 2.2, bn);
     p.ln([8, 58.6, 24, 56.6], 0.9, bnd);
+    p.e(13, 54.4, 5, 0.9, snow); p.e(23, 53.6, 2.6, 0.7, snow);
+    // the line of its back: a great hump over the shoulders sloping down to the rump
+    const back = x => Math.min(...[[30, 33, 11, 12.4], [40.6, 36.4, 13, 10], [50.4, 38.6, 7.4, 8.2]].map(([cx, cy, rx, ry]) => { const u = (x - cx) / rx; return u * u < 1 ? cy - ry * Math.sqrt(1 - u * u) : 99; }));
     // the tail
-    taper(p, [51, 45, 57, 47, 62.6, 46.4], 7, 3.6, D.fd);
+    taper(p, [54.6, 41.6, 59, 44.6, 62.8, 44], 7, 3.6, D.fd);
     // far legs
     p.ln([50, 46, 52, 52, 52, 58.4], 5.4, D.fd); p.e(52.4, 59, 3.6, 1.4, D.fd);
     p.ln([31, 45, 31, 51, 31, 57.6], 5, D.fd); p.e(30.4, 58.2, 3.4, 1.4, D.fd);
-    // shaggy hackles bristling along its back, frost on the tips
-    const H = [[24, 22, -2.3], [29, 18.6, -2], [34.4, 17, -1.75], [40, 17.2, -1.5], [45.4, 19.4, -1.25], [50, 23.4, -1], [53.6, 28.6, -0.7]];
-    for (const [x, y, a] of H) { const tx = x + Math.cos(a) * 6.4, ty = y + Math.sin(a) * 6.4; p.p([x - 2.4, y + 1.4, tx, ty, x + 2.4, y - 1], D.fd); }
-    for (const [x, y, a] of H) { const tx = x + Math.cos(a) * 6.4, ty = y + Math.sin(a) * 6.4; p.p([tx - Math.cos(a) * 2.4 - 0.8, ty - Math.sin(a) * 2.4, tx, ty, tx - Math.cos(a) * 2.4 + 0.8, ty - Math.sin(a) * 2.4], fr); }
-    // the huge hunched body
-    p.b(38, 36, 17, 13.6, D.fu, -0.05);
-    p.ln([24, 26.6, 32, 22.6, 42, 22, 50, 25.6, 54, 31], 1.3, D.fh);
-    // near hind leg
-    p.b(48, 44.4, 7, 8, D.fu); p.ln([48.6, 48, 50.4, 53, 49.4, 58.4], 5.6, D.fu); p.e(48.6, 59, 3.8, 1.5, D.fd);
-    claws(p, [[46.4, 59.2], [48.4, 59.6], [50.4, 59.6]]);
+    // jagged ice crystals burst out along its spine, the biggest over its shoulders
+    const shard = (x, y, a, h, w) => {
+      const dx = Math.cos(a), dy = Math.sin(a), px = -dy * w, py = dx * w, tx = x + dx * h, ty = y + dy * h;
+      p.p([x + px, y + py, tx, ty, x - px, y - py], '#7ab4dc'); p.p([x + px, y + py, tx, ty, x, y], '#d4eeff');
+      p.ln([x + px * 0.3 + dx * h * 0.2, y + py * 0.3 + dy * h * 0.2, tx - dx * 1.2, ty - dy * 1.2], 0.5, '#ffffff');
+    };
+    const H = [[23.6, -2.3, 7, 1.8], [28.4, -2, 11, 2.4], [33.8, -1.75, 14, 2.8], [39.4, -1.5, 12, 2.6], [45, -1.25, 10, 2.3], [50, -1, 8, 2], [54, -0.75, 6, 1.6]].map(([x, a, h, w]) => [x, back(x) + 1.4, a, h, w]);
+    for (const [x, y, a, h, w] of H) { shard(x + Math.cos(a + 0.5) * 2.4, y + Math.sin(a + 0.5) * 2.4, a + 0.35, h * 0.5, w * 0.6); }
+    for (const [x, y, a, h, w] of H) shard(x, y, a, h, w);
+    // the huge hunched body: shoulders, barrel and haunch, the belly tucked up between the legs
+    p.e(40.6, 36.4, 13, 10, D.fu); p.e(50.4, 38.6, 7.4, 8.2, D.fu); p.e(30, 33, 11, 12.4, D.fu);
+    p.e(38.6, 44.2, 9, 3.4, D.fu);
+    const BK = []; for (let x = 23; x <= 56; x += 3) BK.push(x, back(x) + 1.6);
+    p.ln(BK, 1.3, D.fh);
+    // rime along its back
+    const RM = []; for (let x = 24; x <= 55; x += 3) RM.push(x, back(x) + 0.5);
+    p.ln(RM, 0.8, rime);
+    // snow settled in a lumpy drift along its back and shoulders
+    for (const [x, rx, ry] of [[27.4, 3.4, 1.6], [33, 3.8, 1.7], [39, 4, 1.8], [45, 3.8, 1.6], [50.6, 3, 1.5]]) { const y = back(x) + 0.8; p.e(x, y + 0.6, rx, ry, snd); p.e(x, y, rx * 0.9, ry * 0.85, snow); }
+    // a shaggy ruff of fur round its neck and shoulders, frost on every tip
+    for (let i = 0; i < 9; i++) { const a = -1.5 + i * 0.33, c = Math.cos(a), s = Math.sin(a), b = 4.6, tp = 11.4 + (i % 2) * 2, x0 = 24.6, y0 = 26.4;
+      const bx1 = x0 + Math.cos(a - 0.22) * b, by1 = y0 + Math.sin(a - 0.22) * b, bx2 = x0 + Math.cos(a + 0.22) * b, by2 = y0 + Math.sin(a + 0.22) * b, tx = x0 + c * tp, ty = y0 + s * tp + 1.2;
+      p.p([bx1, by1, tx, ty, bx2, by2, x0, y0], '#2a222a'); p.ln([x0 + c * b, y0 + s * b, tx - c * 2.4, ty - s * 2.4 - 0.4], 0.7, '#5a5060'); p.p([tx - c * 3 - s * 1, ty - s * 3 + c * 1, tx, ty, tx - c * 3 + s * 1, ty - s * 3 - c * 1], rime); }
+    // old battle scars raked across its flank
+    for (const x of [39.4, 42.4, 45.4]) { const y = back(x) + 3.4; p.ln([x, y, x + 4.4, y + 7], 0.9, '#8a5a68'); p.ln([x + 0.6, y + 0.6, x + 4, y + 6], 0.4, '#c48a96'); }
+    // near hind leg: a rounded haunch, the leg bent at the hock
+    p.e(48.4, 43.6, 6.8, 8, D.fu, 0.2); p.ln([49.4, 48, 51.4, 52.6, 49.4, 58.4], 5.6, D.fu); p.e(48.6, 59, 3.8, 1.5, D.fd);
+    claws(p, [[46.4, 59.2], [48.4, 59.6], [50.4, 59.6]]); p.e(48.6, 57.9, 3, 0.8, rime);
     // the white crescent across its chest, bold as bone
     p.p([20.6, 31, 24.4, 29.6, 27.8, 37.6, 31.6, 44.6, 27.4, 45.8, 23, 38.6], D.wh);
     // near front leg like a tree trunk, the claws gripping the bone
     p.ln([25, 40, 22, 47.6, 19.4, 53.6], 6.4, D.fu); p.e(18.4, 54.4, 4.4, 2, D.fd);
-    for (const x of [14.6, 17, 19.4, 21.6]) p.ln([x, 54.6, x - 1.4, 56.8], 1.1, '#f0ece4');
-    // ears glowing like embers
-    p.e(25, 13.4, 3.6, 4.6, D.fd, 0.4); p.e(25, 14, 2, 2.8, em, 0.4); p.e(24.6, 14.4, 1, 1.4, emc, 0.4);
-    p.e(19.8, 12.4, 4, 5, D.fu, 0.1); p.e(19.8, 13, 2.3, 3.2, em, 0.1); p.e(19.6, 13.6, 1.1, 1.6, emc, 0.1);
+    for (const x of [14.2, 16.8, 19.4, 22]) { p.p([x - 0.4, 53.6, x + 1.2, 54.2, x - 1, 57.8, x - 2.4, 58.4], '#f0e8d4'); p.ln([x, 54.2, x - 1.6, 57.6], 0.4, '#b8ac94'); }
+    p.e(18.8, 53, 3.6, 0.9, rime); p.ln([22.4, 47, 20.6, 51.4], 0.8, rime);
+    // ears swept back, flushed red inside
+    devilEar(p, 25.6, 14.6, 1.05, 0.95, D.fd, '#b82a3a'); devilEar(p, 21, 13.6, 1.15, 0.75, D.fu, D.rd);
     // the head raised to the moon, screeching, a mouthful of great teeth
-    devilHead(p, 17.4, 23, 1.12, 10, 4.6, (x, y) => { p.ci(x, y, 2.2, D.fd); p.glowEye(x, y, 1.8, '#ffb040'); });
+    devilHead(p, 17.4, 23, 1.12, 10, 4.6, (x, y) => { p.e(x, y + 0.4, 3, 1.9, D.fd, -0.35); p.e(x, y + 0.4, 2.4, 1.05, '#ff2a2a', -0.35); p.e(x - 0.3, y + 0.5, 1.1, 0.5, '#ffc080', -0.35); });
+    // a heavy bony brow
+    p.ln([17.8, 17.4, 13.6, 18.6, 9.4, 20.8], 2.6, D.fd); p.ln([17.2, 16.4, 13.6, 17.6, 9.8, 19.6], 0.6, '#5a5060');
     cry(p, 1.6, 22, '#9aa8b8');
     // breath fogging in the cold
     puffs(p, [[1.4, 31, 1.6, '#c8d4e0'], [4, 33.6, 1.2, '#dce6ee']]);
   }, q => {
-    q.glow(13, 19.6, 2, '#ffb040');
-    q.glow(19.8, 13.4, 2.4, '#ff8a3a'); q.glow(25, 14, 2, '#ff8a3a');
-    q.tufts(38, 36, 17, 13.6, '#4e4450', -2.6, -0.4, 7, 1.8);
+    q.glow(12.9, 20.6, 1.5, '#ff3a2a');
+    for (const [x, y] of [[30.6, 9], [32, 4], [37.4, 6], [43, 10.8], [47.6, 18]]) q.px(x, y, '#ffffff');
+    q.tufts(31, 32, 10, 11, '#4e4450', -2.6, -0.4, 6, 1.8); q.tufts(44, 37, 11, 8, '#4e4450', -2.4, -0.6, 5, 1.6);
     q.px(1.8, 16.6, '#ffd0d8');
   }, 0.92);
 
@@ -22993,6 +23041,95 @@ const WK = (() => {
     for (const x of [37.6, 41, 44.4]) q.glow(x, 30.6, 1.4, '#bff0ff');
     q.tufts(36, 33.6, 14, 7.4, '#dcb880', -2.6, -0.6, 5, 1.4);
   }, 0.95);
+
+  /* ---------------- the drop bears ---------------- */
+  // rusty brown-orange fur with deep blue stripes, belly and claws, a black bandit mask over cold glowing eyes:
+  // nothing like the grey Koalip starter (or is the blue accent colour, fu the orange fur)
+  const DB = { fu: '#b0602c', fl: '#d4884c', fd: '#76381a', or: '#2e4e96', ol: '#5a7ec8', od: '#1e3466', mk: '#1e120c', ns: '#140e0e',
+    cl: '#24407e', eye: '#8ad8ff', gh: '#bfe4ff', th: '#fff6e8', br: '#7a5a3a', brl: '#9a7a52' };
+  // a hooked claw from (x, y) curving towards (dx, dy)
+  const hook = (p, x, y, dx, dy, c = DB.cl) => p.p([x - 0.7, y, x + dx * 0.6 - dy * 0.3, y + dy * 0.6 + dx * 0.3, x + dx, y + dy, x + 0.7, y], c);
+
+  redrawStage('dropcub', p => {
+    const B = DB;
+    // far below, a patch of grass; above, the gum branch it hangs from
+    p.e(32, 61, 15, 1.5, '#5e8a44'); for (const x of [20, 26, 38, 44]) p.p([x - 1, 61.4, x + 0.4, 58, x + 1, 61.4], '#7aa85a');
+    p.ln([0, 9, 64, 12.4], 3.6, B.br); p.ln([0, 8, 64, 11.4], 1, B.brl);
+    for (const [x, y, a, c] of [[8, 13.6, 0.7, '#7aa86a'], [13, 14.4, 1.1, '#5a8a5a'], [52, 15.4, -0.7, '#5a8a5a'], [57, 15.6, -1.1, '#7aa86a']]) p.e(x, y, 3.4, 1.2, c, a);
+    // both arms up, hooked over the branch
+    p.ln([24.6, 27, 20, 20, 16.6, 12.4], 3.8, B.fu); p.ln([37.4, 27, 42, 20, 45.4, 13], 3.8, B.fu);
+    for (const [x, y] of [[16.4, 11.6], [45.6, 12.2]]) { p.ci(x, y, 2.3, B.fd); for (const o of [-1.4, 0, 1.4]) hook(p, x + o, y - 1, -0.4, -2.6); }
+    // legs dangling, one kicking out
+    p.ln([27, 39, 25.4, 46.6], 3.8, B.fu); p.e(25, 47.8, 2.6, 1.7, B.fd); for (const o of [-1.2, 0.2, 1.6]) hook(p, 25 + o, 49, -0.3, 1.8);
+    p.ln([35, 39, 39.4, 45], 3.8, B.fu); p.e(40, 46, 2.6, 1.7, B.fd, -0.5); for (const o of [-0.6, 0.8, 2.2]) hook(p, 40 + o, 47.2, 0.4, 1.6);
+    // the body, a rusty orange belly
+    p.e(31, 32, 8.6, 9.6, B.fu); p.e(31, 34.4, 5.4, 6.6, B.or); p.e(30.4, 33.4, 3, 4, B.ol);
+    // big round ears with orange tufts
+    for (const [x, d] of [[22.4, -1], [39.6, 1]]) { p.e(x, 15, 4.8, 4.6, B.fu); p.e(x, 15.4, 3, 3, B.or); for (const a of [-2.3, -1.7]) { const ax = d < 0 ? a : -Math.PI - a; p.p([x + Math.cos(ax) * 3.8 - 1.1, 15 + Math.sin(ax) * 3.8, x + Math.cos(ax) * 5.6, 15 + Math.sin(ax) * 5.4, x + Math.cos(ax) * 3.8 + 1.1, 15 + Math.sin(ax) * 3.8], B.ol); } }
+    // the head: a black bandit mask over cold, glaring eyes, a big nose, a wide grin full of fangs
+    p.e(31, 28, 7, 1.8, B.fd);
+    p.e(31, 20.6, 8.6, 7.6, B.fu); p.e(31, 25.2, 5.8, 3, B.fl);
+    p.e(31, 19.4, 7.4, 2.3, B.mk);
+    p.e(27.4, 19.6, 1.9, 0.95, B.eye, 0.35); p.e(34.6, 19.6, 1.9, 0.95, B.eye, -0.35);
+    for (const x of [27.4, 34.6]) p.ln([x, 18.8, x, 20.4], 0.5, B.mk);
+    p.ln([24.4, 17, 29.6, 18.6], 1.2, B.mk); p.ln([32.4, 18.6, 37.6, 17], 1.2, B.mk);
+    p.e(31, 22.4, 1.8, 1.6, B.ns); p.ci(30.5, 21.8, 0.5, '#4a4a5c');
+    p.p([26, 24.4, 36, 24.4, 34.4, 27.4, 27.6, 27.4], '#4a0e14');
+    for (const x of [27.2, 29.6, 32.4, 34.8]) fang(p, x, 24.6, 1.8, 1, B.th); for (const x of [28.8, 33.2]) fang(p, x, 27.3, 1.2, -1, B.th);
+  }, q => {
+    const B = DB;
+    q.tufts(31, 20.6, 8.6, 7.6, B.fl, -2.6, -0.6, 4, 1.4); q.tufts(31, 32, 8.6, 9.6, B.fl, -0.2, 0.4, 2, 1.6); q.tufts(31, 32, 8.6, 9.6, B.fl, 2.7, 3.3, 2, 1.6);
+    q.strands(31, 34.4, 5.4, 6.6, B.ol, 1, 2.2, 3, 1.6);
+    q.glow(27.4, 19.6, 1.6, '#bfeaff'); q.glow(34.6, 19.6, 1.6, '#bfeaff');
+  }, 0.93);
+
+  redrawStage('dreadrop', p => {
+    // darker and gloomier than Dropcub: deep rust-brown fur, midnight-blue claws and slash marks, cold eyes. It has
+    // just let go of the gum branch overhead and is dropping on its prey, one paw still raking the bark, the other
+    // flung out to swipe, leaves and bark shaken loose around it
+    const C = { fu: '#6a3a24', fl: '#8e5636', fll: '#a8704a', fd: '#3e2014', st: '#1e2e5a', stl: '#3a5290', mo: '#3a0a10', ns: '#120a0a', sk: '#24120a' };
+    // the branch, with fresh claw scratches where it let go
+    p.ln([0, 7, 26, 3.4, 42, 0.6], 4, DB.br); p.ln([0, 5.8, 26, 2.2, 42, -0.6], 1.1, DB.brl);
+    for (const [x, y, a, c] of [[31, 5.4, 0.6, '#5a8a5a'], [37, 4.2, 1.1, '#7aa86a'], [44, 2.4, 0.3, '#5a8a5a']]) p.e(x, y, 3.2, 1.1, c, a);
+    for (const y of [3.4, 4.6]) p.ln([11.6, y + 0.4, 17, y - 0.4], 0.6, '#d8b888');
+    // leaves and bark flakes falling with it, speed streaks trailing up
+    for (const [x, y, a] of [[52, 12, 0.9], [60, 27, -0.6], [4, 40, 0.4], [58, 54, 1.2]]) p.e(x, y, 1.8, 0.8, '#7aa86a', a);
+    for (const [x, y] of [[48, 20], [16, 44], [3, 30]]) p.r(x, y, 1.2, 0.8, DB.brl);
+    for (const [x, y, l] of [[54, 2, 9], [60, 8, 11], [63, 32, 7]]) { p.ln([x, y, x, y + l], 1.1, DB.gh); p.ln([x + 0.8, y + 1, x + 0.8, y + l * 0.6], 0.5, '#e8f6ff'); }
+    // legs dangling, claws out underneath
+    for (const d of [-1, 1]) { p.e(32 + d * 8, 51, 5.4, 4.8, C.fu); p.ln([32 + d * 9, 53, 32 + d * 10, 58], 4.4, C.fu); p.e(32 + d * 10.4, 59.2, 3.4, 1.8, C.fd);
+      for (const o of [-1.6, 0, 1.6]) hook(p, 32 + d * 10.4 + o, 60.2, d * 0.3, 2.2, C.st); }
+    // one arm still reaching up to the branch, claws dragging down the bark
+    p.ln([22, 34, 10.6, 24, 7.4, 9], 5, C.fu);
+    for (const y of [17, 22]) p.ln([6.6, y, 11.4, y + 1.4], 1.1, C.st);
+    p.e(7.6, 4.6, 3.4, 2.6, C.fd); for (const o of [-1.8, 0, 1.8]) hook(p, 7.6 + o, 5.8, 0.4, 2.6, C.st);
+    // the other flung out wide to swipe, hooked claws curling down
+    p.ln([42, 34, 51, 33.4, 57.4, 40.6], 5.2, C.fu);
+    for (const x of [48, 52.6]) p.ln([x - 0.6, 31, x + 0.8, 35.6], 1.1, C.st);
+    p.e(57.8, 42.2, 3.2, 2.8, C.fd); for (const o of [-1.8, 0, 1.8]) hook(p, 57.8 + o, 44.2, 0.6, 3.4, C.st);
+    // a barrel body under hunched shoulders, a paler shaggy chest, blue slash marks on the flanks
+    p.e(32, 45, 12, 11, C.fu); p.e(32, 35, 13.4, 6, C.fu);
+    p.e(32, 46, 7, 8, C.fl); for (const [x, y] of [[29, 40], [32, 42], [35, 40], [30.4, 45], [33.6, 45], [32, 49]]) p.p([x - 1.4, y, x, y + 2.6, x + 1.4, y], C.fll);
+    for (const d of [-1, 1]) for (const y of [42, 47]) p.ln([32 + d * 11.6, y - 2, 32 + d * 9, y + 1, 32 + d * 9.6, y + 2.4], 1.4, C.st);
+    // shaggy hackles round the neck
+    for (let i = 0; i < 9; i++) { const a = Math.PI + 0.3 + i * 0.35, x = 32 + Math.cos(a) * 9.6, y = 32 + Math.sin(a) * 3.6; p.p([x - 1.6, y + 1.8, x + Math.cos(a) * 3, y + Math.sin(a) * 3.2 - 0.6, x + 1.6, y + 1.8], C.fd); }
+    // big fluffy koala ears up top, ragged at the edges
+    for (const d of [-1, 1]) { const x = 32 + d * 11.4, y = 14.6; p.e(x, y, 6.4, 5.8, C.fu); p.e(x + d * 0.6, y + 0.6, 4, 3.6, C.fll);
+      for (const a of [-2.4, -1.8, -1.2, -0.5, 0.2]) { const aa = d < 0 ? Math.PI - a : a; p.p([x + Math.cos(aa) * 5.4 - 1.1, y + Math.sin(aa) * 5.2, x + Math.cos(aa) * 8, y + Math.sin(aa) * 7.4, x + Math.cos(aa) * 5.4 + 1.1, y + Math.sin(aa) * 5.2], C.fu); } }
+    // a broad koala face, a huge nose, cold slit eyes in dark sockets, jaws wide
+    p.e(32, 23.6, 10, 8.6, C.fu); p.e(32, 29, 6.6, 3.4, C.fl);
+    for (const d of [-1, 1]) { const x = 32 + d * 5.8; p.e(x, 21.4, 3, 2, C.sk, d * -0.35); p.e(x, 21.6, 2.1, 0.9, DB.eye, d * -0.4); p.ln([x, 20.8, x, 22.4], 0.5, C.sk); }
+    p.ln([22.8, 18.6, 29.4, 21], 1.9, C.sk); p.ln([34.6, 21, 41.2, 18.6], 1.9, C.sk);
+    p.e(32, 24.6, 3, 3.4, C.ns); p.ci(31, 23.2, 0.7, '#4a3a3a');
+    p.p([27, 28, 37, 28, 35.6, 32.8, 28.4, 32.8], C.mo); p.e(32, 31.6, 2.6, 0.8, '#8a2a34');
+    for (const [x, h] of [[28.2, 2.6], [30.6, 1.5], [33.4, 1.5], [35.8, 2.6]]) fang(p, x, 28.2, h, 1, DB.th);
+    for (const x of [29.6, 32, 34.4]) fang(p, x, 32.6, 1.4, -1, DB.th);
+  }, q => {
+    const C = { fu: '#8e5636', fl: '#a8704a' };
+    q.tufts(32, 45, 12, 11, C.fl, -2.8, -0.4, 6, 1.6); q.tufts(32, 23.6, 10, 8.6, C.fl, -2.6, -0.6, 4, 1.4);
+    q.tufts(20.6, 14.6, 6.4, 5.8, C.fl, -3, -1.6, 3, 1.4); q.tufts(43.4, 14.6, 6.4, 5.8, C.fl, -1.6, -0.2, 3, 1.4);
+    q.glow(26.2, 21.6, 1.5, '#bfeaff'); q.glow(37.8, 21.6, 1.5, '#bfeaff');
+  }, 0.96);
 })();
 
 /* ---- apexfinals.js ---- */
@@ -23007,8 +23144,13 @@ const WK = (() => {
                                forward, wing quills flared, the horn casque swept back like a helm
      Megalasaur  (megalanox)   the giant goanna reared up on its tail, jaws wide, throat puffed,
                                claws out, violet venom dripping from its teeth
-     Aeonodon    (aeonox)      the diprotodon head-down like a charging rhino, amber shards
-                               erupting along its spine, amber light in the cracked ground
+     Aeonodon    (aeonox)      the diprotodon standing tall (as tall as a person at the shoulder), a true
+                               diprotodon face, amber shards along its spine, a wagtail riding on its back
+   Crocodread (crocodread), added later: low on all fours at the river's edge with a barramundi in its
+                               jaws, so it no longer looks like Megalasaur rearing up
+   And the Blaze Apex, added later (its data is in roster4.js):
+     Scoriath    (scoriath)    a giant fire python coiled on black basalt, lava glowing in the cracks
+                               between its plates, obsidian spikes down its back, fire in its throat
    Loaded after marsupart.js (uses redrawStage from finals.js and the WK kit).
    ========================================================= */
 (() => {
@@ -23138,59 +23280,286 @@ const WK = (() => {
     for (const [x, y] of [[9, 25], [13.6, 22.8]]) q.px(x - 0.4, y - 0.6, '#f4dcff');
   }, 0.95, 'A goanna as long as a bus, from the age of giant beasts. When it rears up on its tail and hisses, violet venom drips from its jaws and even crocodiles back away.');
 
+  /* ---------------- Crocodread ----------------
+     It used to rear up like Megalasaur, so the two giants looked too alike: now it lies low on all fours at
+     the river's edge, a big barramundi crosswise in its jaws, the bony scutes standing up along its back */
+  redrawStage('crocodread', p => {
+    // seen three-quarter on, so it has room to be long: the huge head right up close at the lower left, the body
+    // running away up the bank to the right, the tail curling back across the top. It is thrashing a barramundi
+    // in its jaws, spray flying, legs braced wide, glaring at whoever's watching
+    const hide = '#4e5e3c', hl = '#62724a', dk = '#2c3824', pl = '#3a4a2e', bone = '#e4dcc0', bl = '#c8c09a', bld = '#a8a07a', th = '#f8f8f0', scar = '#a8a080',
+      mud = '#5a4a32', mul = '#7a6446', wa = '#3a7a8a', wl = '#8ad0d8', fs = '#c8d2da', fsd = '#7a8a9a', fsl = '#eef4f8';
+    const spike = (x, y, a, l, w, c) => p.p([x + Math.sin(a) * w, y - Math.cos(a) * w, x + Math.cos(a) * l, y + Math.sin(a) * l, x - Math.sin(a) * w, y + Math.cos(a) * w], c);
+    // the muddy bank running back into the distance, water at the front
+    p.e(36, 50, 32, 7.4, mud, -0.42); p.e(38, 48.6, 24, 4, mul, -0.42);
+    p.e(6, 61, 9, 3, wa); p.ln([1, 60.6, 6, 59.8, 12, 60.6], 0.7, wl);
+    p.e(38, 47, 18, 3.6, '#3e3222', -0.5);
+    // the tail, running back and curling over at the top, banded, a crest of small scutes
+    const tail = [48, 28.6, 55, 23, 60, 16, 61, 9, 57, 4.4, 52, 4];
+    taper(p, tail, 12, 2, hide); rings(p, tail, 12, 2, 7, pl, 0.12, 0.92, 1.5);
+    for (const [x, y, a] of [[58.4, 20, -0.5], [61.6, 12.6, -0.1], [60.2, 5.4, -1.2], [55.6, 2.6, -1.8]]) spike(x, y, a, 3, 1, bone);
+    // the far legs, smaller with distance
+    taper(p, [54, 30, 58, 35, 57, 39.6], 5.6, 4, pl); p.e(57, 40.2, 2.8, 1, dk);
+    taper(p, [38, 43, 41, 48, 40, 52], 6.4, 4.6, pl); p.e(40, 52.6, 3.2, 1.1, dk);
+    // the long, heavy body, two rows of bone scutes down the back, scute bands, a pale belly edge, old scars
+    const crest = [[29.8, 28.8], [35.3, 26.4], [41, 24.4], [46.6, 22.3]];
+    for (const [x, y] of crest) spike(x + 1.6, y - 0.6, -2.1, 4.4, 1.4, bl);
+    taper(p, [25, 42.6, 32, 38.8, 40, 33.6, 50, 27.4], 19, 13, hide);
+    p.ln([32, 50, 42.6, 42.2], 2, bl); p.ln([32.4, 48.6, 42.4, 41], 0.7, bld);
+    for (const [x, y, w] of [[26, 42.3, 10.6], [32, 38.7, 9.6], [38, 34.9, 8.6], [44, 31.1, 7.5], [49, 28, 6.7]]) {
+      p.ln([x - 0.527 * w * 0.9, y - 0.85 * w * 0.9, x + 0.527 * w * 0.7, y + 0.85 * w * 0.7], 1.6, pl);
+      p.e(x + 1.6, y - 2.6, 1.8, 1.2, pl, -0.5); p.e(x + 3.4, y + 1.6, 1.6, 1.1, pl, -0.5);
+    }
+    for (const [x, y] of crest) spike(x, y, -2.12, 5.4, 1.7, bone);
+    p.ln([33, 33, 37, 38], 1, scar); p.ln([36.4, 31.6, 39.8, 36], 1, scar); p.ln([44, 27, 46.6, 31], 1, scar);
+    // long hooked talons
+    const talon = (x, y, s = 1) => p.p([x - 0.6 * s, y - 0.4, x + 1 * s, y + 0.2, x + 0.2 * s, y + 1.4 * s, x - 2.4 * s, y + 2.8 * s, x - 0.9 * s, y + 0.8 * s], bone);
+    // the near hind leg: a heavy muscled thigh, the shin braced, talons raking the mud
+    p.e(47, 35.4, 6.6, 5.4, hide, -0.5); p.ln([43.4, 33, 48, 31.6, 51.6, 34], 1, hl);
+    taper(p, [49, 37, 54, 41, 52, 46.6], 8, 5.4, hide); p.ln([50.6, 37.6, 53.4, 40.8], 1, hl);
+    for (const [x, y] of [[51.6, 39.6], [53, 42.6]]) p.ln([x - 2, y + 0.6, x + 2, y - 0.6], 0.8, pl);
+    p.e(51, 47.2, 4.6, 1.4, dk); for (const x of [47.6, 49.6, 51.6, 53.4]) talon(x, 47.4, 0.9);
+    // the neck, thick as a tree trunk
+    p.e(31, 40.4, 7, 6.4, hide);
+    // the near front leg: a bulging shoulder, the elbow thrust out, a scaled forearm, talons dug into the mud
+    p.e(31, 45, 5, 4, hide, -0.6); p.ln([27.6, 43.6, 31, 42, 34.6, 43.4], 1, hl);
+    p.ln([29.4, 47, 24.4, 50.6, 25.4, 57.8], 1.2, dk);
+    taper(p, [30, 46, 24, 50.4, 24.6, 57.8], 8.4, 5.2, hide); p.ln([28.6, 46.6, 24.6, 50, 24.6, 55], 1.1, hl);
+    for (const y of [51.6, 54.4]) p.ln([22.4, y + 0.4, 27, y - 0.4], 0.8, pl);
+    p.e(23.6, 58.8, 4.8, 1.6, dk); for (const x of [19.4, 21.6, 23.8, 26]) talon(x, 59, 1.1);
+    // the head and its catch are drawn 80% as tall (95% as long) about the neck, so the face isn't too big for the
+    // body but the snout stays long and broad, not froggy
+    p.g.save(); p.g.translate(34 * 0.05, 40 * 0.2); p.g.scale(0.95, 0.8);
+    // the inside of its mouth, jaws parted just enough to bite down on the fish
+    p.p([2.8, 43, 33, 42.4, 33, 46.6, 3, 45.6], '#4a1418');
+    // the barramundi, held crosswise behind the snout: its tail whipping up, its head hanging below, spray flying
+    taper(p, [14.4, 41, 13, 32, 15, 25, 19, 20], 10, 3, fs); p.ln([18.6, 39, 17.6, 31, 19.4, 25.4, 22.4, 21.6], 1.3, fsd); p.ln([10.6, 36, 10.4, 30], 0.9, fsl);
+    p.p([19.6, 21, 17, 14.6, 20.4, 17.6, 24.4, 14.6, 22.6, 21.4], fsd); p.p([19.4, 31, 23.6, 28, 20.4, 25.4], fsd);
+    taper(p, [14.2, 40, 13.8, 48], 10, 10, fs); p.ln([18.6, 40, 18.4, 48], 1.2, fsd);
+    taper(p, [13.8, 47, 13, 52, 10.4, 57], 10, 7, fs); p.ln([17.6, 48, 16.6, 53, 14, 57.4], 1.2, fsd); p.ln([9.4, 48.4, 9, 53], 0.9, fsl);
+    p.p([7, 58, 10, 60.4, 12.6, 58.6], '#5a2a2a'); p.ci(11.4, 54.6, 1.1, '#1a1a20'); p.ci(11.2, 54.4, 0.45, '#ffffff');
+    p.ln(arc(15, 24, 10, 9, -2.7, -1.3, 8), 0.8, wl); p.ln(arc(25, 20, 6, 5, -2.2, -0.6, 6), 0.7, wl); p.ln(arc(12, 54, 8, 6, 2, 3.1, 7), 0.8, wl);
+    for (const [x, y, r] of [[4, 18, 0.9], [9, 12, 0.7], [27, 12, 0.8], [31, 18, 0.6], [22, 8, 0.6], [3, 28, 0.6], [3, 50, 0.7]]) p.ci(x, y, r, wl);
+    // the massive head in front of it, the teeth sinking into the fish, a bone horn over a furious glaring eye
+    p.p([34, 33, 25, 29.4, 16, 32, 8, 34.4, 3, 36.2, 0.6, 38.4, 0.2, 42, 2.4, 43, 14, 42.6, 34, 42.4], hide);
+    p.ln([3, 37.6, 9, 35.4, 16, 33.2], 1, hl);
+    p.e(25, 31.4, 4.8, 3.6, hide); p.e(3, 36.2, 2.6, 1.8, hide); p.ci(2.4, 35.8, 0.7, dk);
+    p.p([21.4, 30.2, 27, 23.6, 28.6, 30.4], bone); p.ln([23.4, 29, 26, 25.6], 0.6, bl);
+    p.p([34, 46.6, 14, 46.2, 3, 45.8, 1.4, 47.6, 5, 49.8, 18, 51, 34, 51.6], hide); p.ln([4, 49.4, 18, 50.8, 30, 51.4], 0.8, dk);
+    for (const x of [3.6, 6.2, 8.8, 11.4, 14, 16.6, 19.2, 21.6, 24]) fang(p, x, 42.6, x < 5 || x > 23 ? 1.8 : 2.6, 1, th);
+    for (const x of [5, 7.6, 10.2, 12.8, 15.4, 18, 20.4, 22.8]) fang(p, x, 46.2, 2.3, -1, th);    p.ln([8, 37.6, 13, 40.4], 1, scar); p.ln([11, 35.6, 15, 38.4], 0.8, scar);
+    p.e(25, 32, 2.8, 1.6, '#ffb020', -0.2); p.r(24.6, 30.6, 0.7, 2.8, '#1a1410');
+    p.ln([20.4, 31.6, 25, 29.8, 29.8, 28.8], 1.8, dk);
+    p.g.restore();
+  }, q => {
+    q.glow(25.4, 33.6, 1.9, '#ffc040');
+    q.scales(36, 32, 9, 6, 28, '#6a7a50', '#232c1a'); q.scales(26, 41, 6, 5, 14, '#6a7a50', '#232c1a');
+    q.scales(16.9, 38.4, 8.6, 1.9, 10, '#6a7a50', '#232c1a'); q.scales(58, 14, 2.4, 6, 8, '#5a6a44', '#232c1a');
+    for (const [x, y] of [[11.6, 34.4], [10.4, 48]]) q.px(x, y, '#ffffff');  }, 0.96, 'An ancient giant of the river\'s edge. It drags whole barramundi out of the water in one snap, and glares down anything that comes near while it eats. Rivers are said to change course to make way for it.');
+
+  /* ---------------- Relicub ----------------
+     A baby diprotodon, not a wombat: a little shoulder hump, longer legs, the big dark nose and the two forward
+     teeth of the giant it grows into, and a crust of fossil stone on its back with the first amber budding through */
+  redrawStage('relicub', p => {
+    const fu = '#86603e', fd = '#5a3e26', fdd = '#3a2614', fl = '#a87e54', st = '#9a8c78', stl = '#bcae98', std = '#6a5c4a',
+      am = '#f0a030', aml = '#ffd870', amd = '#b86a18', tk = '#f4ecd8', cl = '#e8dcc0';
+    // a stony patch of ground
+    p.e(34, 60.6, 24, 2.4, '#7a6a58'); p.e(34, 60, 16, 1.1, '#9a8a74');
+    for (const [x, y, r] of [[12, 60.8, 1.4], [56, 60.4, 1.2], [50, 61.4, 0.8]]) p.e(x, y, r, r * 0.7, st);
+    // far legs and a stubby tail tuft
+    taper(p, [32, 46, 32.4, 53, 31.4, 58], 6, 4.4, fd); p.e(30.6, 58.8, 3.4, 1.2, fdd);
+    taper(p, [47, 45, 50, 52, 48.6, 58], 6.4, 4.4, fd); p.e(48.2, 58.8, 3.4, 1.2, fdd);
+    taper(p, [51, 40, 54, 43, 55, 47], 3, 1.4, fd);
+    // the body: a little hump over the shoulders, a round belly, fluffy fur underneath
+    p.e(39, 43, 13, 9, fu); p.e(34, 38.6, 9, 7, fu);
+    fringe(p, [29, 49.6, 33, 51, 37, 51.6, 41, 51.4, 45, 50.6, 49, 49], 2, fd);
+    // a crust of fossil stone plates on its back, cracked, with amber crystals budding through
+    for (const [x, y, rx, ry, a] of [[31, 32.4, 4.2, 2.6, -0.4], [37, 31.2, 4.6, 2.6, 0], [43, 33, 4.2, 2.6, 0.35], [47.4, 36.6, 3.2, 2.2, 0.7]]) { p.e(x, y + 0.6, rx, ry, std, a); p.e(x, y, rx - 0.4, ry - 0.5, st, a); p.e(x - 0.8, y - 0.6, rx * 0.5, ry * 0.4, stl, a); }
+    p.ln([34, 31, 34.6, 33.4], 0.6, std); p.ln([40, 30.4, 40.4, 33], 0.6, std); p.ln([45.4, 33.6, 45, 35.6], 0.6, std);
+    for (const [x, y, h] of [[34.2, 31, 3.6], [40.2, 30.2, 4.6], [45.2, 33, 3]]) { p.p([x - 1.2, y + 0.6, x - 0.2, y - h, x + 1.2, y + 0.6], amd); p.p([x - 0.6, y + 0.4, x - 0.1, y - h * 0.85, x + 0.5, y + 0.4], am); }
+    // amber veins glowing faintly on its flank
+    for (const L of [[38, 38, 39.4, 42, 38.4, 46], [44, 39, 45, 43, 44, 46.4]]) { p.ln(L, 1.2, amd); p.ln(L, 0.5, aml); }
+    // near hind leg with a little hock, near front leg, broad pigeon-toed feet
+    p.e(46, 44, 5, 5.4, fu); taper(p, [46, 46, 49.4, 51.6, 47, 57.6], 6.4, 4.6, fu); p.e(46.6, 58.6, 4.2, 1.4, fd);
+    for (const x of [43.4, 45.2]) p.ln([x + 0.8, 58.8, x - 0.4, 60], 0.9, cl);
+    taper(p, [30, 42, 28.6, 50, 26, 57.4], 7.4, 4.8, fu); p.ln([31.4, 44, 29.6, 52], 0.8, fl); p.e(24.6, 58.4, 4.4, 1.5, fd);
+    for (const x of [21, 22.8, 24.6]) p.ln([x + 0.8, 58.6, x - 0.6, 60], 0.9, cl);
+    // the head carried low and forward like its giant parent: little round ears, a big dark nose, two forward teeth
+    p.e(25.6, 39.6, 5.4, 5.6, fu);
+    p.p([28, 34, 22, 34.4, 17, 36.4, 13.4, 39.6, 12, 44, 13.4, 48, 17, 49, 22, 47.6, 28, 44], fu);
+    p.ln([14, 38.6, 18, 35.8, 24, 34.6], 1, fl); p.ln([15.6, 47.6, 20, 47.8, 25, 45.6], 1, fd);
+    p.e(23.6, 33.6, 2.2, 2, fd); p.e(23.2, 33.9, 1.1, 1, '#c09878'); p.e(19.6, 34.6, 1.8, 1.6, fd);
+    p.e(13.4, 43.4, 3.4, 3.4, '#2a2224'); p.e(12.6, 41.8, 1.6, 1, '#4e4448'); p.e(11.4, 44.6, 0.7, 1, '#0a0808', 0.3); p.e(14.2, 45.4, 0.7, 0.9, '#0a0808');
+    p.e(14.8, 47.6, 2.6, 1.2, '#a88660'); p.ln([12.6, 47, 17, 47.6], 0.6, fdd);
+    p.p([15, 48.2, 11, 47.8, 10.8, 48.8, 11.4, 49.4, 15, 49.6], tk);
+    // a small bright eye with an amber glint of the first age
+    p.e(19.6, 40, 1.6, 1.4, fdd); p.ci(19.6, 40, 1, '#ffb040'); p.ci(19.3, 39.7, 0.4, '#fff4d0');
+    p.ln([17.4, 38.4, 19.6, 37.6, 21.8, 38], 0.9, fdd);
+  }, q => {
+    q.strands(39, 43, 13, 9, '#a87e54', -2.9, -0.3, 8, 2.4);
+    q.glow(40.2, 27, 1.2, '#ffe080'); q.glow(34.2, 28.4, 1, '#ffe080'); q.glow(45.2, 30.6, 0.9, '#ffe080');
+    q.glow(19.6, 40, 1, '#ffc060');
+    q.px(12.4, 41.6, '#8a7e84');
+  }, 0.9, 'A young giant of the first age, and no wombat, whatever the rangers say. A crust of fossil stone grows on its back, and the first nubs of amber are already budding through the cracks.');
+
   /* ---------------- Aeonodon ---------------- */
   redrawStage('aeonox', p => {
-    const fu = '#6e5034', fd = '#4a3420', fdd = '#30200f', fl = '#957050', am = '#f0a030', aml = '#ffd870', amd = '#b86a18',
-      ea = '#9a6a42', ead = '#6a4528', nz = '#1e1610', tk = '#f4ecd8', tkd = '#c8bca0', du = '#c8a070', dul = '#e2c898', cl = '#e8dcc0';
-    // cracked red earth with amber light welling up through the cracks under its front feet
-    p.e(32, 61, 31, 2.8, ead); p.e(32, 60.2, 23, 1.3, ea);
-    for (const L of [[20, 60.6, 12, 62.8], [20, 60.6, 9, 60.2], [22, 61, 29, 63.4], [32, 60.8, 38, 62.6]]) { p.ln(L, 1.6, amd); p.ln(L, 0.6, aml); }
-    // dust kicked up behind as it digs in
-    puffs(p, [[61, 55.6, 2.8, du], [57.4, 52.6, 2, dul], [62.6, 50.4, 1.5, dul], [52, 57.6, 1.6, du]]);
-    // far legs
-    taper(p, [32, 42, 31, 51, 30, 58.6], 9, 6.6, fd); p.e(29, 59.4, 5.2, 1.6, fdd);
-    taper(p, [44, 42, 49, 51, 53, 58.2], 9, 6.4, fd); p.e(54.4, 59, 4.8, 1.6, fdd);
-    // the body: a huge hump over the shoulders, sloping away to the haunches
-    p.b(46, 33, 14.6, 12, fu);
-    p.b(31, 30, 17, 15, fu);
-    // the head and neck in one heavy wedge, lowered to charge, nose almost to the ground
-    p.p([30, 22, 22, 26, 14, 31, 6, 37, 2, 42, 1.4, 46.6, 4, 50.6, 9, 52.6, 16, 52, 24, 48, 31, 42], fu);
-    p.p([4, 50.6, 9, 52.6, 16, 52, 24, 48, 31, 42, 26, 47.4, 17, 50, 9, 50.6], fd);
-    p.e(38, 43.4, 17, 4.2, fd);
-    fringe(p, [24, 46, 28, 44.4, 32, 44, 36, 44.4, 40, 44.2, 44, 43.6, 48, 42.6, 52, 41], 3.6, fd);
-    p.ln([2.6, 41.4, 7, 36.4, 14, 31, 22, 26.6, 30, 22.4, 38, 15.6, 46, 19, 54, 23.4], 1.3, fl);
-    // amber shards erupting along its spine, glowing
-    for (const [x, y, h, w, l] of [[23, 23.6, 5, 2, -1.6], [28.4, 18.6, 8, 2.8, -1], [34, 16, 10, 3.2, 0], [40, 16.4, 9, 3, 1], [45.6, 18.6, 8, 2.8, 1.6], [50.8, 21.6, 6.4, 2.4, 2], [55.6, 25, 4.6, 2, 2.2]]) {
+    // a real diprotodon, after the classic restoration: head carried low and forward, a big dark bulbous nose, small
+    // eyes and little round ears, a high shoulder hump sloping down to the rump and a short tufted tail, shaggy
+    // brown fur, long pillar legs and broad pigeon-toed feet. As tall at the shoulder as a grown person. The amber
+    // of the first age has grown out along its spine; a wagtail rides on its rump and a saltbush shows the size of it
+    const fu = '#7a5434', fd = '#523620', fdd = '#33210f', fl = '#a07448', fs = '#5c4129', am = '#f0a030', aml = '#ffd870', amd = '#b86a18',
+      ea = '#9a6a42', ead = '#6a4528', tk = '#f4ecd8', tkd = '#c8bca0', du = '#c8a070', dul = '#e2c898', cl = '#e8dcc0';
+    // cracked red earth with amber light in the cracks, a few pebbles, a saltbush
+    p.e(33, 60.8, 31, 2.6, ead); p.e(33, 60.1, 23, 1.2, ea);
+    for (const L of [[24, 60.6, 16, 62.8], [28, 61, 35, 63.4], [42, 60.8, 47, 62.6]]) { p.ln(L, 1.6, amd); p.ln(L, 0.6, aml); }
+    for (const [x, y] of [[11, 61.4], [38, 62], [62, 60.6]]) p.e(x, y, 0.9, 0.6, '#b08a62');
+    puffs(p, [[2.4, 58.4, 1.8, '#7a8a6a'], [4.8, 57.8, 2, '#9aaa88']]);
+    // dust kicked up behind as it paws the ground
+    puffs(p, [[59, 56.6, 2, du], [61.8, 53.6, 1.6, dul], [62.8, 58, 1.4, du], [58.6, 51.6, 1.1, dul]]);
+    // the far legs, in shadow
+    taper(p, [31, 34, 31.6, 45, 29.6, 52, 29.8, 57.6], 8.4, 5, fd); p.e(29, 58.8, 4.8, 1.5, fdd);
+    for (const x of [25.4, 27.4]) p.ln([x + 1, 58.8, x - 0.6, 60], 1, cl);
+    taper(p, [54, 30, 59.4, 43, 56.6, 51, 56.6, 57.4], 9, 5, fd); p.e(55.8, 58.6, 4.8, 1.5, fdd);
+    // the short tufted tail
+    taper(p, [57, 23, 60.6, 27, 62, 34], 3.8, 1.6, fd); p.p([61, 32, 63, 38, 62.6, 33, 63.6, 36], fd);
+    // the body: a high hump over the shoulders sloping down to the rump, a heavy belly, shaggy fur all over
+    p.e(39, 27, 20, 13, fu); p.e(32, 21, 14, 10.4, fu); p.e(38, 35, 16, 7.6, fu);
+    p.e(38, 39.6, 13, 3.2, fs);
+    fringe(p, [24, 38.6, 28, 40.6, 32, 41.8, 36, 42.4, 40, 42.4, 44, 41.8, 48, 40.6, 52, 38.4], 3, fd);
+    p.ln([19, 24, 26, 17, 34, 13.6, 44, 14.2, 52, 17.4, 58, 22.6], 1.2, fl);
+    // the fur along its neck bristling up
+    for (const [x, y] of [[19.4, 23.4], [21.8, 21], [24.2, 19], [26.4, 17.4]]) p.p([x - 1.3, y + 1, x - 0.8, y - 2.8, x + 1.3, y + 0.6], fd);
+    for (const [x, y] of [[26, 24], [31, 21], [36, 20], [41, 20.4], [46, 22], [51, 24], [29, 30], [34, 28], [39, 27], [44, 28], [49, 30], [54, 29], [33, 35], [38, 34], [43, 35]]) p.ln([x, y, x + 1.2, y + 3.2], 0.7, fd);
+    // amber crystals grown out along its spine, glowing, and amber light in cracks in its hide
+    for (const [x, y, h, w, l] of [[27, 17.6, 6, 2.2, -1.4], [32.4, 14.8, 9, 3, -0.6], [38.2, 14, 10, 3.2, 0.3], [44, 14.8, 8.4, 3, 1.1], [49.4, 17, 6.4, 2.6, 1.7], [54, 20.2, 4.4, 2, 2]]) {
       p.p([x - w, y + 1, x - w * 0.3 + l * 0.5, y - h * 0.6, x + l, y - h, x + w * 0.8, y - h * 0.3, x + w, y + 1], amd);
       p.p([x - w * 0.5, y + 0.6, x + l * 0.8, y - h * 0.9, x + w * 0.4, y - h * 0.3, x + w * 0.4, y + 0.6], am);
       p.ln([x - w * 0.3, y - 0.4, x + l * 0.7, y - h * 0.8], 0.8, aml);
     }
-    // amber light shining through cracks in its hide
-    for (const L of [[30, 26, 31.6, 31, 30, 36], [40, 24, 41, 29, 39.6, 34], [49, 27, 50.4, 32, 49.6, 36]]) { p.ln(L, 1.4, amd); p.ln(L, 0.7, aml); }
-    // near legs: the front one braced forward, the hind one driving back
-    taper(p, [50, 38, 55, 48, 59, 57.6], 10, 7, fu); p.e(60, 58.8, 5, 1.7, fd);
-    for (const x of [56.4, 59, 61.6]) p.ln([x, 59.4, x - 1.4, 61], 1.1, cl);
-    taper(p, [28, 40, 23.4, 50, 20.6, 58.4], 10.6, 7.6, fu); p.ln([27, 44, 24, 52], 1, fl);
-    p.e(19.4, 59.2, 5.8, 1.9, fd); for (const x of [15, 17.6, 20.2]) p.ln([x, 59.6, x - 1.6, 61.4], 1.2, cl);
-    // a small round ear, a heavy brow, a broad wet nose
-    p.e(25, 25.6, 2.6, 2.4, fdd); p.e(24.6, 25.8, 1.3, 1.2, '#a07a60');
-    p.ln([8, 36, 13, 33, 19, 32.4], 2.2, fl);
-    p.b(3.6, 45, 3.4, 3.6, nz); p.e(1.8, 44.6, 0.9, 1.4, '#000000'); p.r(2.6, 42.6, 1, 1, '#7a6a5a');
-    p.ln([5.6, 49.6, 14, 50.4], 1, fdd);
-    // the two great front teeth it is named for, jutting forward from the lower jaw
-    p.p([4.6, 50.4, 9.4, 50.8, 6.2, 56, 2.2, 55.2], tk); p.ln([7.4, 51, 5, 55.4], 0.8, tkd);
-    // breath snorting from its nose
-    puffs(p, [[0.8, 51, 1.3, dul], [0.6, 39.6, 1.1, dul]]);
-    // a small eye glowing with the first age, under the scowling brow
-    p.ci(13.4, 36.6, 2.1, nz); p.glowEye(13.4, 36.6, 1.7, '#ffb040');
-    p.ln([9, 35.2, 17.6, 32.8], 1.6, fdd);
+    for (const L of [[37, 21, 38.4, 25.6, 37, 30], [46, 22, 47, 26.6, 45.8, 31]]) { p.ln(L, 1.4, amd); p.ln(L, 0.7, aml); }
+    // a wagtail riding on its rump, tail flicked up
+    p.e(55.4, 18.4, 1.9, 1.2, '#1a1a1e', 0.2); p.e(55.8, 19, 1.2, 0.6, '#f4f4f0'); p.ci(53.6, 17.4, 0.95, '#1a1a1e');
+    p.ln([57.2, 18, 59.4, 15.4], 0.9, '#1a1a1e'); p.ln([55.4, 19.4, 55.4, 20.4], 0.4, '#1a1a1e'); p.r(53.2, 16.6, 0.6, 0.4, '#f4f4f0');
+    // the near hind leg: a big shaggy thigh, the leg bent at the hock, a broad flat foot
+    p.e(49, 31, 8, 9, fu);
+    taper(p, [49, 35, 55.4, 44.6, 52, 51.6, 51.2, 57.6], 10, 5.8, fu); p.ln([52, 37, 55, 44, 52.4, 50], 1, fl);
+    fringe(p, [55.6, 36, 57.6, 40.6, 57.4, 45], 2.2, fd);
+    p.e(50.4, 58.8, 6.2, 1.8, fd); for (const x of [45.6, 48, 50.4]) p.ln([x + 1, 59, x - 0.6, 60.6], 1.1, cl);
+    // the near front leg, a long shaggy pillar, the broad foot turned in, heavy claws
+    taper(p, [25, 29, 23, 41, 18, 50.6, 16.4, 57.4], 12.4, 6.2, fu); p.ln([27.4, 32, 25.4, 41, 20.4, 50.2], 1, fl);
+    fringe(p, [29.4, 36, 28.4, 40, 26.4, 43.6, 24, 46.6], 2.4, fd);
+    p.e(15.6, 58.8, 6.6, 2, fd); for (const x of [10, 12.4, 14.8]) p.ln([x + 1, 59.2, x - 1, 61], 1.2, cl);
+    // a thick shaggy neck carrying the head up and forward, shaggy at the throat
+    taper(p, [31, 28, 26, 25.4, 20.6, 23.4], 14, 12, fu); p.ln([22, 18.6, 27, 19.6, 31, 21.6], 1, fl);
+    fringe(p, [18, 29.4, 21, 31.6, 24, 33.4, 27, 34.6, 30, 35.4], 2.6, fd);
+    // the head held up on it, tipped down just a little to charge: ears pinned back, a furious little eye, bellowing
+    p.g.save(); p.g.translate(-4, -5); p.g.translate(23, 28); p.g.rotate(-0.06); p.g.scale(0.88, 0.88); p.g.translate(-23, -28);
+    p.e(23, 28, 7, 7.6, fu);
+    p.p([27, 21, 19, 21.4, 13, 23.6, 8.4, 27.4, 5, 31, 3.6, 38, 5, 42.6, 9, 44, 15, 43, 22, 38.4, 27.4, 33], fu);
+    p.ln([9, 43.6, 15, 42.6, 21.6, 38.4], 1.2, fd); p.ln([10, 34.4, 15, 33.4, 20.6, 34.4], 1, fd);
+    p.ln([25.6, 23, 27, 29, 25.4, 35, 21, 40.4], 1.3, fd);
+    p.ln([9, 27, 13, 23.8, 19, 21.8, 26, 21], 1.1, fl);
+    p.e(19, 21.8, 2.6, 1.3, fd, 0.4); p.e(23.4, 20.8, 3.2, 1.5, fd, 0.45); p.e(23, 21, 1.6, 0.7, '#b08868', 0.45);
+    // the big dark bulbous nose, wrinkled above, nostrils wide
+    for (const x of [8.4, 10.4]) p.ln([x, 28.6, x - 1.2, 31.6], 0.7, fd);
+
+    // bellowing: thick leathery lips like the museum model, the mouth open between them, the big upper incisors showing
+    const lth = '#4a3e3c', lthl = '#6e605c', lthd = '#241c1c';
+    p.p([14, 43.6, 22, 38.6, 24.4, 42, 18.6, 48, 13, 49.8], fu);
+    p.p([2.4, 39.6, 9, 40, 14, 40.4, 15.8, 42, 12, 43.2, 6, 43.4, 2.6, 42.8, 1.4, 41.2], lth); p.ln([3, 40.6, 8.6, 41], 0.6, lthl);
+    p.p([3.4, 43, 12, 43.2, 16, 42.2, 14.8, 46.6, 8, 47.6, 4, 46.4], '#2a0e0e'); p.e(9, 45.8, 2.8, 0.9, '#8a3a3a');
+    p.p([4.2, 42.8, 7, 42.8, 6.6, 45.4, 4.6, 45.2], tk); p.ln([5.6, 43, 5.6, 45.2], 0.4, tkd); p.p([7.4, 43, 9.6, 43, 9.2, 44.8, 7.6, 44.6], tk);
+    p.p([3.4, 46.2, 8, 47.4, 14.8, 46.4, 15.8, 47.6, 12.4, 49.6, 6.4, 50, 2.8, 49, 2.2, 47.4], '#8a7268'); p.ln([4, 47.4, 9.4, 48], 0.7, '#a89088');
+    fringe(p, [6, 50, 9, 50.6, 12, 50.2, 15, 48.8, 18, 47], 2.2, fu);
+    // the big leathery nose bulb overhanging the lip, cracked and wrinkled, a wide nostril
+    p.e(5.4, 35.8, 5.2, 4.8, lth); p.e(4.2, 33.8, 2.6, 1.4, lthl);
+    p.e(6, 37.6, 1.8, 1.1, lthd, -0.5); p.ln([1.2, 35, 3, 37.4, 2.2, 39.4], 0.5, lthd); p.ln([7.4, 32.4, 9, 34.4], 0.5, lthd);
+    // a small eye glowing with the first age, under a heavy brow
+    p.e(14, 29.6, 2.4, 1.6, fdd); p.e(14, 29.8, 1.5, 0.8, '#ff9030', -0.15); p.r(13.8, 29.1, 0.5, 1.4, '#1a0a04');
+    p.ln([9.8, 29.6, 14, 27.6, 18, 26.8], 1.9, fdd);
+    p.g.restore();
   }, q => {
-    q.glow(13.4, 36.6, 1.8, '#ffc060');
-    for (const [x, y] of [[28.4, 13], [34, 9], [40, 10], [45.6, 13]]) q.glow(x, y, 1.4, '#ffe080');
-    q.tufts(31, 30, 17, 15, '#957050', -2.2, -1.2, 4, 1.8);
-    q.tufts(46, 33, 14.6, 12, '#957050', -1.1, -0.2, 4, 1.6);
-    q.px(2.4, 43.2, '#6a5a4a');
-  }, 0.94, 'The giant of the inland plains, as big as a rhino. Amber has grown along its spine over the ages, and when it lowers its head to charge, the cracks in the ground glow like old fire.');
+    q.glow(11.2, 25.1, 1.1, '#ff9a40');
+    for (const [x, y] of [[25.6, 13], [31.8, 7.4], [38.5, 5.6], [45.1, 8], [51.1, 12.2]]) q.glow(x, y, 1.4, '#ffe080');
+    q.strands(39, 27, 20, 13, '#a07448', -2.9, -0.3, 14, 3);
+    q.strands(32, 22, 13, 9.4, '#a07448', -2.6, -1.2, 6, 2.6);
+    q.px(2.8, 29.1, '#8a7e84');  }, 0.97, 'The giant wombat of the inland plains, as tall at the shoulder as a grown person and heavier than a rhino. Amber has grown along its spine over the ages, and birds ride on its back for days without it ever noticing.');
+
+  /* ---------------- Scoriath ---------------- */
+  const SCO = {
+    lowB: arc(36, 48.4, 21, 6, Math.PI, Math.PI * 2, 16), lowF: arc(36, 48.4, 21, 6, 0, Math.PI, 16),
+    upB: arc(38, 39, 16, 5, Math.PI, Math.PI * 2, 14), upF: arc(38, 39, 16, 5, 0, Math.PI, 14),
+    neck: [28, 43, 20.4, 36.4, 22.6, 27.4, 19.6, 18.6]
+  };
+  // basalt plates laid along a body tube, two staggered rows, with lava showing in every crack between them
+  const tube = (p, pts, w0, w1, rim, lava, glow) => { taper(p, pts, w0, w1, rim); taper(p, pts, w0 * 0.8, w1 * 0.8, lava); p.ln(pts, 0.9, glow); };
+  const plates = (p, pts, w, n, rx, c, hl) => {
+    for (const r of [-1, 1]) for (let i = 0; i < n; i++) {
+      const k = (i + 0.5 + (r > 0 ? 0.5 : 0)) / (n + 0.5), [x, y, nx, ny] = WK.along(pts, k), s = r * w * 0.235, a = Math.atan2(ny, nx) + Math.PI / 2;
+      p.e(x + nx * s, y + ny * s, rx, w * 0.2, c, a); if (hl) p.e(x + nx * s - 0.3, y + ny * s - 0.6, rx * 0.55, w * 0.07, hl, a);
+    }
+  };
+  redrawStage('scoriath', p => {
+    const sc = '#3c3538', sd = '#272124', sdd = '#151113', sl = '#5e5458', ob = '#120e14', obl = '#4a4258',
+      lv = '#ff6a1a', lvl = '#ffc04a', lvd = '#b8340e', be = '#a4583a', bed = '#6e3420', bel = '#d08a56',
+      gr = '#2a2224', grl = '#3e3436', sm = '#b8b0b2', sml = '#d8d2d4', smd = '#958d8f', lvb = '#6a2010', mo = '#4a0c08';
+    // black basalt, lava running in the cracks, and a lava pool the tail trails into
+    p.e(32, 61, 31, 2.8, gr); p.e(30, 60.2, 22, 1.2, grl);
+    p.ln([3, 61.4, 7, 60.6, 10, 61.8, 14, 61], 0.9, lvd); p.ln([4, 61.4, 7, 60.7, 10, 61.7], 0.4, lvl);
+    p.ln([40, 62.6, 44, 61.4, 47, 62.4], 0.8, lvd);
+    p.e(57, 61, 7, 1.9, lvd); p.e(57, 60.8, 5.6, 1.3, lv); p.e(56, 60.6, 3, 0.6, lvl);
+    // smoke and heat curling up off the lava pool and out of the cracks in its coils, each wisp
+    // ending in a little puff
+    const wisp = (x0, y0, h, amp, ph) => { const o = []; for (let i = 0; i <= 16; i++) { const t = i / 16; o.push(x0 + Math.sin(ph + t * 11) * amp * (0.3 + t) - t * 4, y0 - t * h); } return o; };
+    for (const [x0, y0, h, amp, ph, w] of [[59.4, 55, 24, 2.6, 0, 0.9], [48, 30, 20, 2.2, 2, 0.8], [38.4, 30.6, 14, 1.8, 4, 0.7]]) {
+      const pts = wisp(x0, y0, h, amp, ph); taper(p, pts, w, w * 1.6, sm); p.ln(pts.slice(pts.length / 2), w * 0.5, sml);
+      const n = pts.length, tx = pts[n - 2], ty = pts[n - 1]; p.ci(tx - 0.6, ty - 1.4, w * 1.3, sm);
+    }
+    // the tail sliding out of the coils into the lava
+    taper(p, [54, 51, 58.6, 55, 60, 59.4], 6, 1.6, sc); rings(p, [54, 51, 58.6, 55, 60, 59.4], 6, 1.6, 3, lv, 0.2, 0.8, 0.7);
+    // the lower coil: far side, the shadowed hollow, then the near side
+    tube(p, SCO.lowB, 9, 9, sdd, lvd, lv); plates(p, SCO.lowB, 9, 9, 2.2, sd); p.e(36, 48.8, 15.6, 3.4, sdd);
+    tube(p, SCO.lowF, 10.4, 10.4, sd, lv, lvl);
+    plates(p, SCO.lowF, 10.4, 10, 1.95, sc, sl);
+    p.ln(arc(36, 49.6, 21, 6, Math.PI * 0.08, Math.PI * 0.92, 14), 0.9, sl);
+    // the upper coil stacked on top
+    tube(p, SCO.upB, 8, 8, sdd, lvd, lv); plates(p, SCO.upB, 8, 8, 1.95, sd); p.e(38, 39.6, 9, 1.6, sdd);
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.12 + i * 0.12), x = 38 + Math.cos(a) * 16, y = 39 + Math.sin(a) * 5 - 3.6; p.p([x - 1.3, y + 0.6, x + 1.4, y - 3.6, x + 1.3, y + 0.6], ob); p.ln([x - 0.6, y, x + 1, y - 2.6], 0.5, obl); }
+    tube(p, SCO.upF, 9.4, 9.4, sd, lv, lvl);
+    plates(p, SCO.upF, 9.4, 8, 1.85, sc, sl);
+    p.ln(arc(38, 40.2, 16, 5, Math.PI * 0.1, Math.PI * 0.9, 12), 0.9, sl);
+    // the neck rearing up in an S, obsidian spikes down its back, warm belly scutes in front
+    for (const [x, y] of [[22.6, 20.4], [25.4, 24.6], [26.6, 29], [25.6, 33.4], [27.4, 38]]) { p.p([x - 0.6, y - 1.4, x + 3.4, y - 2.6, x - 0.4, y + 1.4], ob); p.ln([x, y - 1, x + 2.6, y - 2.2], 0.5, obl); }
+    tube(p, SCO.neck, 9.4, 7.4, sd, lv, lvl);
+    plates(p, SCO.neck, 8.4, 6, 1.95, sc, sl);
+    p.ln([24.6, 44.6, 17, 37.6, 18.8, 28, 16, 20.4], 2.6, be); p.ln([24, 44, 16.4, 37, 18.2, 28, 15.4, 20.4], 0.8, bel);
+    for (const [x, y] of [[16.6, 22.6], [17.6, 26], [18, 29.6], [17.2, 33.2], [17.4, 36.8], [19.6, 39.6], [22.2, 42.4]]) p.ln([x - 1.4, y, x + 1.4, y + 0.6], 0.6, bed);
+    // the head: broad and flat, horn spikes swept back, jaws gaping on a throat full of fire
+    for (const [x0, y0, x1, y1] of [[22, 7.6, 31, 1.6], [24, 9.6, 32.6, 6.4], [23.8, 12.4, 30.6, 12.6]]) { p.p([x0 - 1, y0 - 1.4, x1, y1, x0 + 0.6, y0 + 1.6], ob); p.ln([x0, y0 - 0.6, x1 - 1, y1 + 0.2], 0.5, obl); }
+    p.b(20, 12.6, 5.8, 4.8, sc);
+    p.p([21, 13, 7, 12.4, 6.4, 20, 21, 16.8], mo);
+    p.ci(18.6, 15, 2.8, lvd); p.ci(18.4, 15, 1.9, lv); p.ci(18.2, 15, 1, lvl);
+    p.p([22, 16, 7.4, 19.4, 6, 21, 10.6, 22.2, 22.6, 19.6], sc); p.ln([20.6, 19.6, 8.4, 21.6], 0.9, be);
+    p.p([25.4, 9.4, 20.6, 6.2, 13, 6.4, 6.6, 8.8, 4.4, 11.4, 7, 13, 16, 12.8, 23.4, 14.2], sc);
+    p.ln([22.6, 7.6, 14, 7.2, 7.4, 9.4], 1, sl); p.ln([16, 12.8, 7, 13], 0.7, sdd);
+    for (const x of [7.6, 10.2, 13, 15.8]) fang(p, x, 12.8, 2, 1);
+    for (const x of [9, 12, 15]) fang(p, x, 19.8 - (x - 7) * 0.24, 1.7, -1);
+    // heat pits glowing along the lips
+    for (const [x, y] of [[8.6, 11.8], [11.2, 11.6], [13.8, 11.6], [16.4, 11.8], [10.4, 21.4], [13.6, 20.8]]) p.ci(x, y, 0.45, lvl);
+    p.ci(5.6, 10, 0.6, sdd);
+    p.glowEye(19.4, 9.6, 1.5, '#ffcf30');
+    p.ln([15.6, 8.4, 22.6, 6.8], 1.4, ob);
+    // flame licking out over the teeth, embers drifting up
+    p.p([8, 14.6, 3.4, 13.6, 4.8, 15.6, 0.6, 16.6, 4.4, 17.4, 1.6, 19.8, 7.6, 18.4], lv);
+    p.p([8, 15.4, 4.6, 15.4, 3.6, 16.8, 5, 17.4, 7.6, 17.6], lvl);
+    for (const [x, y, r] of [[4, 8, 0.6], [9, 3.6, 0.5], [28, 15, 0.5], [34, 24, 0.6], [44, 22, 0.5], [12, 30, 0.6], [6, 38, 0.5], [50, 30, 0.5], [60, 40, 0.6], [32, 6, 0.5]]) { p.ci(x, y, r + 0.3, lvd); p.ci(x, y, r, lvl); }
+  }, q => {
+    q.scales(16, 9, 5, 1.6, 7, '#6e6468', '#100c0e');
+    for (const [pts, n] of [[SCO.lowF, 7], [SCO.upF, 5], [SCO.neck, 4]]) for (let i = 0; i < n; i++) { const [x, y] = WK.along(pts, (i + 0.5) / n); q.glow(x, y, 1, '#ff8a2a'); }
+    q.glow(18.4, 15, 2.4, '#ffb040'); q.glow(19.4, 9.6, 1.6, '#ffd040'); q.glow(57, 60.8, 3, '#ff8a2a'); q.glow(4, 16.6, 1.8, '#ffb040');
+    for (const [x, y] of [[8.6, 11.8], [11.2, 11.6], [13.8, 11.6], [16.4, 11.8]]) q.glow(x, y, 0.6, '#ffc04a');
+  }, 0.95);
 })();
 
 /* ---- townlife.js ---- */
