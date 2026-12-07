@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Wildbound</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +25,7 @@
   --font: "Press Start 2P", "Lucida Console", ui-monospace, monospace;
   color-scheme: dark;
 }
-html, body { height: 100%; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* iPhones ignore touch-action: none, but they do honour manipulation, which stops double-tap zoom */
 html { touch-action: manipulation; }
 body {
@@ -111,6 +115,8 @@ body.touch.landscape #mid {
 }
 @media (prefers-reduced-motion: reduce) { #pad button.on { transform: none; } }
 </style>
+</head>
+<body>
 <div id="app">
   <div id="screen"><canvas id="game" tabindex="0" aria-label="Wildbound game screen"></canvas></div>
   <div id="pad" aria-hidden="true">
@@ -234,6 +240,23 @@ function setupTouch() {
   const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
   if (isTouch) body.classList.add('touch');
   window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !body.classList.contains('touch')) { body.classList.add('touch'); fitScreen(); } }, { capture: true });
+  // Fast taps on the game must never scroll or zoom the page (phones, iPhones especially, can ignore
+  // the CSS), so stop the browser's own touch gestures (double-tap zoom, drag-scroll, pinch) on the
+  // game itself. The game reads pointer events, which still fire. Anything outside #app, such as the
+  // save-code panel with its text box and buttons, keeps normal touch behaviour.
+  const inGame = e => !!(e.target && e.target.closest && e.target.closest('#app'));
+  const stop = e => { if (e.cancelable && inGame(e)) e.preventDefault(); };
+  for (const t of ['touchstart', 'touchmove', 'touchend', 'dblclick']) document.addEventListener(t, stop, { passive: false });
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  // and if the page ever does get scrolled, put it straight back (but not while a text box is in use,
+  // where the phone moves the page to keep the box above its keyboard)
+  const unscroll = () => {
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const se = document.scrollingElement; if (se && (se.scrollTop || se.scrollLeft)) { se.scrollTop = 0; se.scrollLeft = 0; }
+  };
+  window.addEventListener('scroll', unscroll, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', unscroll);
   const dpad = document.getElementById('dpad');
   if (dpad) {
     let pid = null, cur = null;
@@ -25537,5 +25560,5 @@ window.WB = { get G() { return G; }, World, Game, SPECIES, MOVES, makeMon, giveM
 boot();
 
 </script>
-
-</body></html>
+</body>
+</html>

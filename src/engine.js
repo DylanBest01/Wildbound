@@ -12,6 +12,15 @@ const FONT_FAMILY = '"Press Start 2P", "Lucida Console", "Courier New", monospac
 const FONT = '8px ' + FONT_FAMILY;
 const FONT_SM = '6px ' + FONT_FAMILY;
 let G = null; // the save-game state, created in main.js
+/* Options, kept per device like running: text speed (normal, fast or instant), battle speed (normal or
+   fast: halves the length of battle animations and of the messages that move on by themselves) and
+   autosave (on: the game saves whenever you arrive somewhere new or a battle ends, once you're free to walk) */
+const OPTS = Object.assign({ text: 'normal', battle: 'normal', autosave: true },
+  (() => { try { return JSON.parse(localStorage.getItem('wildbound.opts')) || {}; } catch (_) { return {}; } })());
+function saveOpts() { try { localStorage.setItem('wildbound.opts', JSON.stringify(OPTS)); } catch (_) {} }
+const isTouch = () => document.body.classList.contains('touch');
+// a game screen shouldn't zoom: this also stops phones zooming in on the save-code box
+{ const vp = document.querySelector('meta[name=viewport]'); if (vp && !/maximum-scale/.test(vp.content)) vp.content += ',maximum-scale=1'; }
 
 function resetCtx() {
   ctx.setTransform(S, 0, 0, S, 0, 0);
@@ -78,7 +87,9 @@ const inp = {
   endFrame() { this.pr = {}; for (const k in this.held) if (this.held[k]) this.hc[k] = (this.hc[k] || 0) + 1; },
   clear() { for (const k in this.held) this.held[k] = false; this.dirs = []; this.pr = {}; }
 };
+const typingInPage = e => !!(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName));
 window.addEventListener('keydown', e => {
+  if (typingInPage(e)) return;
   Sound.unlock();
   if (inp.textMode) {
     if (e.key === 'Enter') { inp.typed.push('\n'); e.preventDefault(); return; }
@@ -91,7 +102,7 @@ window.addEventListener('keydown', e => {
 });
 // the touch RUN button stays lit while running is switched on
 function syncRunButton() { const b = document.getElementById('runBtn'); if (b) b.classList.toggle('lit', inp.runOn); }
-window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k && k !== 'mute') inp.release(k); });
+window.addEventListener('keyup', e => { if (typingInPage(e)) return; const k = KEYMAP[e.code]; if (k && k !== 'mute') inp.release(k); });
 window.addEventListener('blur', () => inp.clear());
 
 function setupTouch() {
@@ -99,6 +110,23 @@ function setupTouch() {
   const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
   if (isTouch) body.classList.add('touch');
   window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !body.classList.contains('touch')) { body.classList.add('touch'); fitScreen(); } }, { capture: true });
+  // Fast taps on the game must never scroll or zoom the page (phones, iPhones especially, can ignore
+  // the CSS), so stop the browser's own touch gestures (double-tap zoom, drag-scroll, pinch) on the
+  // game itself. The game reads pointer events, which still fire. Anything outside #app, such as the
+  // save-code panel with its text box and buttons, keeps normal touch behaviour.
+  const inGame = e => !!(e.target && e.target.closest && e.target.closest('#app'));
+  const stop = e => { if (e.cancelable && inGame(e)) e.preventDefault(); };
+  for (const t of ['touchstart', 'touchmove', 'touchend', 'dblclick']) document.addEventListener(t, stop, { passive: false });
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  // and if the page ever does get scrolled, put it straight back (but not while a text box is in use,
+  // where the phone moves the page to keep the box above its keyboard)
+  const unscroll = () => {
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const se = document.scrollingElement; if (se && (se.scrollTop || se.scrollLeft)) { se.scrollTop = 0; se.scrollLeft = 0; }
+  };
+  window.addEventListener('scroll', unscroll, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', unscroll);
   const dpad = document.getElementById('dpad');
   if (dpad) {
     let pid = null, cur = null;
@@ -152,8 +180,8 @@ function fitScreen() {
 
 /* ---------------- Tasks: wait / tween ---------------- */
 const Tasks = [];
-function wait(n) { return new Promise(res => Tasks.push({ n: Math.max(0, n | 0), t: 0, fn: null, res })); }
-function tween(n, fn) { return new Promise(res => { fn(0); Tasks.push({ n: Math.max(1, n | 0), t: 0, fn, res }); }); }
+function wait(n) { return new Promise(res => Tasks.push({ n: Math.max(0, Math.round(n * Game.animMul)), t: 0, fn: null, res })); }
+function tween(n, fn) { return new Promise(res => { fn(0); Tasks.push({ n: Math.max(1, Math.round(n * Game.animMul)), t: 0, fn, res }); }); }
 function runTasks() {
   for (let i = 0; i < Tasks.length; i++) {
     const k = Tasks[i]; k.t++;
@@ -163,7 +191,7 @@ function runTasks() {
 }
 
 /* ---------------- Game core ---------------- */
-const Game = { frame: 0, scene: null, lock: 0, fadeA: 0, fadeCol: '#000', shake: 0, overlay: null, playing: false };
+const Game = { frame: 0, scene: null, lock: 0, fadeA: 0, fadeCol: '#000', shake: 0, overlay: null, playing: false, animMul: 1, dirty: false };
 async function fadeOut(n = 12, col = '#000') { Game.fadeCol = col; const a0 = Game.fadeA; await tween(n, t => Game.fadeA = lerp(a0, 1, t)); }
 async function fadeIn(n = 12) { const a0 = Game.fadeA; await tween(n, t => Game.fadeA = lerp(a0, 0, t)); }
 async function runScript(fn) {
@@ -189,8 +217,16 @@ function update() {
   if (top && top.update && top._born !== Game.frame) top.update();
   if (Game.shake > 0) Game.shake--;
   if (Game.toast && --Game.toast.t <= 0) Game.toast = null;
+  if (Game.dirty && canAutosave()) { Game.dirty = false; saveGame(); }
   inp.endFrame();
 }
+// a safe moment to save: out walking with nothing happening, so a save never lands half way through a scene
+function canAutosave() {
+  return OPTS.autosave && G && Game.playing && G.party.length > 0 && Game.lock === 0 && UIs.length === 0 && Tasks.length === 0 &&
+    Game.scene === World && World.player && !World.player.moving;
+}
+// phones close background tabs without warning, so save when the page is hidden too
+document.addEventListener('visibilitychange', () => { if (document.hidden && canAutosave()) saveGame(); });
 function render() {
   resetCtx();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
@@ -286,14 +322,15 @@ class TextBox {
     this.t++;
     const pl = this.pl(), total = pl[0].length + (pl[1] ? pl[1].length : 0);
     if (this.chars < total) {
-      this.chars += (inp.down('a') || inp.down('b')) ? 4 : (this.o.speed || 1.5);
+      if (OPTS.text === 'instant' && !this.o.speed) this.chars = total;
+      else this.chars += (inp.down('a') || inp.down('b')) ? 4 : (this.o.speed || (OPTS.text === 'fast' ? 3 : 1.5));
       if (inp.ok() && this.t > 3) this.chars = total;
       if (this.chars >= total) { this.chars = total; this.waitT = 0; if (this.last() && this.o.hold) resolveUI(this); }
       return;
     }
     if (this.last() && this.o.hold) { resolveUI(this); return; }
     this.waitT++;
-    const adv = inp.ok() || inp.back() || (this.o.auto != null && this.waitT >= this.o.auto);
+    const adv = inp.ok() || inp.back() || (this.o.auto != null && this.waitT >= this.o.auto * Game.animMul);
     if (!adv) return;
     if (this.last()) { if (this.o.auto == null || inp.ok() || inp.back()) sfx('blip'); closeUI(this); }
     else { sfx('blip'); this.page++; this.chars = 0; }
@@ -306,7 +343,8 @@ class TextBox {
       drawText(s, this.x + 11, this.y + 11 + i * 15, C.ink, C.shadow);
     }
     const total = pl[0].length + (pl[1] ? pl[1].length : 0);
-    if (this.chars >= total && !this.o.hold && this.o.auto == null) drawDownArrow(this.x + this.w - 16, this.y + this.h - 12);
+    // a question that runs onto a second page needs the arrow on its first page too, or it looks stuck
+    if (this.chars >= total && this.o.auto == null && (!this.o.hold || !this.last())) drawDownArrow(this.x + this.w - 16, this.y + this.h - 12);
   }
 }
 function say(text, o) { return openUI(new TextBox(text, o)); }

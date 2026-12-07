@@ -60,7 +60,7 @@ const World = {
     this.player = makeEnt({ id: 'player', x, y, dir: dir || 'down', look: 'player', isPlayer: true });
     this.ents.push(this.player);
     G.map = id; G.x = x; G.y = y; G.dir = this.player.dir;
-    Game.playing = true;
+    Game.playing = true; Game.dirty = true;   // autosave once things settle (engine.js)
     Sound.play(d.music);
     if (!d.indoor) this.bannerT = 150; else this.bannerT = 0;
   },
@@ -265,7 +265,7 @@ const World = {
     const p = this.player;
     G.x = p.x; G.y = p.y; G.dir = p.dir;
     // Citronella Spray counts down one step at a time and says so when it wears off
-    if (G.repel > 0 && --G.repel === 0) { runScript(() => say('The Citronella Spray wore off.')); return; }
+    if (G.repel > 0 && --G.repel === 0) { runScript(repelWoreOff); return; }
     const w = this.warps.find(w => w.x === p.x && w.y === p.y);
     if (w) { runScript(() => warpTo(w.to, w.tx, w.ty, w.dir || p.dir, w.door)); return; }
     for (const tr of this.def.triggers || []) {
@@ -457,6 +457,13 @@ async function trainerBattle(e) {
   if (T.before) await say(T.before);
   const res = await startBattle({ trainer: e.trainer });
   if (res === 'win') G.trainers[e.trainer] = true;
+}
+// when the spray runs out, offer another straight away if there's one in the Bag
+async function repelWoreOff() {
+  if (!(G.bag.spray > 0)) { await say('The Citronella Spray wore off.'); return; }
+  if (await ask('The Citronella Spray wore off. Use another?') !== 0) return;
+  useItem('spray'); G.repel = ITEMS.spray.steps; sfx('heal');
+  await say('You sprayed on the Citronella. Weaker wild Wildlings will keep away for a while.');
 }
 async function wildEncounter() {
   const tbl = World.def.encounters;

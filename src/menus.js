@@ -13,33 +13,197 @@ function paperBg(title) {
   }
 }
 
-/* ---------------- field menu ---------------- */
+/* ---------------- field menu ----------------
+   The things you use most come first, and the cursor opens where you left it last time. Beside the
+   menu, a note of what to do next (nextGoal). Sound lives in OPTIONS now. */
+let fieldMenuLast = null;
 async function openFieldMenu() {
   sfx('menu');
-  let start = 0;
-  for (;;) {
-    const items = [];
-    if (G.flags.journal) items.push('JOURNAL');
-    if (G.party.length) items.push('WILDLINGS');
-    items.push('MAP');
-    if (G.flags.skyWhistle) items.push('FLY');
-    items.push('BAG', 'GUIDE', 'RANGER', 'SAVE', Sound.muted ? 'SOUND: OFF' : 'SOUND: ON', 'CLOSE');
-    const r = await choose(items, { x: W - 110, y: 2, w: 108, cancel: items.length - 1, start });
-    start = r;
-    const c = items[r];
-    if (c === 'CLOSE') return;
-    if (c === 'JOURNAL') await journalScreen();
-    else if (c === 'WILDLINGS') await partyScreen('field');
-    else if (c === 'BAG') await bagScreen('field');
-    else if (c === 'GUIDE') await guideScreen();
-    else if (c === 'RANGER') await rangerCard();
-    else if (c === 'MAP') await regionMap();
-    else if (c === 'FLY') { if (await flyWhistle()) return; }
-    else if (c === 'SAVE') {
-      const a = await ask('Save your progress?');
-      if (a === 0) { if (saveGame()) { sfx('save'); await say('{P} saved the game.'); } else await say('Couldn\'t save. This browser is blocking storage for this page.'); }
-    } else if (c.startsWith('SOUND')) { Sound.toggleMute(); }
+  const goal = { draw() { drawGoalPanel(4, 4, 128); } };
+  UIs.push(goal);
+  try {
+    for (;;) {
+      const items = [];
+      if (G.party.length) items.push('WILDLINGS');
+      items.push('BAG', 'MAP');
+      if (G.flags.skyWhistle) items.push('FLY');
+      if (G.flags.journal) items.push('JOURNAL');
+      items.push('GUIDE', 'RANGER', 'SAVE', 'OPTIONS', 'CLOSE');
+      const start = Math.max(0, items.indexOf(fieldMenuLast));
+      const r = await choose(items, { x: W - 110, y: 2, w: 108, cancel: items.length - 1, start });
+      const c = items[r];
+      fieldMenuLast = c === 'CLOSE' ? fieldMenuLast : c;
+      if (c === 'CLOSE') return;
+      if (await fieldMenuPick(c)) return;
+    }
+  } finally { removeUI(goal); }
+}
+// returns true when the menu should close (a flight took off)
+async function fieldMenuPick(c) {
+  if (c === 'JOURNAL') await journalScreen();
+  else if (c === 'WILDLINGS') await partyScreen('field');
+  else if (c === 'BAG') await bagScreen('field');
+  else if (c === 'GUIDE') await guideScreen();
+  else if (c === 'RANGER') await rangerCard();
+  else if (c === 'MAP') await regionMap();
+  else if (c === 'FLY') { if (await flyWhistle()) return true; }
+  else if (c === 'SAVE') {
+    if (saveGame()) { sfx('save'); await say('{P} saved the game.'); } else await say('Couldn\'t save. This browser is blocking storage for this page.');
+  } else if (c === 'OPTIONS') await optionsScreen();
+  return false;
+}
+
+/* ---------------- what to do next ----------------
+   One line on where the story is heading, worked out from the flags the story sets. Shown beside the
+   field menu and on the MAP screen. */
+function nextGoal() {
+  const F = G.flags;
+  if (!F.starter) return 'Meet Ranger Banksia at the Wildbound Sanctuary in Wattle Creek.';
+  if (!F.badge1) return 'Head north to Galah Heights and earn Leader Myrtle\'s Leaf Badge.';
+  if (!F.pier) return 'Take the Saltbush Trail east to Coral Cove. The Snare Gang is at the pier!';
+  if (!F.badge2) return 'Earn Leader Marlin\'s Tide Badge at the Coral Cove Lodge.';
+  if (!F.badge3) return 'Cross the Red Sand Track north to Opal Ridge and earn Leader Jasper\'s Opal Badge.';
+  if (!F.boss) return 'Something is stirring in the opal fields at Opal Ridge.';
+  if (typeof REGIONS !== 'undefined') for (const R of REGIONS) {
+    if (R.badge && R.leader && R.town && !F[R.badge]) return `Travel to ${R.town.name} and earn Leader ${R.leader.name}'s ${R.leader.badgeName}.`;
   }
+  if (!F.crakeFinal) return 'Chase Crake and the Snare Gang up to Divide Peak.';
+  if (!F.thylarion) return 'Face the Three Keepers, then follow the Red Centre Track to the Ancient Gorge.';
+  if (!F.champion) return 'Climb to Ranger\'s Summit and challenge the Ranger Council.';
+  return 'You\'re the Champion! Explore the Reach and fill your Field Journal.';
+}
+function drawGoalPanel(x, y, w) {
+  if (!G || !G.party) return;
+  const lines = wrapText(nextGoal(), w - 16, FONT_SM);
+  const h = 22 + lines.length * 9;
+  drawBox(x, y, w, h, { fill: '#f4e4c4' });
+  drawText('NEXT', x + 9, y + 8, C.sel, null, FONT_SM);
+  lines.forEach((l, k) => drawText(l, x + 9, y + 17 + k * 9, C.ink, null, FONT_SM));
+}
+
+/* ---------------- options ----------------
+   Text speed, battle speed, autosave, running and sound, plus the save code for moving a saved game
+   between devices. Left/right or A changes a setting. */
+const OPTION_ROWS = [
+  { k: 'text', label: 'TEXT SPEED', vals: ['normal', 'fast', 'instant'], desc: 'How fast words appear. Holding A or B still speeds them up.' },
+  { k: 'battle', label: 'BATTLE SPEED', vals: ['normal', 'fast'], desc: 'Fast halves battle animations and self-advancing messages.' },
+  { k: 'autosave', label: 'AUTOSAVE', vals: [true, false], desc: 'Saves whenever you reach a new place or finish a battle.' },
+  { k: 'run', label: 'RUNNING', vals: [true, false], desc: 'Run everywhere. Hold B to walk instead.' },
+  { k: 'sound', label: 'SOUND', vals: [true, false], desc: 'Music and sound effects.' },
+  { k: 'code', label: 'SAVE CODE', desc: 'Copy your save as a code, or load one from another device.' },
+  { k: 'done', label: 'DONE', desc: 'Back to the menu.' }
+];
+const optVal = k => k === 'run' ? inp.runOn : k === 'sound' ? !Sound.muted : OPTS[k];
+const optText = v => v === true ? 'ON' : v === false ? 'OFF' : String(v).toUpperCase();
+function setOpt(k, v) {
+  if (k === 'run') { if (inp.runOn !== v) inp.toggleRun(); }
+  else if (k === 'sound') { if (Sound.muted === v) Sound.toggleMute(); }
+  else { OPTS[k] = v; saveOpts(); }
+}
+class OptionsUI {
+  constructor() { this.i = 0; }
+  update() {
+    const n = OPTION_ROWS.length;
+    if (inp.rep('up')) { this.i = (this.i - 1 + n) % n; sfx('move'); }
+    if (inp.rep('down')) { this.i = (this.i + 1) % n; sfx('move'); }
+    const row = OPTION_ROWS[this.i];
+    if (row.vals && (inp.rep('left') || inp.rep('right') || inp.ok())) {
+      const j = row.vals.indexOf(optVal(row.k)), d = inp.rep('left') ? -1 : 1;
+      setOpt(row.k, row.vals[(j + d + row.vals.length) % row.vals.length]); sfx('move');
+    } else if (inp.ok()) { sfx('blip'); resolveUI(this, row.k); }
+    else if (inp.back()) { sfx('back'); resolveUI(this, 'done'); }
+  }
+  draw() {
+    paperBg('OPTIONS');
+    drawBox(2, 20, 252, 124);
+    OPTION_ROWS.forEach((r, k) => {
+      const y = 30 + k * 16;
+      drawText(r.label, 20, y, C.ink, C.shadow);
+      if (r.vals) {
+        const v = optText(optVal(r.k));
+        drawTextR(v, 236, y, C.sel, C.shadow);
+        if (k === this.i) { drawText('<', 246 - textW(v) - 22, y, C.soft); drawText('>', 238, y, C.soft); }
+      }
+      if (k === this.i) drawCursor(9, y);
+    });
+    drawBox(2, 146, 252, 44);
+    const dl = wrapText(OPTION_ROWS[this.i].desc, 228); dl.slice(0, 3).forEach((l, k) => drawText(l, 12, (dl.length > 2 ? 152 : 157) + k * (dl.length > 2 ? 11 : 15), C.ink, C.shadow));
+  }
+}
+async function optionsScreen() {
+  const ui = new OptionsUI();
+  let pending = openUI(ui);
+  for (;;) {
+    const k = await pending;
+    pending = new Promise(res => ui._res = res);
+    if (k === 'done') { removeUI(ui); return; }
+    if (k === 'code') await saveCodeMenu(true);
+  }
+}
+
+/* ---------------- save codes ----------------
+   Each device keeps its own save, so a save code carries a game from one to another: copy it on one
+   (it's the saved game, packed into text), paste it into the other. A small page panel over the game
+   handles the copying and pasting, since the game screen itself can't hold text. */
+const SAVE_CODE_PREFIX = 'WB1:';
+function makeSaveCode(data) { return SAVE_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(data)))); }
+function readSaveCode(code) {
+  try {
+    const t = String(code).replace(/\s+/g, '');
+    if (!t.startsWith(SAVE_CODE_PREFIX)) return null;
+    const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(SAVE_CODE_PREFIX.length)))));
+    return d && Array.isArray(d.party) && typeof d.name === 'string' ? d : null;
+  } catch (e) { return null; }
+}
+// inGame: true from OPTIONS (the game in progress is saved first and copied)
+async function saveCodeMenu(inGame) {
+  const r = await choose(['Copy my save', 'Load a save', 'Cancel'], { x: W - 150, y: 86, w: 148, cancel: 2 });
+  if (r === 0) {
+    if (inGame) saveGame();
+    const data = loadSave();
+    if (!data) { await say('There\'s no saved game on this device yet.'); return; }
+    await saveCodePanel('copy', makeSaveCode(data));
+  } else if (r === 1) await saveCodePanel('load');
+}
+function saveCodePanel(mode, code) {
+  return new Promise(done => {
+    const holder = { update() {} };   // pauses the game while the panel is up
+    UIs.push(holder);
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.72);padding:16px;box-sizing:border-box;touch-action:auto;-webkit-user-select:text;user-select:text';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fbf6ea;color:#2e2622;border:4px solid #d9973a;border-radius:10px;padding:14px;max-width:420px;width:100%;font:8px/1.9 var(--font);box-sizing:border-box';
+    const msg = document.createElement('p'); msg.style.margin = '0 0 10px';
+    const ta = document.createElement('textarea');
+    ta.style.cssText = 'width:100%;height:110px;box-sizing:border-box;font:16px/1.4 ui-monospace,monospace;color:#2e2622;background:#fff;border:2px solid #4a382c;border-radius:6px;padding:6px;word-break:break-all;-webkit-user-select:text;user-select:text';
+    ta.spellcheck = false; ta.autocapitalize = 'off'; ta.autocomplete = 'off';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap';
+    const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'font:8px var(--font);padding:10px 12px;border-radius:8px;border:2px solid #4a382c;background:#3a2c24;color:#efe4d2;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
+    const close = () => { ta.blur(); wrap.remove(); removeUI(holder); try { cv.focus({ preventScroll: true }); } catch (_) {} done(); };
+    if (mode === 'copy') {
+      msg.textContent = 'Your save code. Copy it, then paste it into Wildbound on your other device (OPTIONS > SAVE CODE > Load a save).';
+      ta.value = code; ta.readOnly = true;
+      const cp = btn('COPY', async () => {
+        let ok = false;
+        try { await navigator.clipboard.writeText(code); ok = true; } catch (_) {}
+        if (!ok) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (_) {} }
+        cp.textContent = ok ? 'COPIED!' : 'SELECT + COPY';
+      });
+    } else {
+      msg.textContent = 'Paste a save code from your other device. Loading it replaces the save on this device.';
+      ta.placeholder = 'WB1:...';
+      let armed = false;
+      const ld = btn('LOAD', () => {
+        const d = readSaveCode(ta.value);
+        if (!d) { msg.textContent = 'That doesn\'t look like a Wildbound save code. Check it was copied in full.'; return; }
+        if (!armed) { armed = true; msg.textContent = `Load ${d.name}'s game (${(d.party || []).length} Wildlings, ${fmtTime(d.time || 0)})? This replaces the save on this device. Tap LOAD again to confirm.`; ld.textContent = 'LOAD!'; return; }
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(newGameState(), d))); } catch (_) { msg.textContent = 'Couldn\'t save. This browser is blocking storage for this page.'; return; }
+        location.reload();
+      });
+    }
+    btn('CLOSE', close);
+    box.append(msg, ta, row); wrap.appendChild(box); document.body.appendChild(wrap);
+  });
 }
 
 /* ---------------- party ---------------- */
@@ -69,6 +233,8 @@ class PartyUI {
       drawText(monName(m), 42, y + 4, C.ink, C.shadow);
       if (m.status) statusPill(m.status, 42, y + 13); else drawText('Lv' + m.lvl, 42, y + 14, C.soft, null, FONT_SM);
       if (k === this.active && this.mode !== 'field') drawText('IN BATTLE', 72, y + 14, '#3d6b4a', null, FONT_SM);
+      // Shared Exp. on: a little green XP tag (it gets half Exp. from battles it sits out)
+      if (m.share !== false) { ctx.fillStyle = '#3d8a4a'; ctx.fillRect(130, y + 13, 16, 8); drawTextC('XP', 138, y + 14, '#ffffff', null, FONT_SM); }
       const fr = m.hp / maxHP(m);
       ctx.fillStyle = '#3a302a'; ctx.fillRect(150, y + 5, 94, 6);
       drawText('HP', 151, y + 6, '#f8d040', null, FONT_SM);
@@ -81,8 +247,8 @@ class PartyUI {
     drawBox(2, 150, 252, 40);
     const msg = this.msg || (this.swapFrom >= 0 ? 'Move to which spot?' : this.mode === 'item' ? 'Use on which Wildling?' : this.mode === 'swap' ? 'Swap with which Wildling?'
       : this.mode === 'forced' ? 'Choose who goes out next.' : 'Choose a Wildling.');
-    drawText(msg, 12, 160, C.ink, C.shadow);
-    if (this.mode !== 'forced') drawText('B: Back', 12, 174, C.soft, null, FONT_SM);
+    const ml = wrapText(msg, 232); ml.slice(0, 2).forEach((l, k) => drawText(l, 12, (ml.length > 1 ? 157 : 160) + k * 13, C.ink, C.shadow));
+    if (this.mode !== 'forced' && ml.length < 2) drawText(this.mode === 'field' ? 'B: Back   XP: shares Exp.' : 'B: Back', 12, 174, C.soft, null, FONT_SM);
   }
 }
 async function partyScreen(mode, active = -1) {
@@ -100,11 +266,18 @@ async function partyScreen(mode, active = -1) {
       ui.swapFrom = -1; continue;
     }
     // B (or Back/Cancel) on this little menu goes back to the list of Wildlings, even when one has fainted and another must go out
-    const opts = mode === 'field' ? ['Summary', 'Switch', 'Cancel'] : mode === 'forced' ? ['Send Out', 'Summary', 'Back'] : ['Send Out', 'Summary', 'Cancel'];
-    const r = await choose(opts, { x: W - 92, y: 102, w: 90, cancel: opts.length - 1 });
+    const share = m.share !== false ? 'Exp share: ON' : 'Exp share: OFF';
+    const opts = mode === 'field' ? ['Summary', 'Switch', 'Item', share, 'Cancel'] : mode === 'forced' ? ['Send Out', 'Summary', 'Back'] : ['Send Out', 'Summary', 'Cancel'];
+    const r = await choose(opts, mode === 'field' ? { x: W - 122, y: 70, w: 120, cancel: opts.length - 1 } : { x: W - 92, y: 102, w: 90, cancel: opts.length - 1 });
     const c = opts[r];
     if (c === 'Summary') await summaryScreen(i);
     else if (c === 'Switch') ui.swapFrom = i;
+    else if (c === 'Item') await bagScreen('field', null, i);
+    else if (c === share) {
+      m.share = m.share === false; sfx('buy');
+      ui.msg = m.share ? `${monName(m)} will share Exp. from battles it sits out.` : `${monName(m)} only gets Exp. from battles it fights in.`;
+      await wait(80); ui.msg = null;
+    }
     else if (c === 'Send Out') {
       if (m.hp <= 0) { ui.msg = `${monName(m)} has no energy left!`; sfx('deny'); await wait(70); ui.msg = null; continue; }
       if (i === active) { ui.msg = `${monName(m)} is already out!`; sfx('deny'); await wait(70); ui.msg = null; continue; }
@@ -293,10 +466,12 @@ class ListUI {
   get items() { return this.o.items(); }
   update() {
     const n = this.items.length; let i = this.i;
+    const rows = this.o.rows || 7;
     if (inp.rep('up')) i = (i - 1 + n) % n;
     if (inp.rep('down')) i = (i + 1) % n;
+    if (inp.rep('left')) i = Math.max(0, i - rows);
+    if (inp.rep('right')) i = Math.min(n - 1, i + rows);
     if (i !== this.i) { this.i = i; sfx('move'); }
-    const rows = this.o.rows || 7;
     if (this.i < this.top) this.top = this.i;
     if (this.i >= this.top + rows) this.top = this.i - rows + 1;
     if (inp.ok()) { sfx('blip'); resolveUI(this, this.i); }
@@ -308,12 +483,13 @@ function bagItems() { return ITEM_ORDER.filter(id => G.bag[id] > 0); }
 // ranger tools sit at the bottom of the Bag once you have them (not in battle, where they're no use)
 const TOOL_FLAGS = { hook: 'toolHook', rope: 'toolRope' };
 function bagTools() { return Object.keys(TOOL_FLAGS).filter(id => G.flags && G.flags[TOOL_FLAGS[id]]); }
-async function bagScreen(mode, battle) {
+// target: a party slot chosen first (Item on the party screen); items then go straight to that Wildling
+async function bagScreen(mode, battle, target) {
   const ui = new ListUI({
     rows: 7,
-    items: () => bagItems().concat(mode === 'battle' ? [] : bagTools(), ['close']),
+    items: () => bagItems().concat(mode === 'battle' || target != null ? [] : bagTools(), ['close']),
     draw: (u) => {
-      paperBg('BAG');
+      paperBg(target != null ? 'BAG: ' + monName(G.party[target]).toUpperCase() : 'BAG');
       drawTextR('$' + G.money, W - 8, 5, '#fbf6ea', '#2b4f36');
       const list = u.items;
       drawBox(2, 20, 252, 124);
@@ -339,7 +515,7 @@ async function bagScreen(mode, battle) {
     if (mode === 'battle') {
       if (it.kind === 'charm') { removeUI(ui); return { item: id }; }
       if (it.kind === 'repel') { await say('Use it while you\'re out walking, not in a battle.'); continue; }
-      const t = await partyScreen('item');
+      const t = target != null ? target : await partyScreen('item');
       if (t < 0) continue;
       const m = G.party[t];
       const ok = it.kind === 'revive' ? m.hp <= 0 : it.kind === 'heal' ? (m.hp > 0 && m.hp < maxHP(m)) : it.kind === 'grit' ? (m.hp > 0 && gritOf(m) < gritMax(m)) : !!m.status;
@@ -357,44 +533,63 @@ async function bagScreen(mode, battle) {
       if (ui.i >= ui.items.length) ui.i = ui.items.length - 1;
       continue;
     }
-    const t = await partyScreen('item');
-    if (t < 0) continue;
-    const m = G.party[t];
-    if (it.kind === 'revive') {
-      if (m.hp > 0) { await say('It won\'t have any effect.'); continue; }
-      m.hp = Math.max(1, Math.floor(maxHP(m) / 2)); m.status = null; useItem(id); sfx('heal');
-      await say(`${monName(m)} came to and is back on its feet!`);
-    } else if (it.kind === 'heal') {
-      if (m.hp <= 0 || m.hp >= maxHP(m)) { await say('It won\'t have any effect.'); continue; }
-      const amt = Math.min(it.heal, maxHP(m) - m.hp); m.hp += amt; useItem(id); sfx('heal');
-      await say(`${monName(m)} recovered ${amt} HP!`);
-    } else if (it.kind === 'grit') {
-      if (m.hp <= 0 || gritOf(m) >= gritMax(m)) { await say('It won\'t have any effect.'); continue; }
-      const g = gainGrit(m, it.grit); useItem(id); sfx('heal');
-      await say(`${monName(m)} ${id === 'tea' ? 'sipped the tea' : 'wolfed it down'} and got its ${GRIT} back! (+${g})`);
-    } else {
-      if (!m.status) { await say('It won\'t have any effect.'); continue; }
-      m.status = null; useItem(id); sfx('heal');
-      await say(`${monName(m)} feels much better!`);
+    if (target != null) await useOnWildling(id, G.party[target]);
+    else {
+      // after each use the party stays up, so the next Wildling can have one too (B goes back to the Bag)
+      for (;;) {
+        const t = await partyScreen('item');
+        if (t < 0) break;
+        await useOnWildling(id, G.party[t]);
+        if (!(G.bag[id] > 0)) break;
+      }
     }
     if (ui.i >= ui.items.length) ui.i = ui.items.length - 1;
   }
 }
+// one field item on one Wildling; false if it would do nothing
+async function useOnWildling(id, m) {
+  const it = ITEMS[id];
+  if (it.kind === 'revive') {
+    if (m.hp > 0) { await say('It won\'t have any effect.'); return false; }
+    m.hp = Math.max(1, Math.floor(maxHP(m) / 2)); m.status = null; useItem(id); sfx('heal');
+    await say(`${monName(m)} came to and is back on its feet!`);
+  } else if (it.kind === 'heal') {
+    if (m.hp <= 0 || m.hp >= maxHP(m)) { await say('It won\'t have any effect.'); return false; }
+    const amt = Math.min(it.heal, maxHP(m) - m.hp); m.hp += amt; useItem(id); sfx('heal');
+    await say(`${monName(m)} recovered ${amt} HP!`);
+  } else if (it.kind === 'grit') {
+    if (m.hp <= 0 || gritOf(m) >= gritMax(m)) { await say('It won\'t have any effect.'); return false; }
+    const g = gainGrit(m, it.grit); useItem(id); sfx('heal');
+    await say(`${monName(m)} ${id === 'tea' ? 'sipped the tea' : 'wolfed it down'} and got its ${GRIT} back! (+${g})`);
+  } else {
+    if (!m.status) { await say('It won\'t have any effect.'); return false; }
+    m.status = null; useItem(id); sfx('heal');
+    await say(`${monName(m)} feels much better!`);
+  }
+  return true;
+}
 
-/* ---------------- shop ---------------- */
-async function shopScreen(stock) {
+/* ---------------- shop ----------------
+   Buying from the stock, or selling from the Bag for half what the item costs. How many you already
+   have sits in the title bar beside your money, clear of the list. */
+const sellPrice = id => Math.floor(ITEMS[id].price / 2);
+const sellable = () => bagItems().filter(id => ITEMS[id].price > 0 && ITEMS[id].kind !== 'tool');
+async function shopScreen(stock, selling) {
+  const price = id => selling ? sellPrice(id) : ITEMS[id].price;
   const ui = new ListUI({
     rows: 7,
-    items: () => stock.concat(['close']),
+    items: () => (selling ? sellable() : stock).concat(['close']),
     draw: (u) => {
-      paperBg('RANGER SUPPLIES');
+      paperBg(selling ? 'SELL' : 'RANGER SUPPLIES');
       drawTextR('$' + G.money, W - 8, 5, '#fbf6ea', '#2b4f36');
+      const sel = u.items[u.i];
+      if (sel && sel !== 'close') drawTextR('IN BAG: ' + (G.bag[sel] || 0), W - 16 - textW('$' + G.money), 6, '#d8ecd0', null, FONT_SM);
       drawBox(2, 20, 252, 124);
       // seven rows fit; a longer stock list scrolls, with arrows showing there's more
       u.items.slice(u.top, u.top + 7).forEach((id, k) => {
         const y = 30 + k * 16;
         if (id === 'close') drawText('Done', 30, y + 3, C.ink, C.shadow);
-        else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('$' + ITEMS[id].price, 244, y + 4, C.ink); }
+        else { ctx.drawImage(itemIcon(id), 12, y); drawText(ITEMS[id].name, 32, y + 4, C.ink, C.shadow); drawTextR('$' + price(id), 244, y + 4, C.ink); }
         if (u.top + k === u.i) drawCursor(id === 'close' ? 20 : 7, y + 4);
       });
       const tri = (x, y, up) => { ctx.fillStyle = C.soft; for (let r = 0; r < 3; r++) ctx.fillRect(x - r, up ? y + r : y + 2 - r, 1 + 2 * r, 1); };
@@ -402,9 +597,9 @@ async function shopScreen(stock) {
       if (u.top + 7 < u.items.length) tri(128, 139, false);
       drawBox(2, 146, 252, 44);
       const cur = u.items[u.i];
-      const txt = cur === 'close' ? 'Finish shopping.' : ITEMS[cur].desc;
+      const txt = cur === 'close' ? (selling ? 'Finish selling.' : 'Finish shopping.') : ITEMS[cur].desc;
       const tl = wrapText(txt, 228); tl.slice(0, 3).forEach((l, k) => drawText(l, 12, (tl.length > 2 ? 152 : 157) + k * (tl.length > 2 ? 11 : 15), C.ink, C.shadow));
-      if (cur !== 'close') drawTextR('IN BAG: ' + (G.bag[cur] || 0), 244, 132, C.soft, null, FONT_SM);
+      if (selling && u.items.length === 1) drawText('Nothing in your Bag to sell.', 30, 46, C.soft, null, FONT_SM);
     }
   });
   let pending = openUI(ui);
@@ -413,6 +608,17 @@ async function shopScreen(stock) {
     pending = new Promise(res => ui._res = res);
     if (i < 0 || ui.items[i] === 'close') { removeUI(ui); return; }
     const id = ui.items[i], it = ITEMS[id];
+    if (selling) {
+      const qty = await openUI(new QtyUI(id, G.bag[id], sellPrice(id)));
+      if (qty <= 0) continue;
+      const pay = qty * sellPrice(id);
+      if (await ask(`Sell ${qty} ${it.name}${qty > 1 ? 's' : ''} for $${pay}?`) !== 0) continue;
+      G.bag[id] -= qty; if (G.bag[id] <= 0) G.bag[id] = 0;
+      G.money += pay; sfx('buy');
+      await say('Clerk: Pleasure doing business!');
+      if (ui.i >= ui.items.length) ui.i = ui.items.length - 1;
+      continue;
+    }
     if (G.money < it.price) { sfx('deny'); await say('Clerk: Sorry, mate. You can\'t afford that one.'); continue; }
     const max = Math.min(99, Math.floor(G.money / it.price));
     const qty = await openUI(new QtyUI(id, max));
@@ -426,7 +632,7 @@ async function shopScreen(stock) {
   }
 }
 class QtyUI {
-  constructor(id, max) { this.id = id; this.max = max; this.n = 1; }
+  constructor(id, max, unit) { this.id = id; this.max = max; this.n = 1; this.unit = unit != null ? unit : ITEMS[id].price; }
   update() {
     let n = this.n;
     if (inp.rep('up')) n++; if (inp.rep('down')) n--; if (inp.rep('right')) n += 10; if (inp.rep('left')) n -= 10;
@@ -437,7 +643,7 @@ class QtyUI {
   draw() {
     drawBox(132, 104, 122, 40);
     drawText('x' + String(this.n).padStart(2, '0'), 144, 114, C.ink, C.shadow);
-    drawTextR('$' + this.n * ITEMS[this.id].price, 246, 114, C.ink, C.shadow);
+    drawTextR('$' + this.n * this.unit, 246, 114, C.ink, C.shadow);
     drawText('UP/DOWN 1  L/R 10', 142, 130, C.soft, null, FONT_SM);
   }
 }
@@ -472,11 +678,12 @@ async function journalScreen() {
           drawText(l, cx, cy, C.soft, null, FONT_SM);
           drawTextR(G.caught[sp] && b[k] != null ? String(b[k]) : '?', cx + 48, cy, C.ink, null, FONT_SM);
         });
-        drawTextC('A: read entry', 194, 172, C.soft, null, FONT_SM);
+        drawTextC('A: read entry', 194, 168, C.soft, null, FONT_SM);
       } else {
         ctx.globalAlpha = 0.9; ctx.drawImage(monShadow(sp), 154, 16); ctx.globalAlpha = 1;
         drawTextC('Not yet seen', 194, 100, C.soft, null, FONT_SM);
       }
+      drawTextC('LEFT/RIGHT: page', 194, 177, C.soft, null, FONT_SM);
     }
   });
   let pending = openUI(ui);
@@ -502,8 +709,10 @@ const GUIDE = [
   ['Status', 'POISON and BURNS hurt at the end of every turn. PARALYSIS halves Speed and can stop a move. SLEEP lasts a few turns. Tea Tree Balm cures them all. Venom types can\'t be poisoned, Blaze types can\'t be burned and Volt types can\'t be paralysed.'],
   ['Bonding', 'Wear a wild Wildling down, then throw a Bond Charm from your Bag. The more worn out it is, the better your chances. Swift Charms work even better. Bonding earns Exp. Points too. Trainers\' Wildlings can\'t be bonded with.'],
   ['Levels', 'Wildlings earn Exp. Points from battles. Each level raises their stats, and at set levels they learn new moves or evolve. Wildlings further from home are tougher, so train up as you go.'],
+  ['Shared Exp.', 'Wildlings that sit out a battle still get half the Exp. while their Shared Exp. is on (the green XP tag on the WILDLINGS screen). Pick a Wildling there to switch it on or off.'],
   ['Tools', 'Ranger tools stay in your Bag. The Lantana Hook clears lantana thickets, and the Ranger\'s Rope climbs cliffs at a ranger\'s stake. Face the spot and press A.'],
-  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach. Ranger Stations heal your Wildlings for free. SAVE from this menu before a big battle.'],
+  ['Travel', 'Shift or the RUN button switches running on and off. MAP shows the Southern Reach and what to do next. Ranger Stations heal your Wildlings for free.'],
+  ['Saving', 'The game saves by itself whenever you reach a new place or finish a battle (turn it off in OPTIONS). SAVE saves straight away. Each device keeps its own save: OPTIONS > SAVE CODE copies yours to load on another device.'],
   ['Flying', 'Leader Corella\'s Sky Whistle calls an Aquilarch. Choose FLY from this menu anywhere outdoors and pick a town you\'ve visited. You land outside its Ranger Station. It can\'t reach you in caves or buildings, and when the story needs you somewhere, it only flies you close by.']
 ];
 async function guideScreen() {
@@ -605,6 +814,10 @@ class RegionMapUI {
     const blink = (Game.frame >> 4) & 1;
     this.places.forEach((pl, k) => reachMarker(...placePos(pl), reachKind(pl), k === this.here && blink ? '#ffffff' : null));
     this.cur.draw();
+    // what to do next, in a strip across the top of the map
+    const gl = wrapText('NEXT: ' + nextGoal(), 236, FONT_SM).slice(0, 3);
+    ctx.fillStyle = 'rgba(251,246,234,0.92)'; ctx.fillRect(6, 24, 244, 5 + gl.length * 9);
+    gl.forEach((l, k) => drawText(l, 10, 27 + k * 9, C.ink, null, FONT_SM));
     const pl = this.places[this.i];
     drawBox(2, 150, 252, 40);
     if (!pl) {
@@ -643,7 +856,13 @@ async function rangerCard() {
 
 /* ---------------- starter card ---------------- */
 function monCard(sp) {
-  const card = { draw() { drawBox(80, 12, 96, 100, { fill: '#e4f0d8' }); ctx.drawImage(monSprite(sp), 88, 13 + ((Game.frame >> 5) & 1)); SPECIES[sp].types.forEach(t => typePill(t, 108, 92, 40)); } };
+  const t0 = SPECIES[sp].types[0], others = STARTERS.map(x => SPECIES[x].types[0]).filter(t => t !== t0);
+  const beats = others.filter(t => typeEff(t0, [t]) > 1), fears = others.filter(t => typeEff(t, SPECIES[sp].types) > 1);
+  const hint = [beats.length && 'Strong vs ' + beats.join('/'), fears.length && 'Weak to ' + fears.join('/')].filter(Boolean);
+  const card = { draw() {
+    drawBox(70, 12, 116, 100 + hint.length * 9, { fill: '#e4f0d8' }); ctx.drawImage(monSprite(sp), 88, 13 + ((Game.frame >> 5) & 1)); SPECIES[sp].types.forEach(t => typePill(t, 108, 92, 40));
+    hint.forEach((l, k) => drawTextC(l, 128, 106 + k * 9, C.ink, null, FONT_SM));
+  } };
   UIs.push(card);
   return card;
 }
@@ -664,6 +883,7 @@ class NameUI {
     const rows = NAME_ROWS.length + 1;
     if (inp.rep('up')) { this.cy = (this.cy - 1 + rows) % rows; sfx('move'); }
     if (inp.rep('down')) { this.cy = (this.cy + 1) % rows; sfx('move'); }
+    if (inp.pressed('menu')) { this.cy = NAME_ROWS.length; this.cx = 2; sfx('move'); }
     const cols = this.cy === NAME_ROWS.length ? 3 : 9;
     if (inp.rep('left')) { this.cx = (this.cx - 1 + cols) % cols; sfx('move'); }
     if (inp.rep('right')) { this.cx = (this.cx + 1) % cols; sfx('move'); }
@@ -674,6 +894,18 @@ class NameUI {
       else if (this.cx === 0) this.add(' ');
       else if (this.cx === 1) this.del();
       else this.finish();
+    }
+  }
+  // a tap on the screen picks the letter (or SPACE, DEL, OK) under it
+  tapAt(x, y) {
+    for (let r = 0; r < NAME_ROWS.length; r++) for (let c = 0; c < 9; c++) {
+      const px = 28 + c * 24, py = 66 + r * 15;
+      if (x >= px - 10 && x < px + 14 && y >= py - 4 && y < py + 11) { this.cy = r; this.cx = c; this.add(NAME_ROWS[r][c]); return; }
+    }
+    const py = 66 + 6 * 15 + 2;
+    if (y >= py - 5 && y < py + 13) for (let c = 0; c < 3; c++) {
+      const px = 28 + c * 76;
+      if (x >= px - 10 && x < px + 50) { this.cy = NAME_ROWS.length; this.cx = c; if (c === 0) this.add(' '); else if (c === 1) this.del(); else this.finish(); return; }
     }
   }
   draw() {
@@ -690,11 +922,20 @@ class NameUI {
       if (this.cy === y && this.cx === x) drawCursor(px - 9, py);
     }));
     ['SPACE', 'DEL', 'OK'].forEach((s, x) => { const px = 28 + x * 76, py = 66 + 6 * 15 + 2; drawText(s, px, py, C.ink, C.shadow); if (this.cy === NAME_ROWS.length && this.cx === x) drawCursor(px - 9, py); });
-    drawTextC('Type with your keyboard, or pick letters', 128, 174, C.soft, null, FONT_SM);
-    drawTextC('Enter or OK to finish', 128, 183, C.soft, null, FONT_SM);
+    if (isTouch()) { drawTextC('Tap letters, or use the D-pad', 128, 174, C.soft, null, FONT_SM); drawTextC('MENU jumps to OK', 128, 183, C.soft, null, FONT_SM); }
+    else { drawTextC('Type with your keyboard, or pick letters', 128, 174, C.soft, null, FONT_SM); drawTextC('Enter or OK to finish  (Esc jumps to OK)', 128, 183, C.soft, null, FONT_SM); }
   }
 }
 function nameEntry(def = 'Rowan') { return openUI(new NameUI(def)); }
+{
+  const cvN = document.getElementById('game');
+  if (cvN) cvN.addEventListener('pointerdown', e => {
+    const ui = UIs[UIs.length - 1];
+    if (!(ui instanceof NameUI)) return;
+    const r = cvN.getBoundingClientRect();
+    ui.tapAt((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+  });
+}
 
 /* ---------------- scenes: title, intro, ending ---------------- */
 const TitleScene = {
@@ -764,8 +1005,8 @@ const TitleScene = {
     const gr = g.createLinearGradient(0, ty, 0, ty + 24); gr.addColorStop(0, '#fff0a8'); gr.addColorStop(0.5, '#f4b840'); gr.addColorStop(1, '#d86a2a');
     g.fillStyle = gr; g.fillText('WILDBOUND', tx, ty);
     drawTextC('CHAPTER ' + this.chapter, 128, 52, '#f6e8d0', '#2a1418', FONT_SM);
-    if (this.prompt && (this.t >> 5) & 1) drawTextC('PRESS Z OR TAP A', 128, 150, '#f6e8d0', '#2a1418');
-    drawTextC('Arrows move  Z confirm  X back  C menu', 128, 176, '#b8a088', null, FONT_SM);
+    if (this.prompt && (this.t >> 5) & 1) drawTextC(isTouch() ? 'TAP A TO START' : 'PRESS Z OR TAP A', 128, 150, '#f6e8d0', '#2a1418');
+    drawTextC(isTouch() ? 'D-pad move  A confirm  B back  MENU menu' : 'Arrows move  Z confirm  X back  C menu', 128, 176, '#b8a088', null, FONT_SM);
   }
 };
 const IntroScene = {

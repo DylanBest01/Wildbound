@@ -185,10 +185,9 @@ function addCamp(mapId, fx, fy, logs, clear, talk) {
   M.rows = g.map(r => r.join(''));
   M.npcs = (M.npcs || []).concat([{ id: 'camp', x: fx, y: fy, dir: 'down', camp: true, still: true, talk: talk || (() => campfireRest()) }]);
 }
+// the first campfire is Old Nell's on the Red Sand Track (below): there are none on the routes before it
+// (Ironbark Woods, the Saltbush Trail and Banksia Heath had one; Wren's hut on Banksia Heath replaces them)
 for (const [id, fx, fy, logs, clear] of [
-  ['woods', 13, 19, [[12, 19], [14, 19]], [12, 19, 14, 20]],
-  ['route3', 9, 5, [[8, 5], [10, 5]], [8, 4, 10, 6]],
-  ['banksiaheath', 22, 13, [[21, 13], [23, 13]], [21, 12, 23, 14]],
   ['gibbertrack', 21, 18, [[21, 17], [21, 19]], [20, 17, 22, 19]],
   ['route5', 16, 27, [[15, 27], [17, 27]], [15, 26, 17, 28]],
   ['route6', 5, 28, [[4, 28], [6, 28]], [4, 27, 6, 29]],
@@ -198,6 +197,24 @@ for (const [id, fx, fy, logs, clear] of [
   ['alpineway', 11, 27, [[10, 27], [12, 27]], [10, 26, 12, 28]],
   ['route12', 16, 27, [[15, 27], [17, 27]], [15, 26, 17, 28]]
 ]) addCamp(id, fx, fy, logs, clear);
+
+/* --- Wren's hut on Banksia Heath -----------------------------------------------------
+   Wildflower Flat to Coral Cove (Windmill Rise, Banksia Heath, the Saltpan Flats) is the longest walk between
+   healing spots before the Red Sand Track: 117 steps. Half way along, just off the road where it turns south,
+   stands a little hut. Wren used to nurse at the Coral Cove Ranger Station and patches up any ranger who calls in.
+   Resting there also makes it the place you wake up after a blackout, like Mum's. */
+MAPS.banksiaheath.buildings = (MAPS.banksiaheath.buildings || []).concat([{ type: 'house', x: 12, y: 10, roof: '#7a8a4a', to: ['bhhouse', 4, 5] }]);
+MAPS.bhhouse = houseMap('banksiaheath', 14, 14, { id: 'wren', look: 'oldlady', talk: () => wrenTalk() });
+MAPS.bhhouse.name = 'Wren\'s Hut';
+{ const pl = REACH_PLACES.find(p => p.name === 'Banksia Heath'); if (pl) pl.maps.push('bhhouse'); }
+async function wrenTalk() {
+  if (!G.party.length) { await say('Wren: Off for a walk across the heath? Mind the snakes, love.'); return; }
+  if (!G.flags.metWren) { G.flags.metWren = true; await say('Wren: Long walk across the heath, isn\'t it? Come in and sit down. I used to nurse at the Coral Cove station.'); }
+  await say('Wren: Let\'s get your Wildlings sorted out...');
+  await fadeOut(16); healParty(); await Sound.jingle('j_heal'); await fadeIn(16);
+  G.lastHeal = { map: 'bhhouse', x: 5, y: 3, dir: 'right' };
+  await say('Wren: There you go, good as new. Coral Cove\'s just past the salt pan. Pop in any time.');
+}
 
 // Old Nell's fire on the Red Sand Track: she sits on the west side of it, with the rocks
 // behind and a log on the far side; you sit down on the east side to hear her story

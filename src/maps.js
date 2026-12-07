@@ -504,20 +504,23 @@ async function banksiaTalk() {
   }
 }
 
+// no question asked: talking to the ranger at the counter means you want your Wildlings patched up
 async function nurseTalk() {
-  await say('Ranger: Welcome to the Ranger Station!');
-  const r = await ask('Want me to patch up your Wildlings?');
-  if (r === 0) {
-    await say('Ranger: Righto, leave them with me...');
-    await fadeOut(12); healParty(); await Sound.jingle('j_heal'); await fadeIn(12);
-    G.lastHeal = { map: World.id, x: 3, y: 3, dir: 'up' };
-    await say('Ranger: All done! Your Wildlings are fighting fit. Come back any time!');
-  } else await say('Ranger: No worries. Stay safe out there!');
+  await say('Ranger: Welcome to the Ranger Station! Leave your Wildlings with me...');
+  await fadeOut(12); healParty(); await Sound.jingle('j_heal'); await fadeIn(12);
+  G.lastHeal = { map: World.id, x: 3, y: 3, dir: 'up' };
+  await say('Ranger: All done! Your Wildlings are fighting fit. Come back any time!');
 }
 
 async function clerkTalk(stock) {
-  await say('Clerk: G\'day! Ranger supplies, fresh in. What can I get you?');
-  await shopScreen(stock);
+  let q = 'Clerk: G\'day! Ranger supplies, fresh in. Buying or selling?';
+  for (;;) {
+    const r = await ask(q, ['Buy', 'Sell', 'Done']);
+    if (r === 0) await shopScreen(stock);
+    else if (r === 1) await shopScreen(stock, true);
+    else break;
+    q = 'Clerk: Anything else?';
+  }
   await say('Clerk: Cheers! Come again.');
 }
 

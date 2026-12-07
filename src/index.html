@@ -25,7 +25,9 @@
   --font: "Press Start 2P", "Lucida Console", ui-monospace, monospace;
   color-scheme: dark;
 }
-html, body { height: 100%; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* iPhones ignore touch-action: none, but they do honour manipulation, which stops double-tap zoom */
+html { touch-action: manipulation; }
 body {
   margin: 0;
   background: radial-gradient(ellipse at 50% 35%, var(--glow) 0%, var(--bg) 70%) var(--bg);

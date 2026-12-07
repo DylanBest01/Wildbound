@@ -14,8 +14,10 @@ async function titleFlow() {
   await waitPress();
   TitleScene.prompt = false;
   for (;;) {
-    const opts = save ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
-    const r = await choose(opts, { x: 128 - 54, y: 140, w: 108, cancel: null });
+    const opts = save ? ['CONTINUE', 'NEW GAME', 'SAVE CODE'] : ['NEW GAME', 'LOAD CODE'];
+    const r = await choose(opts, { x: 128 - 54, y: 140 - (opts.length - 2) * 15, w: 108, cancel: null });
+    if (opts[r] === 'SAVE CODE') { await saveCodeMenu(false); continue; }
+    if (opts[r] === 'LOAD CODE') { await saveCodePanel('load'); continue; }
     if (opts[r] === 'CONTINUE') {
       G = save;
       await fadeOut(24);
@@ -25,7 +27,7 @@ async function titleFlow() {
       return;
     }
     if (save) {
-      const c = await ask('Start a new game? Your saved game stays until you save over it.', ['Yes', 'No'], { box: {} });
+      const c = await ask(OPTS.autosave ? 'Start a new game? It will replace your saved game as soon as it saves.' : 'Start a new game? Your saved game stays until you save over it.', ['Yes', 'No'], { box: {} });
       if (c !== 0) continue;
     }
     await newGame();

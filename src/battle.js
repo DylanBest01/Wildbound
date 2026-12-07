@@ -66,6 +66,10 @@ const XP_RATE = 1.1;
 
 /* ---------------- start / end ---------------- */
 async function startBattle(o) {
+  Game.animMul = OPTS.battle === 'fast' ? 0.5 : 1;
+  try { return await runBattle(o); } finally { Game.animMul = 1; Game.dirty = true; }
+}
+async function runBattle(o) {
   const prevScene = Game.scene;
   Game.lock++;
   const T = o.trainer ? TRAINERS[o.trainer] : null;
@@ -90,6 +94,7 @@ async function startBattle(o) {
   Game.lock = Math.max(0, Game.lock - 1);
   if (whiteout) {
     if (G.lastHeal.map === 'home') await say('Mum: Oh, love, you look exhausted! Have a rest. Your Wildlings are all patched up.');
+    else if (G.lastHeal.map === 'bhhouse') await say('Wren: Found you flat out on the heath, love. Sit down. Your Wildlings are all patched up.');
     else await say('Ranger: We found you out on the track and patched up your Wildlings. Take it easy, OK?');
     return 'lose';
   }
@@ -182,7 +187,7 @@ class Battle {
     this.part = new Set([this.meI]);
     const sv = () => ({ sc: 1, ox: 0, oy: 0, white: 0, show: false, blink: false, clip: false });
     this.vis = { me: sv(), foe: sv(), meTr: { show: true, ox: 0 }, foeTr: { show: false, ox: 0 }, infoMe: false, infoFoe: false };
-    this.hpd = { me: 0, foe: 0 }; this.xpd = 0; this.fx = []; this.charm = null; this.proj = null;
+    this.hpd = { me: 0, foe: 0 }; this.xpd = 0; this.fx = []; this.charm = null; this.proj = null; this.floats = [];
     this.runs = 0; this.turnN = 0; this.cmdI = 0; this.moveI = 0; this.broke = false;
     this.rangs = []; // boomerangs in flight: { side, user, mv, turn }
   }
@@ -193,6 +198,7 @@ class Battle {
   center(side) { return side === 'me' ? { x: 70 + this.vis.me.ox, y: 112 } : { x: 184 + this.vis.foe.ox, y: 48 }; }
 
   update() {
+    for (let i = 0; i < this.floats.length; i++) if (++this.floats[i].t > 70) this.floats.splice(i--, 1);
     for (let i = 0; i < this.fx.length; i++) { const f = this.fx[i]; f.x += f.vx; f.y += f.vy; f.vy += f.g || 0; if (--f.life <= 0) this.fx.splice(i--, 1); }
     if (Game.frame % 7 === 0) for (const side of ['me', 'foe']) {
       const v = this.vis[side], m = side === 'me' ? this.me : this.foe;
@@ -218,6 +224,7 @@ class Battle {
     for (const f of this.fx) { ctx.fillStyle = f.col; ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s); }
     if (v.infoFoe) this.drawFoeBox();
     if (v.infoMe) this.drawMeBox();
+    this.drawFloats();
     if (!this.wild && this.T && v.foeTr.show && this.showBalls) this.drawBalls();
     if (this.lvUp) this.drawLvUp();
     if (!UIs.length) drawBox(2, 146, 252, 44);
@@ -259,6 +266,25 @@ class Battle {
     if (m.status) statusPill(m.status, x + 9, y + 21); else drawText('Lv' + m.lvl, x + 10, y + 21, C.ink, null, FONT_SM);
     this.hpBar(x + 50, y + 22, 64, this.hpd.foe / maxHP(m));
     this.gritBar(x + 50, y + 28, 64, m);
+  }
+  /* Grit changes (a Second Wind, being roused by a knockout, losing Grit to a sapping attack, getting
+     winded) pop up beside the Wildling's info box instead of taking a message each. They rise and fade. */
+  float(side, text, col) { this.floats.push({ side, text, col, t: 0, n: this.floats.filter(f => f.side === side).length }); }
+  drawFloats() {
+    for (const f of this.floats) {
+      const rise = Math.min(10, f.t / 3), a = f.t < 50 ? 1 : 1 - (f.t - 50) / 20;
+      const x = f.side === 'me' ? 192 : 67, y = (f.side === 'me' ? 84 : 46) - rise - f.n * 10;
+      ctx.globalAlpha = clamp(a, 0, 1);
+      ctx.font = FONT_SM; const w = ctx.measureText(f.text).width + 8;
+      ctx.fillStyle = '#2e2622'; ctx.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 11);
+      drawTextC(f.text, x, Math.round(y) + 3, f.col, null, FONT_SM);
+      ctx.globalAlpha = 1;
+    }
+  }
+  // the first time a Wildling gets winded the game explains it; after that a pop-up says so
+  async windedNote(side, msg) {
+    this.float(side, 'WINDED', '#ff8a7a');
+    if (!G.flags.windTip) { G.flags.windTip = true; await this.say(msg, 60); } else await wait(20);
   }
   // the Grit bar is gold when Fired up, orange when steady and red when Winded
   gritBar(x, y, w, m) {
@@ -344,7 +370,7 @@ class Battle {
     await tween(12, t => v.me.white = 1 - t);
     v.infoMe = true;
     await wait(12); removeUI(tb);
-    if (gritState(m) === 'winded') await this.say(`${monName(m)} is winded. It needs to catch its breath!`, 50);
+    if (gritState(m) === 'winded') await this.windedNote('me', `${monName(m)} is winded. It needs to catch its breath!`);
     await this.onEnter('me');
   }
   async foeSendOut() {
@@ -495,7 +521,8 @@ class Battle {
     const g = Math.min(gritMax(m) - gritOf(m), pts);
     if (g <= 0) return;
     m.grit += g; this.burst(side, '#f8c838', 8);
-    await this.say(`${this.nm(side)} ${what}! (+${g} ${GRIT})`, 45);
+    this.float(side, `${/second/.test(what) ? 'SECOND WIND' : /roused/.test(what) ? 'ROUSED' : 'GRIT'} +${g}`, '#f8d060');
+    await wait(18);
   }
   // a sapping attack knocks a tenth of the target's Grit out of it
   async gritSap(side) {
@@ -504,8 +531,8 @@ class Battle {
     const g = Math.min(gritOf(m), Math.max(1, Math.round(gritMax(m) * 0.1)));
     if (!g) return;
     const was = gritState(m); m.grit -= g;
-    await this.say(`${this.nm(side)} lost ${g} ${GRIT}!`, 45);
-    if (was !== 'winded' && gritState(m) === 'winded') await this.say(`${this.nm(side)} is getting winded!`, 45);
+    this.float(side, `GRIT -${g}`, '#ffb070'); await wait(18);
+    if (was !== 'winded' && gritState(m) === 'winded') await this.windedNote(side, `${this.nm(side)} is getting winded!`);
   }
   async turn(act) {
     this.turnN++; this.broke = false; this.brace = {};
@@ -579,7 +606,7 @@ class Battle {
     const att = side === 'me' ? this.me : this.foe, before = att && gritState(att);
     if (this.swoop === side) { this.swoop = null; if (att && att.hp > 0) await this.say(`${this.nm(side)} swooped in first!`, 40); }
     await this.moveBody(side, slot, dig);
-    if (att && att.hp > 0 && before !== 'winded' && gritState(att) === 'winded') await this.say(`${this.nm(side)} is getting winded! Its attacks are losing power.`, 50);
+    if (att && att.hp > 0 && before !== 'winded' && gritState(att) === 'winded') await this.windedNote(side, `${this.nm(side)} is getting winded! Its attacks are losing power.`);
   }
   async moveBody(side, slot, dig) {
     const att = side === 'me' ? this.me : this.foe, ds = side === 'me' ? 'foe' : 'me', def = ds === 'me' ? this.me : this.foe;
@@ -748,16 +775,33 @@ class Battle {
     }
     return null;
   }
+  /* Exp. after a knockout or a bonding. The Wildlings that fought split it, as they always have. Every other
+     healthy Wildling with Shared Exp. switched on (it's on unless you turn it off on the party screen) gets
+     half of the full amount, announced in one message for all of them. */
   async giveXP() {
     // XP_RATE: a flat boost to every Exp. gain (1.1 = 10% more, to shorten the grind)
     const foe = this.foe, base = Math.floor(SPECIES[foe.sp].xp * foe.lvl / 7 * (this.wild ? 1 : 1.5) * XP_RATE);
     const parts = [...this.part].filter(i => G.party[i] && G.party[i].hp > 0);
-    if (!parts.length) return;
-    const each = Math.max(1, Math.floor(base / parts.length));
-    for (const i of parts) {
-      const m = G.party[i]; if (m.lvl >= 100) continue;
-      await this.say(`${monName(m)} gained ${each} Exp. Points!`, 70);
-      let left = each;
+    const bench = G.party.map((m, i) => i).filter(i => !parts.includes(i) && G.party[i].hp > 0 && G.party[i].lvl < 100 && G.party[i].share !== false);
+    if (parts.length) {
+      const each = Math.max(1, Math.floor(base / parts.length));
+      for (const i of parts) {
+        if (G.party[i].lvl >= 100) continue;
+        await this.say(`${monName(G.party[i])} gained ${each} Exp. Points!`, 70);
+        await this.addXP(i, each);
+      }
+    }
+    if (bench.length) {
+      const half = Math.max(1, Math.floor(base / 2));
+      await this.say(bench.length === 1 ? `${monName(G.party[bench[0]])} gained ${half} Exp. Points from the sidelines!` : `Your other Wildlings gained ${half} Exp. Points each!`, 70);
+      for (const i of bench) await this.addXP(i, half);
+    }
+  }
+  // put Exp. into one Wildling, levelling it up (and learning moves) as it goes
+  async addXP(i, amount) {
+    const m = G.party[i];
+    {
+      let left = amount;
       while (left > 0 && m.lvl < 100) {
         const need = xpFor(m.lvl + 1) - m.xp, gain = Math.min(left, need);
         const f0 = xpFrac(m); m.xp += gain; left -= gain;
@@ -860,7 +904,7 @@ class Battle {
       if (this.o.noWhiteout) { if (this.T && this.T.lose) await this.say(this.T.lose); }
       else {
         await this.say('{P} has no Wildlings left that can battle!');
-        const lost = Math.floor(G.money / 2);
+        const badges = BADGES.filter(([f]) => G.flags[f]).length, lost = Math.floor(G.money * Math.min(0.5, 0.1 + 0.05 * badges));
         if (lost > 0) { G.money -= lost; await this.say(`{P} dropped $${lost} in the scramble...`); }
         await this.say('{P} hurried back to safety!');
       }
