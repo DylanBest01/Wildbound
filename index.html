@@ -1417,6 +1417,8 @@ function sfx(n) {
     case 'encounter': [392, 523, 392, 659, 523, 784].forEach((f, i) => T(f, f, 0.07, 'p25', 0.05, i * 0.05)); break;
     case 'sparkle': [1568, 2093, 1760, 2349].forEach((f, i) => T(f, f, 0.06, 'p12', 0.04, i * 0.05)); break;
     case 'radio': for (let i = 0; i < 3; i++) T(880, 880, 0.08, 'p50', 0.05, i * 0.16); break;
+    // a crack that rolls away into a low rumble (weather.js)
+    case 'thunder': N(0.5, 0.26, 2200, 'bandpass'); N(1.6, 0.3, 240, 'lowpass', 0.06); T(74, 44, 1.3, 'triangle', 0.4, 0.1); break;
   }
 }
 function cry(spId) {
@@ -2421,6 +2423,7 @@ const LOOKS = {
   hiker2: { skin: '#c48a64', hair: '#2a1e18', shirt: '#4a8a8a', pants: '#4a4a3a', shoes: '#3a2a20', cap: '#d8a040' },
   birder: { skin: '#f2c8a0', hair: '#c8783a', shirt: '#7a9a4a', pants: '#5a4a3a', shoes: '#3a2a20', hat: '#6a8a4a', band: '#3a4a2a', long: true },
   kid: { skin: '#f0c098', hair: '#d0a040', shirt: '#e8c040', pants: '#3a6a9a', shoes: '#c84a3a', cap: '#e05a3a' },
+  kid2: { skin: '#c08458', hair: '#2e2420', shirt: '#4a9a8a', pants: '#7a6a4a', shoes: '#e8e0d0' },
   girl: { skin: '#a87050', hair: '#2a1a14', shirt: '#9a6ac8', pants: '#4a3a5a', shoes: '#3a2a3a', long: true },
   old: { skin: '#e8b898', hair: '#e8e4dc', shirt: '#8a7a6a', pants: '#4a4a52', shoes: '#3a3030' },
   oldlady: { skin: '#e8c0a0', hair: '#d8d4e0', shirt: '#6a8ac0', pants: '#5a5a7a', shoes: '#3a3030', long: true },
@@ -4869,7 +4872,7 @@ const World = {
     if (e.mon) {
       const im = monArt(e.mon, 'icon'), iw = im.width / (im._hd || 1), ih = im.height / (im._hd || 1), bob = e.still ? 0 : ((Game.frame >> 5) & 1);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx - 2, sy + 12, 20, 4);
-      drawArt(im, sx + 8 - (iw >> 1), sy + 15 - ih - bob);
+      drawMonNoStage(im, e.mon, sx + 8 - (iw >> 1), sy + 15 - ih - bob);
       return;
     }
     // a soft shadow at everyone's feet, and a one-pixel bob on each step
@@ -5928,7 +5931,7 @@ const EvoScene = {
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + this.t / 120; ctx.fillStyle = i % 2 ? '#1e2a3c' : '#243450'; ctx.beginPath(); ctx.moveTo(128, 80); ctx.arc(128, 80, 220, a, a + Math.PI / 12); ctx.fill(); }
     const sp = this.done ? this.b : (this.showB ? this.b : this.a);
     const img = !this.started || this.done ? monArt(sp) : monArt(sp, 'white');
-    drawArt(img, 88, 38);
+    drawMonNoStage(img, sp, 88, 38);
     if (this.flash > 0) { ctx.globalAlpha = this.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   }
 };
@@ -6183,8 +6186,12 @@ class PartyUI {
       ctx.fillStyle = sel ? '#fbe3b8' : fainted ? '#efcfc4' : C.paper; ctx.fillRect(4, y + 1, 248, 20);
       if (k === this.swapFrom) { ctx.fillStyle = '#9ad0a0'; ctx.fillRect(4, y + 1, 4, 20); }
       if (sel) { ctx.fillStyle = C.sel; ctx.fillRect(4, y + 1, 2, 20); }
-      const bob = sel && ((Game.frame >> 3) & 1) ? -2 : 0;
-      drawArt(monArt(m.sp, 'icon'), 8, y - 8 + bob);
+      // the icon is drawn down to the height of its row, so even the big Wildlings show whole rather than
+      // having their heads and feet cropped off. The clip stays as a backstop; beginPath matters, because
+      // without it the rect joins the live path and the clip becomes every row at once
+      ctx.save(); ctx.beginPath(); ctx.rect(4, y + 1, 248, 20); ctx.clip();
+      drawArt(monArt(m.sp, 'icon'), 9, y + 1, 20, 20);
+      ctx.restore();
       drawText(monName(m), 42, y + 4, C.ink, C.shadow);
       if (m.status) statusPill(m.status, 42, y + 13); else drawText('Lv' + m.lvl, 42, y + 14, C.soft, null, FONT_SM);
       if (k === this.active && this.mode !== 'field') drawText('IN BATTLE', 72, y + 14, '#3d6b4a', null, FONT_SM);
@@ -6221,9 +6228,9 @@ async function partyScreen(mode, active = -1) {
       ui.swapFrom = -1; continue;
     }
     // B (or Back/Cancel) on this little menu goes back to the list of Wildlings, even when one has fainted and another must go out
-    const share = m.share !== false ? 'Exp share: ON' : 'Exp share: OFF';
+    const share = 'Exp share: ' + (m.share !== false ? 'ON' : 'OFF');
     const opts = mode === 'field' ? ['Summary', 'Switch', 'Item', share, 'Cancel'] : mode === 'forced' ? ['Send Out', 'Summary', 'Back'] : ['Send Out', 'Summary', 'Cancel'];
-    const r = await choose(opts, mode === 'field' ? { x: W - 122, y: 70, w: 120, cancel: opts.length - 1 } : { x: W - 92, y: 102, w: 90, cancel: opts.length - 1 });
+    const r = await choose(opts, mode === 'field' ? { x: W - 136, y: 70, w: 134, cancel: opts.length - 1 } : { x: W - 92, y: 102, w: 90, cancel: opts.length - 1 });
     const c = opts[r];
     if (c === 'Summary') await summaryScreen(i);
     else if (c === 'Switch') ui.swapFrom = i;
@@ -6635,8 +6642,11 @@ async function journalScreen() {
         });
         drawTextC('A: read entry', 194, 168, C.soft, null, FONT_SM);
       } else {
-        ctx.globalAlpha = 0.9; drawArt(monArt(sp, 'shadow'), 154, 16); ctx.globalAlpha = 1;
-        drawTextC('Not yet seen', 194, 100, C.soft, null, FONT_SM);
+        // the silhouette is clipped to the panel so it can't ride up into the header
+        ctx.save(); ctx.beginPath(); ctx.rect(134, 20, 120, 170); ctx.clip();
+        ctx.globalAlpha = 0.9; drawArt(monArt(sp, 'shadow'), 154, 32); ctx.globalAlpha = 1;
+        ctx.restore();
+        drawTextC('Not yet seen', 194, 120, C.soft, null, FONT_SM);
       }
       drawTextC('LEFT/RIGHT: page', 194, 177, C.soft, null, FONT_SM);
     }
@@ -6676,15 +6686,15 @@ async function guideScreen() {
     items: () => GUIDE.map((g, i) => i).concat(['close']),
     draw: (u) => {
       paperBg('FIELD GUIDE');
-      drawBox(2, 20, 100, 170);
+      drawBox(2, 20, 108, 170);
       u.items.slice(u.top, u.top + 11).forEach((id, k) => {
-        const y = 30 + k * 15, idx = u.top + k;
+        const y = 30 + k * 14, idx = u.top + k;
         drawText(id === 'close' ? 'Close' : GUIDE[id][0], 16, y, id === 'close' ? C.soft : C.ink, id === 'close' ? null : C.shadow);
         if (idx === u.i) drawCursor(6, y);
       });
-      drawBox(104, 20, 150, 170, { fill: '#e4f0d8' });
+      drawBox(112, 20, 144, 170, { fill: '#e4f0d8' });
       const cur = u.items[u.i];
-      wrapText(cur === 'close' ? 'Put the guide away.' : GUIDE[cur][1], 134, FONT_SM).slice(0, 17).forEach((l, k) => drawText(l, 112, 30 + k * 9, C.ink, null, FONT_SM));
+      wrapText(cur === 'close' ? 'Put the guide away.' : GUIDE[cur][1], 128, FONT_SM).slice(0, 18).forEach((l, k) => drawText(l, 120, 30 + k * 9, C.ink, null, FONT_SM));
     }
   });
   let pending = openUI(ui);
@@ -6870,7 +6880,7 @@ class NameUI {
     drawText(shown, 56, 34, C.ink, C.shadow);
     if ((Game.frame >> 4) & 1 && shown.length < 8) { ctx.fillStyle = C.sel; ctx.fillRect(56 + shown.length * 8, 42, 7, 2); }
     if (!shown) drawText(this.def, 56, 34, '#c8b8a0');
-    drawBox(8, 56, 240, 112);
+    drawBox(8, 56, 240, 114);
     NAME_ROWS.forEach((r, y) => r.split('').forEach((ch, x) => {
       const px = 28 + x * 24, py = 66 + y * 15;
       drawText(ch, px, py, C.ink, C.shadow);
@@ -6961,7 +6971,8 @@ const TitleScene = {
     g.fillStyle = gr; g.fillText('WILDBOUND', tx, ty);
     drawTextC('CHAPTER ' + this.chapter, 128, 52, '#f6e8d0', '#2a1418', FONT_SM);
     if (this.prompt && (this.t >> 5) & 1) drawTextC(isTouch() ? 'TAP A TO START' : 'PRESS Z OR TAP A', 128, 150, '#f6e8d0', '#2a1418');
-    drawTextC(isTouch() ? 'D-pad move  A confirm  B back  MENU menu' : 'Arrows move  Z confirm  X back  C menu', 128, 176, '#b8a088', null, FONT_SM);
+    // Hide controls hint if menu is open to prevent overlap
+    if (!UIs.length) drawTextC(isTouch() ? 'D-pad move  A confirm  B back  MENU menu' : 'Arrows move  Z confirm  X back  C menu', 128, 176, '#b8a088', null, FONT_SM);
   }
 };
 // the intro and the Ranger Card show the same people as battles: the HD sprites in Modern, the old ones in Classic
@@ -12968,7 +12979,7 @@ EndScene.draw = function () {
   drawTextC('Champion ' + G.name + '!', 128, 30, '#f6e8d0', null, FONT_SM);
   G.party.forEach((m, i) => {
     const cx = 48 + (i % 3) * 80, cy = 40 + Math.floor(i / 3) * 52;
-    drawArt(monArt(m.sp, 'icon'), cx - 16, cy + (((this.t >> 4) + i) & 1));
+    drawMonNoStage(monArt(m.sp, 'icon'), m.sp, cx - 16, cy + (((this.t >> 4) + i) & 1));
     drawTextC(SPECIES[m.sp].name, cx, cy + 34, '#f6e8d0', null, FONT_SM);
     drawTextC('Lv. ' + m.lvl, cx, cy + 42, '#c8c0e0', null, FONT_SM);
   });
@@ -14967,7 +14978,7 @@ const YARD_CAGES = [[2, 8, 'soaklet'], [4, 8, 'emulet'], [6, 8, 'soaklet'], [16,
     const sx = Math.round(e.px - camX), sy = Math.round(e.py - camY);
     if (sx < -24 || sy < -32 || sx > W + 8 || sy > H + 24) return;
     ctx.drawImage(cageImg(false), sx - 4, sy - 10);
-    drawArt(monArt(e.mon, 'icon'), sx - 3, sy - 9 + ((Game.frame >> 5) & 1), 22, 22);
+    drawMonNoStage(monArt(e.mon, 'icon'), e.mon, sx - 3, sy - 9 + ((Game.frame >> 5) & 1), 22, 22);
     ctx.drawImage(cageImg(true), sx - 4, sy - 10);
   };
 }
@@ -22914,38 +22925,105 @@ const WK = (() => {
     q.ln([16, 60, 30, 58], 1, '#5e4630'); q.ln([38, 60.4, 52, 58.4], 1, '#5e4630');
   });
 
-  /* ---------------- Snapling ---------------- */
+  /* ---------------- Snapling ----------------
+     A hatchling saltie up on its toes, nothing under it: the river bank it used to stand on went with the
+     rest of the line, so the whole croc line is now painted as the animal alone. */
   redrawStage('snapling', p => {
-    const ol = '#889a50', od = '#4a5a34', oll = '#a8b868', be = '#d8d0a0', th = '#f8f8f0', ey = '#e8c040', sh = '#f4f0e4', shd = '#c8c0a8', wa = '#5ab8ec', wl = '#c4ecff';
-    // the river's edge: the muddy bank, water lapping in front, the egg it hatched from
-    p.e(40, 60.6, 24, 2.6, '#8a7a5a'); p.e(12, 61.4, 13, 2.4, wa); p.ln([2, 60.6, 10, 60], 1, wl);
-    p.e(55, 58, 5, 3.2, sh); p.p([50, 57.6, 52, 54.2, 54, 56.4, 56, 53.4, 58, 56.2, 60, 57.6], sh); p.e(55, 59.4, 4, 1, shd);
-    // the tail curling round behind
-    const T = [38, 52, 45, 54, 49, 58, 45, 60.4];
-    taper(p, T, 6, 1.6, ol);
-    for (const k of [0.2, 0.45, 0.7]) { const [x, y, nx, ny] = along(T, k); p.p([x - 1.2, y, x - nx * 2.6, y - ny * 2.6, x + 1.2, y], od); }
-    // far legs
-    p.b(36, 56.4, 3.2, 2.8, od); p.b(22, 56.4, 3.2, 2.8, od);
-    // the body, rows of keeled scutes
-    p.b(30, 50, 11, 6, ol); p.e(28, 54, 9, 2, be);
-    for (let x = 22; x <= 38; x += 4) p.p([x - 1.6, 45.6, x, 42.4, x + 1.6, 45.6], od);
-    // near legs
-    p.b(25, 57.4, 3.6, 3, ol); p.b(38.6, 57, 3.4, 3, ol);
-    // the head, mouth a little open on a row of tiny teeth, a bright eye up top
-    p.b(16, 48, 6, 4.4, ol); p.p([12, 45.6, 3, 47.6, 3, 50.6, 12, 51.4], ol);
-    p.ln([4, 49.6, 14, 50.2], 1, od);
-    for (const x of [5, 8, 11]) p.p([x, 49.6, x + 1, 51.8, x + 2, 49.6], th);
-    p.b(15, 44, 2.8, 2.4, ol); p.ci(15, 44, 1.5, ey); p.r(14.2, 43.8, 1.6, 0.8, '#1a1410');
+    const ol = '#889a50', od = '#4a5a34', odd = '#36442a', be = '#d8d0a0', bed = '#b4ae82', th = '#f8f8f0', ey = '#e8c040', bd = '#c6be62';
+    // the tail, curling up and away behind it instead of trailing into water
+    const T = [36, 51.6, 44, 50.6, 50.6, 47.4, 55.4, 42, 57.6, 35.6];
+    taper(p, T, 8.4, 1.4, ol);
+    for (const k of [0.08, 0.28, 0.5, 0.72]) {
+      const [x, y, nx, ny] = along(T, k), tx = ny, ty = -nx;
+      p.p([x - tx * 1.6, y - ty * 1.6, x - nx * 3.2, y - ny * 3.2, x + tx * 1.6, y + ty * 1.6], od);
+    }
+    // the far pair of legs, held back in shadow
+    for (const [x, y] of [[38.4, 56], [22.4, 56]]) { p.b(x, y, 3.2, 3.6, od); p.e(x, y + 3.6, 3, 1.2, odd); }
+    // a plump barrel of a body with a soft cream belly
+    p.b(29.6, 49.6, 12.5, 7.4, ol); p.e(28, 53.6, 10, 2.6, be); p.ln([19.4, 54.4, 37, 53.6], 1, bed);
+    // pale hatchling bands, then two rows of soft keeled scutes down the back
+    for (const x of [23.6, 29.2, 34.8]) p.ln([x, 44.2, x - 1.2, 52.6], 1.6, bd);
+    for (let x = 21; x <= 38; x += 4.2) p.p([x - 1.8, 45, x, 41.2, x + 1.8, 45], od);
+    for (let x = 23; x <= 36; x += 4.2) p.p([x - 1.5, 47.6, x, 44.6, x + 1.5, 47.6], odd);
+    // the near pair of legs, splayed the way a hatchling stands
+    for (const [x, y] of [[34.6, 56.6], [20.4, 56.6]]) { p.b(x, y, 3.8, 3.8, ol); p.e(x - 0.4, y + 3.7, 3.6, 1.3, od); }
+    // the head: a short broad snout, the mouth cracked open on needle teeth
+    p.b(15.6, 47, 6.8, 5.2, ol);
+    p.p([12.6, 43.8, 3.4, 46, 2.6, 49.6, 12.6, 50.4], ol);
+    p.p([12.8, 50.8, 3.6, 51, 4.6, 53.2, 12.8, 53], od);
+    p.ln([3.6, 50.2, 14, 50.2], 1, odd);
+    for (const x of [5.2, 7.6, 10, 12.4]) p.p([x - 0.9, 50.4, x, 52.4, x + 0.9, 50.4], th);
+    for (const x of [6.4, 8.8, 11.2]) p.p([x - 0.8, 51.2, x, 49.4, x + 0.8, 51.2], th);
+    // the nostril bump, and the bright eye set high on the skull
+    p.e(3.6, 45.8, 2, 1.4, ol); p.r(2.8, 45.2, 1, 1, odd);
+    p.b(14.6, 42.8, 3.2, 2.8, ol); p.ci(14.6, 42.8, 1.7, ey); p.r(13.7, 42.6, 1.8, 0.8, '#1a1410');
   }, q => {
-    q.scales(30, 49, 9, 4, 20, '#a8b868', '#3a4a28');
-    q.px(14.2, 43.2, '#ffffff');
-    q.px(4, 47.4, '#3a4a28'); q.px(1.4, 60, '#ffffff');
-    q.claws([[22, 59.6, 2.9, 1.2], [35.6, 59.4, 2.9, 1.2]], '#d8d0b0');
+    q.scales(29.6, 49, 10.5, 5, 18, '#a8b868', '#36442a');
+    q.ln([19.6, 46.4, 38, 45.4], 1, '#4a5a34');
+    q.eye(14.6, 42.8, 2.2, '#e8c040', true);
+    q.px(2.8, 45.2, '#2a3420'); q.px(13.4, 41.6, '#ffffff');
+    q.claws([[18, 60, 2.9, 1.3], [32.2, 60, 2.9, 1.3]], '#e8e0c8');
   });
 
-  /* ---------------- Saltjaw: barnacles on its armour, the river mouth around it ---------------- */
-  dress('saltjaw', p => { sand(p, 34, 58.6, 28); p.e(6, 60.6, 9, 2.4, '#5ab8ec'); p.ln([0, 58.8, 4, 58, 8, 59, 12, 58.4, 15, 59.6], 1.4, '#f2faff'); },
-    p => { for (const [x, y, r] of [[27.6, 44.4, 1.3], [29.8, 43.6, 1.05], [28.8, 45.8, 0.85], [40.8, 44.2, 1.15], [42.6, 45, 0.85]]) { p.p([x - r, y + 0.6, x - r * 0.4, y - r * 1.1, x + r * 0.4, y - r * 1.1, x + r, y + 0.6], '#e8e4d8'); p.ci(x, y - r * 0.8, r * 0.36, '#8a8478'); } });
+  /* ---------------- Saltjaw ----------------
+     Old Mossback: a gigantic barnacle-crusted saltie, hauled right out of the water and standing on nothing
+     at all. Long low slab of a body, a head a third of its length, armour keels, weed off the old barnacles. */
+  redrawStage('saltjaw', p => {
+    const ol = '#6c7c4a', oll = '#8a9a60', od = '#3c4a2c', odd = '#28341c', be = '#c6c296', bed = '#9a9670', th = '#f6f6ec', ey = '#e8c040',
+      bn = '#cdc6ac', bnl = '#e6e0cc', bnd = '#5c564a', mo = '#4e7030', mod = '#365020', sc = '#b4b090';
+    // a small barnacle: a low dome with a dark hole in the middle
+    const barn = (x, y, r) => { p.e(x, y, r, r * 0.82, bn); p.e(x - r * 0.22, y - r * 0.28, r * 0.5, r * 0.38, bnl); p.e(x, y + r * 0.06, r * 0.34, r * 0.26, bnd); };
+    // a heavy leg: thigh swept back, shin braced forward, a broad splayed foot
+    const leg = (x, c, cd) => { taper(p, [x + 3, 50.6, x - 1.8, 55.4, x - 0.8, 59], 9, 5.2, c); p.ln([x + 1.6, 52.6, x - 1.4, 55.6], 1, cd); p.e(x - 1.4, 59.6, 5, 1.7, cd); };
+    // the tail: thick as a log, sweeping back and lifting at the tip, one old chunk bitten out of it
+    const T = [43, 48.6, 52, 48.4, 58.6, 46, 62.6, 40.4];
+    taper(p, T, 17, 3, ol);
+    for (const k of [0.12, 0.34, 0.56, 0.78, 0.95]) {
+      const [x, y, nx, ny] = along(T, k), tx = ny, ty = -nx, h = 5.2 - k * 3;
+      p.p([x - tx * 2, y - ty * 2, x - nx * h, y - ny * h, x + tx * 2, y + ty * 2], od);
+    }
+    // the far pair of legs, planted wide and in shadow
+    leg(46.6, od, odd); leg(26.4, od, odd);
+    // a long low slab of a body, pale cracked belly plates along the bottom
+    p.b(33, 45.8, 17, 9.4, ol); p.e(31, 52.4, 13.6, 3.2, be);
+    for (const x of [23, 27.6, 32.2, 36.8]) p.ln([x, 50.2, x - 0.8, 54.8], 1, bed);
+    // two rows of armour keels down the back
+    for (const [x, h] of [[19, 4.4], [23.4, 6], [27.8, 5.4], [32.2, 6.2], [36.6, 4.8], [41, 5.8], [45.4, 4.2], [48.6, 3]]) {
+      p.p([x - 2.3, 38.2, x, 38.2 - h, x + 2.3, 38.2], od); p.p([x - 2.3, 38.2, x, 38.2 - h, x - 0.5, 37.8], oll);
+    }
+    for (let x = 21.2; x <= 46.1; x += 4.4) p.p([x - 1.9, 41.6, x + 0.6, 37.4, x + 2.8, 41.6], odd);
+    p.ln([19, 38.6, 48, 38.6], 1, odd);
+    // the near pair of legs
+    leg(42.4, ol, od); leg(22.4, ol, od);
+    // the great slab head, a third of its length, the eye up on its turret
+    p.b(17, 42.4, 9, 6.4, ol);
+    p.p([14.6, 36.4, 5, 37.4, 1, 39.6, 0.3, 43.4, 2.6, 46.4, 15, 47], ol);
+    p.p([15.2, 47.4, 3, 47.2, 2.2, 50.2, 5.4, 51.4, 15.6, 51], od);
+    p.ln([2.8, 46.6, 16, 46.6], 1, odd);
+    // the big teeth: the lower ones ride up outside the lip, the way a saltie's do
+    for (const x of [3.6, 6.6, 9.6, 12.4]) p.p([x - 1.2, 46.8, x, 50, x + 1.2, 46.8], th);
+    for (const x of [5.1, 8.1, 11, 13.8]) p.p([x - 1.1, 47.4, x, 44, x + 1.1, 47.4], th);
+    // nostrils, brow ridge and the cold yellow eye
+    p.e(1.8, 39.4, 2.4, 1.6, ol); p.r(1, 38.6, 1, 1, odd);
+    p.p([12.6, 38.6, 20.4, 37.2, 20.6, 39.4, 13, 40.6], oll);
+    p.b(16.6, 35.4, 4.2, 3.2, ol); p.ci(16.6, 35.4, 2, ey); p.r(15.5, 35.2, 2.2, 0.8, '#1a1410');
+    // barnacles crusted in clusters along the armour, the shoulder and the old snout
+    for (const [x, y, r] of [[22.4, 41.4, 1.6], [24.8, 43.4, 1.1], [21.6, 44.2, 0.9],
+      [49.6, 44.2, 1.5], [52.4, 46.2, 1.1], [10.4, 41.4, 1.3], [12.4, 43.2, 0.9]]) barn(x, y, r);
+    // weed hanging off the old ones, and a lifetime of scars
+    for (const L of [[23.4, 42.6, 21.8, 47.2, 23.4, 51.8], [49.6, 45.4, 48.2, 49.2, 49.8, 52.8], [10.4, 43, 8.2, 47.2, 9.8, 50.6]]) p.ln(L, 1.8, mo);
+    for (const L of [[23.4, 43.2, 22.4, 46.8], [10.4, 43.4, 8.8, 46.6]]) p.ln(L, 0.7, mod);
+    p.ln([21.4, 44.6, 25.6, 47.8], 1, sc); p.ln([37.6, 43.4, 41.4, 46.4], 1, sc); p.ln([7.6, 42.2, 11.6, 44.6], 1, sc);
+  }, q => {
+    q.scales(33, 45.6, 13.5, 5, 12, '#8a9a60', '#39462a');
+    q.scales(17.4, 43, 6.4, 3.4, 5, '#8a9a60', '#39462a');
+    q.eye(16.6, 35.4, 2.2, '#e8c040', true);
+    q.ln([12, 42.6, 46, 41.6], 1, '#3c4a2c');
+    for (const [x, y] of [[26.8, 42.4], [47.4, 42.6], [7.6, 40.8]]) { q.e(x, y, 1.1, 0.9, '#e2dcc6'); q.px(x, y, '#5c5648'); }
+    q.px(1, 38.6, '#2a3420'); q.px(15.2, 34.2, '#ffffff');
+    q.claws([[18.4, 60, 2.9, 1.5], [38.4, 60, 2.9, 1.5]], '#e8e0c8');
+    q.claws([[20.6, 61, 2.7, 1.2], [40.6, 61, 2.7, 1.2]], '#e8e0c8');
+  });
 
   /* ---------------- something to stand on ---------------- */
   dress('snoozum', p => snow(p, 34, 60, 21));
@@ -24286,12 +24364,8 @@ const WK = (() => {
     // running away up the bank to the right, the tail curling back across the top. It is thrashing a barramundi
     // in its jaws, spray flying, legs braced wide, glaring at whoever's watching
     const hide = '#4e5e3c', hl = '#62724a', dk = '#2c3824', pl = '#3a4a2e', bone = '#e4dcc0', bl = '#c8c09a', bld = '#a8a07a', th = '#f8f8f0', scar = '#a8a080',
-      mud = '#5a4a32', mul = '#7a6446', wa = '#3a7a8a', wl = '#8ad0d8', fs = '#c8d2da', fsd = '#7a8a9a', fsl = '#eef4f8';
+      wl = '#8ad0d8', fs = '#c8d2da', fsd = '#7a8a9a', fsl = '#eef4f8';
     const spike = (x, y, a, l, w, c) => p.p([x + Math.sin(a) * w, y - Math.cos(a) * w, x + Math.cos(a) * l, y + Math.sin(a) * l, x - Math.sin(a) * w, y + Math.cos(a) * w], c);
-    // the muddy bank running back into the distance, water at the front
-    p.e(36, 50, 32, 7.4, mud, -0.42); p.e(38, 48.6, 24, 4, mul, -0.42);
-    p.e(6, 61, 9, 3, wa); p.ln([1, 60.6, 6, 59.8, 12, 60.6], 0.7, wl);
-    p.e(38, 47, 18, 3.6, '#3e3222', -0.5);
     // the tail, running back and curling over at the top, banded, a crest of small scutes
     const tail = [48, 28.6, 55, 23, 60, 16, 61, 9, 57, 4.4, 52, 4];
     taper(p, tail, 12, 2, hide); rings(p, tail, 12, 2, 7, pl, 0.12, 0.92, 1.5);
@@ -25519,7 +25593,7 @@ tlHouse('mangrove', 'mangroveH4', 16, 22, '#5a6a8a', { look: 'man', text: ['I bu
 tlHouse('mangrove', 'mangroveH5', 24, 22, '#8a6a4a', { look: 'angler', text: ['Mud crabs, mud crabs, mud crabs. That\'s the whole menu at my place.'] }, { name: 'Fisher\'s Hut' });
 tlNpc('mangrove',
   { id: 'mgFisher', x: 27, y: 8, dir: 'right', look: 'angler', text: ['The tide brings in the fish, and the fish bring in the Saltjaws. I just bring sandwiches.'] },
-  { id: 'mgKid', x: 14, y: 17, dir: 'down', look: 'kid', wander: true, text: ['Mum says the mud here is a hundred years deep. I\'ve only checked about a metre.'] });
+  { id: 'mgKid', x: 16, y: 21, dir: 'up', look: 'kid2', wander: true, text: ['Mum says the mud here is a hundred years deep. I\'ve only checked about a metre.'] });
 
 // Cinder Plains: the fire brigade, a forge, and burnt gums already sprouting again
 tlInsert('cinder', 'y', 19, 9);
@@ -25650,8 +25724,26 @@ tlNpc('jacaranda',
    The hooks are in World.draw (lightShadows, lightOverlay) and Battle.draw (lightBattleBg,
    lightBattle). ATMOS.on switches all of it off; ATMOS.hour pins the time of day (for testing).
    ========================================================= */
-const ATMOS = { on: OPTS.gfx !== 'classic', hour: null };
-const lightHour = () => { if (ATMOS.hour != null) return ATMOS.hour; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+/* The time of day runs on its own cycle rather than the player's wall clock: one in-game day passes
+   every DAY_MINS minutes of play. It rides G.time, the frame counter that already only ticks while
+   you're actually playing and is already part of the save, so the hour survives a reload and doesn't
+   run on while the game sits closed.
+   The hour is stepped to CLOCK_STEP of an hour rather than left continuous: the grade, the shadows and
+   the battle skies all cache on it, and a value that moved every frame would rebuild those every frame.
+   At five in-game minutes a step the light still reads as a smooth drift.
+   ATMOS.hour pins the clock outright (for testing); ATMOS.realClock puts it back on the wall clock. */
+const DAY_MINS = 48;                                 // real minutes in one in-game day
+const DAY_FRAMES = DAY_MINS * 60 * 60;               // at sixty steps a second
+const DAY_START = 8;                                 // a new game opens at eight in the morning
+const CLOCK_STEP = 1 / 12;                           // five in-game minutes
+const ATMOS = { on: OPTS.gfx !== 'classic', hour: null, realClock: false };
+const lightHour = () => {
+  if (ATMOS.hour != null) return ATMOS.hour;
+  if (ATMOS.realClock) { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+  const t = (typeof G !== 'undefined' && G && G.time) || 0;
+  const h = (DAY_START + (t % DAY_FRAMES) / DAY_FRAMES * 24) % 24;
+  return Math.round(h / CLOCK_STEP) * CLOCK_STEP % 24;
+};
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // 1 in full day, 0 at night, easing through dawn (5:30-8) and dusk (17:30-20)
 const daylight = h => smooth(5.5, 8, h) * (1 - smooth(17.5, 20, h));
@@ -26172,7 +26264,7 @@ function paintCity(g, R, h, r) {
 /* --- people ------------------------------------------------------------------------ */
 const PEOPLE_CACHE = {};
 const COAT_LOOKS = ['boss', 'admin', 'suit', 'shrike', 'raven', 'vesper', 'kestrel'];
-const KID_LOOKS = ['kid'];
+const KID_LOOKS = ['kid', 'kid2'];
 const OLD_LOOKS = ['old', 'oldlady'];
 // people and Wildlings are drawn at twice the pixel density, then shown at their usual size
 const HDQ = 2;
@@ -26202,6 +26294,7 @@ const PEOPLE_STYLE = {
   hiker2: { top: 'tee', straps: 1, pose: 'stride', hair: 'curly', boots: 1 },
   birder: { top: 'shirt', binocs: 1, hair: 'pony', boots: 1 },
   kid: { top: 'tee', print: '#d84a3a', legs: 'shorts', pose: 'cheer', grin: 1 },
+  kid2: { top: 'tee', print: '#f0d060', legs: 'shorts', pose: 'cheer', hair: 'curly', grin: 1 },
   girl: { top: 'blouse', legs: 'skirt', hair: 'long' },
   old: { top: 'cardigan', hair: 'bald', beard: 'stache', wrinkles: 2, pose: 'cane' },
   oldlady: { top: 'cardigan', hair: 'bun', glasses: '#b8945a', wrinkles: 2, legs: 'skirt', pose: 'clasp' },
@@ -27864,8 +27957,11 @@ function mbMax(A, col, w, h, r) {
   return O;
 }
 
-/* glow around a mystical Wildling, at the density it was painted at: the classic rings and element motes,
-   but measured in fine pixels (so the rings follow the silhouette smoothly) and dithered in game pixels */
+/* glow around a mystical Wildling: a solid rim one game pixel thick against the silhouette, then a soft
+   falloff measured in fine pixels, and the element motes on top. The glow is light, so it is allowed to be
+   smooth; it is baked into the cached sprite, so it costs nothing per frame. The radius is deliberately the
+   same as the classic one (plenty of these designs already reach the edge of their canvas), and the two
+   colours are left exactly as they were, because mondetail picks aura pixels out by exact colour. */
 function mbAura(c, col, size, kind) {
   const s = size >= 100 ? 2 : 1, R = (size >= 64 ? 3 : 1) * s;
   const g = c.getContext('2d'), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, N = w * h;
@@ -27882,15 +27978,18 @@ function mbAura(c, col, size, kind) {
     }
     q = nq;
   }
-  const A = hex2rgb(col), B = hex2rgb(shade(col, 0.55));
+  const A = hex2rgb(col), B = hex2rgb(shade(col, 0.55)), GLOW = 0.72;
   for (let i = 0; i < N; i++) {
     const k0 = dist[i]; if (k0 === 0 || k0 === 255) continue;
-    const x = i % w, y = (i / w) | 0, X = (x / s) | 0, Y = (y / s) | 0, k = Math.ceil(k0 / s);
-    // dithered in game pixels, so the pattern stays even when shown at 1.5 screen pixels per sprite pixel
-    const on = k === 1 ? ((X + Y) & 1) === 0 || ((X * 3 + Y) % 5 === 0) : k === 2 ? ((X + Y) % 4 === 0) : ((X % 4 === 0) && (Y % 4 === 2));
-    if (!on) continue;
-    const C2 = k === 1 ? A : B, o = i * 4;
-    d[o] = C2[0]; d[o + 1] = C2[1]; d[o + 2] = C2[2]; d[o + 3] = 255;
+    const o = i * 4;
+    // the innermost game pixel is solid, so the rim reads as one clean line of light instead of a checker
+    if (Math.ceil(k0 / s) === 1) { d[o] = A[0]; d[o + 1] = A[1]; d[o + 2] = A[2]; d[o + 3] = 255; continue; }
+    // beyond it the glow fades out on the fine grid. The alpha never goes above 128, so the body test in
+    // mondetail (alpha > 128) keeps ignoring these pixels whatever colour they end up near.
+    const t = (k0 - s) / (R - s + 1);
+    const a = Math.min(128, Math.round(255 * GLOW * Math.pow(1 - t, 1.6)));
+    if (a <= 4) continue;
+    d[o] = B[0]; d[o + 1] = B[1]; d[o + 2] = B[2]; d[o + 3] = a;
   }
   if (kind && AURA_FX[kind] && R >= 3) {
     const c1 = hex2rgb(AURA_FX[kind][0]), c2 = hex2rgb(AURA_FX[kind][1]);
@@ -28365,6 +28464,69 @@ function monArt(sp, mode = '') {
 }
 // draw a sprite at its usual size whatever density it was painted at (w and h default to that size)
 function drawArt(img, x, y, w, h) { const k = img._hd || 1; ctx.drawImage(img, x, y, w === undefined ? img.width / k : w, h === undefined ? img.height / k : h); }
+
+/* --- the painted habitat under a Wildling ----------------------------------------------
+   Most Wildlings are painted standing on a scrap of their own habitat: grass, water, ash, a log,
+   a storm cloud. On a battle backdrop that reads as a little diorama, which is the intent, but on
+   the map or in a close-up it looks like the creature is carrying a patch of turf around with it.
+   monStage measures that base once per species, as a fraction of the sprite's height, by reading the
+   finished icon: a staged sprite ends in a wide plateau that drops away sharply where the habitat
+   stops, while an unstaged one just tapers to its feet. Classic art is never staged, so it reports 0. */
+/* Some bases are angled, small or irregular and never form the wide flat plateau the measurement
+   below looks for: a mound the creature sits in, a pebbled bank, a mossy log under a hanging shape.
+   Those were checked by eye, species by species, and the height of the base is recorded here in
+   pixels of the 64px icon. Everything not listed is measured automatically. */
+const MON_STAGE_FIX = {
+  faerguin: 3,
+  joeling: 4, wallarang: 4, boxaroo: 4, lunabil: 4, cassowarden: 4, emulet: 4, dingorra: 4,
+  termound: 4, yowlet: 4, yowlurk: 4,
+  quokkit: 5, grinokka: 5, bilbit: 5, dinglet: 5, relicub: 5, cassowlet: 5, mandibull: 5,
+  glintle: 5, fanlet: 5, boomble: 5, billet: 5, vanelet: 5, floelet: 5, spectrafan: 5,
+  rangling: 6, snowsprig: 6, antick: 6, flurrabit: 6, didgelet: 6, snoozum: 6, blizzhare: 6,
+  frostcap: 7, glimmet: 7, glintseed: 7, peglet: 7, dropcub: 7,
+  rimespore: 8, mindle: 10
+};
+/* A mystic Wildling is painted inside a dithered aura, and those dots are painted pixels like any other,
+   so a plateau of them would read as a base. The aura is drawn in its own two colours (the species' mystic
+   colour and a shade of it) plus the element motes, and its soft outer pixels are half transparent, so
+   mondetail.js tells aura from body by exact colour together with an alpha test. The measurement below
+   does the same, and with the aura set aside it reports what it would for a Wildling that had none. */
+const MON_AURA_COLS = {};
+function monAuraCols(sp) {
+  if (MON_AURA_COLS[sp]) return MON_AURA_COLS[sp];
+  const set = new Set(), my = (SPECIES[sp] || {}).mystic;
+  if (my) {
+    const add = hx => { const [r, g, b] = hex2rgb(hx); set.add((r << 16) | (g << 8) | b); };
+    add(my); add(shade(my, 0.55));
+    for (const t in AURA_FX) for (const hx of AURA_FX[t]) add(hx);
+  }
+  return MON_AURA_COLS[sp] = set;
+}
+const MON_STAGE = {};
+function monStage(sp) {
+  if (!ATMOS.on) return 0;
+  if (MON_STAGE[sp] !== undefined) return MON_STAGE[sp];
+  if (MON_STAGE_FIX[sp]) return MON_STAGE[sp] = MON_STAGE_FIX[sp] / 64;
+  const c = monArt(sp, 'icon'), w = c.width, h = c.height, N = Math.min(12, h);
+  const d = c.getContext('2d').getImageData(0, 0, w, h).data, fill = [], aura = monAuraCols(sp);
+  for (let i = 0; i < N; i++) {
+    const y = h - 1 - i; let n = 0;
+    for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (d[o + 3] > 128 && !aura.has((d[o] << 16) | (d[o + 1] << 8) | d[o + 2])) n++; }
+    fill.push(n * 100 / w);
+  }
+  let peak = 0, at = 0;
+  for (let i = 0; i < 10; i++) if (fill[i] > peak) { peak = fill[i]; at = i; }
+  if (peak < 80) return MON_STAGE[sp] = 0;                 // never spans the canvas: nothing painted under it
+  let i = at; while (i < N && fill[i] >= peak * 0.75) i++;  // climb while the row stays nearly as wide
+  return MON_STAGE[sp] = i / h;
+}
+// draw a Wildling with that painted base left off
+function drawMonNoStage(img, sp, x, y, w, h) {
+  const k = img._hd || 1, dw = w === undefined ? img.width / k : w, dh = h === undefined ? img.height / k : h;
+  const st = monStage(sp);
+  if (!st) { ctx.drawImage(img, x, y, dw, dh); return; }
+  ctx.drawImage(img, 0, 0, img.width, Math.round(img.height * (1 - st)), x, y, dw, Math.round(dh * (1 - st)));
+}
 /* ---- movefx.js ---- */
 'use strict';
 /* =========================================================
@@ -29980,21 +30142,9 @@ const ARRIVALS = { loading: 0, pending: new Set(), reserved: new Map() };
   const _moveEnt = moveEnt; moveEnt = async function (e, ...a) { const w = waitFor(e); if (w && ARRIVALS.pending.has(w)) await w; return _moveEnt(e, ...a); };
   const _startBattle = startBattle; startBattle = async function (o) { if (ARRIVALS.pending.size) await World.arrivals(); return _startBattle(o); };
 
-  // a fading-in entity is drawn see-through; creatures with ground baked in have it clipped for the overworld
-  const GROUND_BAKED = new Set(['thylakit', 'thylaspectre', 'saltjaw', 'yowrath', 'monsoona', 'arridune', 'ashbloom']);
+  // a fading-in entity is drawn see-through
   const _drawEnt = World.drawEnt;
   World.drawEnt = function (e, camX, camY, th) {
-    if (e.mon && GROUND_BAKED.has(e.mon)) {
-      const sx = Math.round(e.px - camX), sy = Math.round(e.py - camY);
-      if (sx >= -24 && sy >= -32 && sx <= W + 8 && sy <= H + 24) {
-        ctx.save();
-        ctx.rect(sx + 8 - 16, sy + 15 - 32, 32, 28); ctx.clip();
-        if (e.fadeA !== undefined && e.fadeA < 1) ctx.globalAlpha *= e.fadeA;
-        _drawEnt.call(this, e, camX, camY, th);
-        ctx.restore();
-      }
-      return;
-    }
     if (e.fadeA === undefined || e.fadeA >= 1) return _drawEnt.call(this, e, camX, camY, th);
     ctx.save(); ctx.globalAlpha *= e.fadeA; _drawEnt.call(this, e, camX, camY, th); ctx.restore();
   };
@@ -31338,7 +31488,7 @@ const WA_FEAT = {
   sedge(q, r) { for (let i = 0; i < 2; i++) { const x = 2 + (r() * 11 | 0), y = 6 + (r() * 8 | 0); for (const [a, h] of [[0, 3], [1, 5], [2, 4], [3, 2]]) q.rect(x + a, y - h, 1, h, a & 1 ? '#4a6a2a' : '#6a8a3a'); } },
   propagule(q, r) { for (let i = 0; i < 2; i++) { const x = 3 + (r() * 10 | 0), y = 5 + (r() * 8 | 0); q.rect(x, y, 1, 4, '#6a8a3a'); q.set(x, y + 3, '#7a5a3a'); q.set(x - 1, y - 1, '#5aa040'); q.set(x + 1, y - 1, '#5aa040'); } },
   mud(q, r, S) { const x = 2 + (r() * 8 | 0), y = 4 + (r() * 7 | 0), c = '#6a5a40'; q.rect(x, y, 6, 3, c); q.rect(x + 1, y + 3, 4, 1, c); q.set(x + 2, y + 1, '#4e4230'); q.set(x + 4, y, '#8a7a5a'); },
-  cinder(q, r) { for (let i = 0; i < 6; i++) { const x = r() * 15 | 0, y = r() * 15 | 0; q.set(x, y, r() < 0.3 ? '#6a2a22' : '#2a2626'); if (r() < 0.4) q.set(x + 1, y, '#3a3434'); } },
+  cinder(q, r) { for (let i = 0; i < 4; i++) { const x = 1 + (r() * 13 | 0), y = 1 + (r() * 13 | 0); q.rect(x, y, 2, 1, r() < 0.3 ? '#6a4038' : '#4e4644'); if (r() < 0.5) q.set(x + (r() < 0.5 ? 0 : 1), y + 1, '#5e5654'); } },
   pumice(q, r) { const x = 3 + (r() * 9 | 0), y = 4 + (r() * 8 | 0); q.rect(x, y, 4, 3, '#c8c2b8'); q.rect(x + 1, y - 1, 2, 1, '#dcd6cc'); q.set(x + 1, y + 1, '#9a948a'); q.set(x + 3, y + 2, '#9a948a'); q.rect(x, y + 3, 4, 1, '#5a5450'); },
   lavacrack(q, r) {
     // a plate of cooled lava, its crust split by a few cracks
@@ -31387,7 +31537,9 @@ function waGround(q, S, v, f = 0) {
         q.rect(x, y, w, 2, c); q.set(x, y, shade(c, 0.35)); q.rect(x, y + 2, w, 1, shade(G[0], -0.15));
       }
       break;
-    case 'ash': for (let i = 0; i < 12; i++) q.set(r() * 16 | 0, r() * 16 | 0, ['#5a5452', '#b8b0a8', '#4a4444'][r() * 3 | 0]); break;
+    // settled ash: half as many flecks as before, on the ground's own ramp and laid in short runs,
+    // so it reads as drift rather than salt-and-pepper static
+    case 'ash': for (let i = 0; i < 6; i++) { const x = r() * 15 | 0, y = r() * 15 | 0; q.rect(x, y, 1 + (r() * 2 | 0), 1, [G[1], G[2], shade(G[0], -0.2)][r() * 3 | 0]); } break;
     case 'snow':
       for (let i = 0; i < 2; i++) { const x = r() * 10 | 0, y = 2 + (r() * 12 | 0); q.rect(x, y, 5, 1, G[1]); q.rect(x + 1, y + 1, 3, 1, '#e2eaf2'); }
       for (let i = 0; i < 4; i++) q.set(r() * 16 | 0, r() * 16 | 0, '#ffffff');
@@ -31698,9 +31850,10 @@ function waRock(q, S, tx, ty, open, feat) {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     if (!rock(x, y)) continue;
     if (!rk(x - 1, y) || !rk(x + 1, y) || !rk(x, y - 1) || !rk(x, y + 1)) { q.set(x, y, K.out); continue; }
+    const F = K.face;
     if (y < ft[x]) {
       // the sides of the mass show as a narrow wall: sunlit on the west, in shade on the east, under a bright rim
-      const dE = E ? 15 - iE[y] - x : 9, dW = Wo ? x - iW[y] : 9, F = K.face, band = (y + (wy0 & 15)) % 3 === 2;
+      const dE = E ? 15 - iE[y] - x : 9, dW = Wo ? x - iW[y] : 9;
       // pixel-first: discrete edge colors, crisp transitions
       if (dE <= 1) q.set(x, y, F[1]);  // shadow edge
       else if (dE === 2) q.set(x, y, F[0]);  // edge face
@@ -33090,6 +33243,160 @@ function waDarkness(w) {
     ctx.fillRect(tx * 16 - w.camX + 3 + (h % 9), ty * 16 - w.camY + 2 + (h * 3) % 11, 1, 1);
     if (t === 'Y') ctx.fillRect(tx * 16 - w.camX + 11 - (h % 5), ty * 16 - w.camY + 9, 1, 1);
   }
+}
+/* ---- weather.js ---- */
+'use strict';
+/* =========================================================
+   WILDBOUND — weather.js   (Modern graphics only)
+   Rain over the rainforest and the mangroves, and storms over the Thunderhead country.
+   The rain itself is drawn on the pixel grid: whole-pixel streaks one pixel wide, because the player
+   is meant to read its edges. The tint and the lightning flash are light, so they stay smooth, and
+   the tint goes under the atmosphere pass while the streaks go over it. Classic gets no weather.
+   ========================================================= */
+// per map theme: how hard it rains, how it falls, what it does to the colour, and whether it storms
+const WEATHER = {
+  tropic: { n: 160, len: 8, spd: 7.6, slant: 3.4, tint: '#5f6c98', tintA: 0.80, btlA: 0.34, sky: '#49536e', skyLo: '#7e879c', storm: 1 },  // Thunderhead and the storm country
+  jungle: { n: 112, len: 6, spd: 5.6, slant: 1.4, tint: '#6e8a78', tintA: 0.66, btlA: 0.40, sky: '#93a596', skyLo: '#c2c9bf', storm: 0 },  // Fernvale rainforest: it always rains
+  swamp:  { n: 54,  len: 4, spd: 4.2, slant: 1.0, tint: '#869c8c', tintA: 0.50, btlA: 0.30, sky: '#9caa9f', skyLo: '#c8cec5', storm: 0 }   // mangroves: a thin drizzle
+};
+const WX = { t: 0, flash: 0, next: 240, boom: -1, bolt: null };
+const RAIN_C = ['rgba(186,212,238,0.42)', 'rgba(210,232,250,0.60)', 'rgba(236,248,255,0.80)'];
+
+// the weather on this map, or null: indoors and in Classic there is none
+function weatherOf(w) {
+  if (typeof ATMOS === 'undefined' || !ATMOS.on || !w || !w.def || w.def.indoor) return null;
+  return WEATHER[w.def.theme] || null;
+}
+// the colour the weather pulls the scene towards: a multiply over the graded scene, so an overcast sky
+// drains the warmth out of it rather than just laying a blue film on top
+function weatherTint(P, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = a === undefined ? P.tintA : a;
+  ctx.fillStyle = P.tint; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+/* The battle sky is a painted backdrop, so a storm there wants real weather in it rather than a wash over
+   a blue one: a bank of dark cumulus rolling across the top, lit along their upper edges, and a fork of
+   lightning when a strike goes off. This stands in for the fair-weather cloud layer. */
+function weatherClouds(P, b) {
+  if (typeof bgFamily !== 'function' || !b || bgFamily(b.bgKind) !== 'out') return;
+  const t = WX.t, g = ctx;
+  g.save(); g.imageSmoothingEnabled = true;
+  // an overcast base first, so none of the backdrop's blue shows through the bank
+  const base = g.createLinearGradient(0, 0, 0, 74);
+  base.addColorStop(0, '#39415a'); base.addColorStop(0.6, '#5b6479'); base.addColorStop(1, '#9aa1ac');
+  g.fillStyle = base; g.fillRect(0, 0, W, 74);
+  // rolling cumulus: many overlapping lobes per row, close in tone so they read as one mass rather
+  // than a line of bubbles, each row drifting at its own speed for depth
+  const bank = (yBase, rad, drift, dark, lit, n) => {
+    for (let i = 0; i < n; i++) {
+      const sp = i * 29, x = ((sp * 11 + t * drift) % (W + 140)) - 70;
+      const y = yBase + ((sp * 17) % 11) - 5, rr = rad * (0.6 + ((sp * 13) % 12) / 16);
+      g.fillStyle = dark; g.beginPath(); g.arc(x, y + rr * 0.26, rr, 0, 7); g.fill();
+      g.fillStyle = lit; g.beginPath(); g.arc(x - rr * 0.18, y - rr * 0.22, rr * 0.7, 0, 7); g.fill();
+    }
+  };
+  bank(26, 19, 0.05, '#454d66', '#525a73', 26);
+  bank(14, 17, 0.09, '#363d54', '#434b62', 26);
+  bank(3, 14, 0.14, '#2a3146', '#353c51', 24);
+  // the underside, hanging low and heavy over the horizon. It has to fade in from nothing at the top as
+  // well as out at the bottom: starting it part-way down at full strength draws a hard line across the sky
+  const low = g.createLinearGradient(0, 0, 0, 76);
+  low.addColorStop(0, 'rgba(30,36,50,0)'); low.addColorStop(0.46, 'rgba(30,36,50,0.55)'); low.addColorStop(1, 'rgba(30,36,50,0)');
+  g.fillStyle = low; g.fillRect(0, 0, W, 76);
+  g.restore();
+}
+// a fork of lightning, worked out once per strike so it holds still while it is on screen
+function weatherMakeBolt(seed) {
+  const r = srand(seed >>> 0), pts = []; let x = 34 + r() * (W - 68), y = -4;
+  // short steps with a hard sideways kick each time, so it zig-zags rather than drifting
+  while (y < 64) { pts.push([Math.round(x), Math.round(y)]); y += 5 + r() * 6; x += (r() < 0.5 ? -1 : 1) * (7 + r() * 11); }
+  pts.push([Math.round(x), Math.round(y)]);
+  const fork = []; const k = 2 + ((seed >>> 3) % 2);
+  if (pts[k]) { let fx = pts[k][0], fy = pts[k][1]; for (let i = 0; i < 3; i++) { fork.push([Math.round(fx), Math.round(fy)]); fy += 6 + r() * 8; fx += (r() < 0.5 ? -1 : 1) * (8 + r() * 10); } }
+  return { pts, fork };
+}
+// drawn after the flash, or the flash washes it off the screen
+function weatherDrawBolt() {
+  const g = ctx, { pts, fork } = WX.bolt;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const line = (P2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(P2[0][0], P2[0][1]); for (let i = 1; i < P2.length; i++) g.lineTo(P2[i][0], P2[i][1]); g.stroke(); };
+  line(pts, 9, 'rgba(150,190,255,0.30)'); line(pts, 4.5, 'rgba(190,220,255,0.75)'); line(pts, 2.2, '#f2f7ff');
+  if (fork.length > 1) { line(fork, 5, 'rgba(150,190,255,0.28)'); line(fork, 2.4, 'rgba(200,226,255,0.8)'); line(fork, 1.2, '#f2f7ff'); }
+  g.restore();
+}
+/* Battles are fought in front of a painted sky, and a blue one under a downpour looks wrong. This pulls
+   the sky down to an overcast grey, heaviest at the top and gone by the horizon, so the backdrop's own
+   clouds darken into storm cloud instead of being painted over. Outdoor backdrops only. */
+function weatherSky(P, b) {
+  if (P.storm) return;                 // a storm paints its own bank in weatherClouds instead
+  if (typeof bgFamily !== 'function' || !b || bgFamily(b.bgKind) !== 'out') return;
+  const g = ctx.createLinearGradient(0, 0, 0, 104);
+  g.addColorStop(0, P.sky); g.addColorStop(0.68, P.skyLo); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, 104); ctx.restore();
+}
+/* the rain, and over the storm country the flash of a strike. Each drop keeps its own column and
+   falls at its band's speed, so the screen reads as three depths rather than one flat sheet. */
+function weatherDraw(P) {
+  WX.t++;
+  const t = WX.t;
+  ctx.save();
+  for (let i = 0; i < P.n; i++) {
+    const band = i % 3, k = 0.6 + band * 0.32;
+    const span = H + 24, y = ((i * 71 + t * P.spd * k) % span) - 12;
+    const sway = Math.sin((t + i * 17) / 46) * 1.4;
+    const x = ((i * 53 + ((i * 29) % 7)) % (W + 24)) - 12 + y * P.slant * 0.06 + sway;
+    ctx.fillStyle = RAIN_C[band];
+    ctx.fillRect(Math.round(x), Math.round(y), 1, Math.round(P.len * k));
+  }
+  // a drop breaking on the ground: a one-pixel tick, a few at a time
+  ctx.fillStyle = 'rgba(226,242,255,0.5)';
+  for (let i = 0; i < (P.n >> 3); i++) {
+    const p = (t / 9 + i * 13) | 0, x = (p * 97 + i * 41) % W, y = (p * 59 + i * 23) % H;
+    if ((t + i * 5) % 18 < 3) { ctx.fillRect(x, y, 2, 1); ctx.fillRect(x - 1, y - 1, 1, 1); ctx.fillRect(x + 2, y - 1, 1, 1); }
+  }
+  ctx.restore();
+  if (!P.storm) return;
+  // lightning: the sky lights the whole scene for a frame or two, and the thunder follows it
+  if (t >= WX.next) {
+    WX.flash = 1; WX.next = t + 420 + Math.floor(Math.random() * 720);
+    WX.boom = t + 14 + Math.floor(Math.random() * 46);
+    WX.bolt = weatherMakeBolt(t * 2654435761);
+  }
+  if (WX.boom === t) { if (typeof sfx === 'function') sfx('thunder'); WX.boom = -1; }
+  if (WX.flash > 0) {
+    const age = WX.flash++, a = age < 2 ? 0.5 : age < 4 ? 0.12 : age < 7 ? 0.34 : age < 11 ? 0.1 : 0;
+    if (a > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(228,238,255,' + a + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    else WX.flash = 0;
+  }
+}
+{
+  // the overcast tint and the rain both go over the atmosphere pass, under the UI
+  const _lightOverlay = lightOverlay;
+  lightOverlay = function (w, camX, camY) {
+    const P = weatherOf(w);
+    _lightOverlay(w, camX, camY);
+    if (P) { weatherTint(P); weatherDraw(P); }
+  };
+  // a fight in the rain is still in the rain: the map you were standing on decides it, and it lands over
+  // the combatants but under the move effects and the boxes
+  const _lightBattle = lightBattle;
+  lightBattle = function (b) {
+    _lightBattle(b);
+    const P = weatherOf(World);
+    if (P) {
+      weatherSky(P, b); weatherTint(P, P.btlA); weatherDraw(P);
+      if (P.storm && WX.bolt && WX.flash > 0 && WX.flash < 9) weatherDrawBolt();
+    }
+  };
+  // a storm paints its own sky instead of the fair-weather clouds; lighter rain keeps them, darkened
+  const _lightBattleBg = lightBattleBg;
+  lightBattleBg = function (b) {
+    const P = weatherOf(World);
+    if (!P || !P.storm) return _lightBattleBg(b);
+    weatherClouds(P, b);
+  };
 }
 /* ---- main.js ---- */
 'use strict';
