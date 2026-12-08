@@ -30633,63 +30633,6 @@ function vsTuft(g, x, y, s, col, hi) { g.strokeStyle = col; g.lineWidth = 0.6; f
 /* --- the places -------------------------------------------------------------------------- */
 const VISTA_PAINT = {
   // Coral Cove: a bright noon, a jetty over the reef, the town on its green headland
-  coral(g, r) {
-    vsSky(g, [[0, '#3f86d8'], [0.7, '#9fd0f0'], [1, '#d8f0f6']], 0, 86);
-    vsSun(g, 214, 22, 6, '#fffbe8', '#fff4c8', 60);
-    for (const [x, y, s] of [[40, 26, 1.1], [120, 16, 0.8], [176, 40, 0.7]]) vsCloud(g, x, y, s, '#c8dcec', '#ffffff', r);
-    vsRidge(g, 11, 82, 5, 30, 12, '#7aa8b8', 92);
-    vsWater(g, r, 84, 162, '#3a8ed8', '#3ac8c8', 214, '#ffffff', 320);
-    for (let i = 0; i < 26; i++) { g.globalAlpha = 0.35; g.fillStyle = r() < 0.5 ? '#6ee0d0' : '#2a9ab0'; const y = 104 + r() * 40; g.beginPath(); g.ellipse(r() * W, y, 6 + r() * 14 * (y - 90) / 50, 1 + r() * 2.5 * (y - 90) / 50, 0, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-    // the headland and town on the left
-    g.fillStyle = '#5a9a4a'; g.beginPath(); g.moveTo(-2, 150); g.lineTo(-2, 92); g.quadraticCurveTo(40, 86, 74, 100); g.quadraticCurveTo(96, 112, 110, 150); g.fill();
-    g.fillStyle = '#c8a878'; g.beginPath(); g.moveTo(60, 150); g.quadraticCurveTo(88, 112, 110, 150); g.fill();
-    g.fillStyle = '#7ab85a'; g.beginPath(); g.moveTo(-2, 96); g.quadraticCurveTo(40, 88, 72, 100); g.lineTo(-2, 104); g.fill();
-    const roofs = ['#c8503a', '#3a7ac0', '#e0a040', '#c8503a', '#5a8ac8'];
-    for (let k = 0; k < 6; k++) vsHouse(g, 4 + k * 11 + (k % 2) * 2, 104 + (k % 3) * 9 + k * 1.5, 9, 6, '#f4ecdc', roofs[k % 5], { veranda: k % 2 === 0 });
-    for (const [x, y, h] of [[8, 116, 22], [70, 124, 18]]) vsPalm(g, x, y, h, '#8a6a48', '#3a8a4a', 3, r);
-    // the jetty, running out over the reef
-    const J = t => [lerp(160, 196, t), lerp(176, 98, t), lerp(26, 5, t)];
-    for (let k = 0; k <= 14; k++) { const [x, y, w] = J(k / 14); g.fillStyle = '#4a3424'; g.fillRect(x - w / 2, y, Math.max(0.6, w * 0.06), 6 * (1 - k / 16)); g.fillRect(x + w / 2 - w * 0.06, y, Math.max(0.6, w * 0.06), 6 * (1 - k / 16)); }
-    g.fillStyle = '#a8805a'; g.beginPath(); { const [x0, y0, w0] = J(0), [x1, y1, w1] = J(1); g.moveTo(x0 - w0 / 2, y0); g.lineTo(x1 - w1 / 2, y1); g.lineTo(x1 + w1 / 2, y1); g.lineTo(x0 + w0 / 2, y0); } g.fill();
-    g.strokeStyle = '#7a5a3a'; g.lineWidth = 0.4; for (let k = 1; k < 30; k++) { const [x, y, w] = J(Math.pow(k / 30, 0.8)); g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.stroke(); }
-    // a boat moored at the end
-    g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(203, 101); g.lineTo(216, 101); g.lineTo(213, 104); g.lineTo(205, 104); g.fill(); g.fillStyle = '#c8503a'; g.fillRect(205, 103, 8, 1);
-    g.strokeStyle = '#4a3a2a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(209, 101); g.lineTo(209, 88); g.stroke(); g.fillStyle = '#f8f4e8'; g.beginPath(); g.moveTo(209.4, 89); g.lineTo(215, 99.5); g.lineTo(209.4, 99.5); g.fill();
-    // the beach and its foam line
-    g.fillStyle = vsGrad(g, 0, 148, 0, H, [[0, '#f2e0a8'], [1, '#e0c080']]);
-    g.beginPath(); g.moveTo(-2, H); g.lineTo(-2, 152); for (let x = 0; x <= W + 2; x += 4) g.lineTo(x, 150 + Math.sin(x / 19) * 3 + Math.sin(x / 7) * 1); g.lineTo(W + 2, H); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1.2; g.beginPath(); for (let x = 0; x <= W; x += 4) g.lineTo(x, 149 + Math.sin(x / 19) * 3 + Math.sin(x / 7) * 1); g.stroke();
-    g.fillStyle = 'rgba(160,130,80,0.25)'; g.beginPath(); for (let x = 0; x <= W; x += 4) g.lineTo(x, 152 + Math.sin(x / 19) * 3); g.lineTo(W, 156); g.lineTo(0, 156); g.fill();
-    vsGrain(g, r, 500, 154, H, ['#c8a868', '#fff4d0', '#b89058'], 0.5);
-    for (const [x, y, h, l] of [[236, 194, 70, -10], [252, 194, 54, -6], [-6, 194, 60, 9]]) vsPalm(g, x, y, h, '#7a5a3a', '#2e7a3e', l, r);
-    vsVignette(g, 0.25);
-  },
-  // Opal Ridge: late gold over the red ridge, white mullock heaps and the mine headframes
-  opal(g, r) {
-    vsSky(g, [[0, '#2f5aa8'], [0.55, '#c89a9a'], [1, '#ffc888']], 0, 104);
-    vsSun(g, 44, 78, 8, '#fff0c0', '#ffb860', 90);
-    for (const [x, y, s] of [[150, 20, 1], [212, 36, 0.8], [80, 30, 0.6]]) vsCloud(g, x, y, s, '#c88a8a', '#ffd0a0', r);
-    vsRidge(g, 4, 92, 6, 40, 15, '#9a6a84', 110);
-    // the red ridge: flat tops, banded cliffs, glints of opal
-    g.fillStyle = '#b4502e'; g.beginPath(); g.moveTo(-2, 130); g.lineTo(-2, 102); g.lineTo(30, 100); g.lineTo(44, 90); g.lineTo(150, 88); g.lineTo(166, 98); g.lineTo(200, 97); g.lineTo(212, 86); g.lineTo(258, 85); g.lineTo(258, 130); g.fill();
-    g.fillStyle = '#d8784a'; g.fillRect(46, 88, 102, 2); g.fillRect(212, 86, 46, 2);
-    for (let i = 0; i < 9; i++) { g.fillStyle = vsRgba('#7a2a1a', 0.5); const y = 93 + i * 3.6; g.fillRect(0, y, W, 0.8); }
-    for (let i = 0; i < 40; i++) { g.fillStyle = vsRgba('#6a2414', 0.5); g.fillRect(r() * W, 90 + r() * 20, 0.6, 4 + r() * 10); }
-    for (let i = 0; i < 26; i++) { const x = r() * W, y = 92 + r() * 30, c = ['#7af0e0', '#ff7ab0', '#a0f070', '#80b0ff'][i % 4]; vsGlow(g, x, y, 2.5, c, 0.6); g.fillStyle = c; g.fillRect(x, y, 0.8, 0.8); }
-    // the opal field: dirt, mullock heaps, headframes and the town's tin roofs
-    g.fillStyle = vsGrad(g, 0, 118, 0, H, [[0, '#d07a48'], [1, '#8a3a22']]); g.fillRect(0, 118, W, H - 118);
-    const heap = (x, y, s) => { g.fillStyle = '#efe2cc'; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x, y - s * 1.3, x + s, y); g.fill(); g.fillStyle = '#c8b498'; g.beginPath(); g.moveTo(x, y - s * 0.62); g.quadraticCurveTo(x + s * 0.5, y - s * 0.3, x + s, y); g.lineTo(x + s * 0.2, y); g.fill(); };
-    const frame = (x, y, s) => { g.strokeStyle = '#3a2418'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x - s * 0.5, y); g.lineTo(x, y - s * 1.6); g.lineTo(x + s * 0.5, y); g.moveTo(x - s * 0.3, y - s * 0.6); g.lineTo(x + s * 0.3, y - s * 0.6); g.stroke(); g.beginPath(); g.arc(x, y - s * 1.6, s * 0.25, 0, 7); g.stroke(); };
-    for (const [x, y, s] of [[18, 126, 9], [60, 124, 6], [102, 128, 7], [148, 123, 5], [188, 127, 8], [236, 125, 6], [128, 140, 11], [218, 146, 13]]) heap(x, y, s);
-    frame(60, 118, 6); frame(188, 120, 7); frame(128, 128, 8);
-    for (let k = 0; k < 7; k++) { const x = 30 + k * 26 + (k % 2) * 6, y = 142 + (k % 3) * 5; vsHouse(g, x, y, 12, 6, '#c8c0b4', '#a8acb4', { roofH: 3, win: '#4a3a3a' }); }
-    g.fillStyle = '#9aa0a8'; g.fillRect(16, 146, 6, 8); g.fillStyle = '#7a8088'; g.fillRect(20, 146, 2, 8); g.fillStyle = '#5a3a2a'; g.fillRect(16, 154, 1, 4); g.fillRect(21, 154, 1, 4);
-    vsGrain(g, r, 700, 156, H, ['#6a2a18', '#e0965e', '#a85030'], 0.6, 1, 0.6);
-    for (let i = 0; i < 18; i++) vsTuft(g, r() * W, 170 + r() * 22, 3 + r() * 3, '#9a9a3a', '#d8d070');
-    vsVignette(g, 0.3);
-  },
-  // Jacaranda City: the skyline at golden hour, framed in purple blossom
   jacaranda(g, r) {
     vsSky(g, [[0, '#4a6ac0'], [0.6, '#d8a0b0'], [1, '#ffd0a0']], 0, 134);
     vsSun(g, 196, 86, 7, '#fff4d0', '#ffc890', 80);
@@ -30717,229 +30660,6 @@ const VISTA_PAINT = {
     vsVignette(g, 0.28);
   },
   // Thunderhead: a monsoon storm tower over a town of Queenslanders on the hill
-  thunder(g, r) {
-    vsSky(g, [[0, '#1c2a40'], [0.6, '#4a6070'], [1, '#a8a088']], 0, 120);
-    // the storm cell: a great massif of cloud, broad at the base and towering up into a sheared anvil,
-    // sunlit gold on its western face
-    g.fillStyle = vsGrad(g, 0, 6, 0, 30, [[0, '#ece6e0'], [1, '#8a96aa']]);
-    g.beginPath(); g.moveTo(96, 28); g.quadraticCurveTo(120, 10, 160, 9); g.quadraticCurveTo(220, 9, 256, 18); g.lineTo(256, 24); g.quadraticCurveTo(220, 22, 190, 30); g.lineTo(130, 34); g.fill();
-    const cc = mkCanvas(W * VISTA_HD, H * VISTA_HD), cg = cc.getContext('2d'); cg.scale(VISTA_HD, VISTA_HD);
-    for (let x = 70; x < 232; x += 7) { cg.fillStyle = '#2e3646'; cg.beginPath(); cg.arc(x, 106 + r() * 3, 7 + r() * 3, 0, 7); cg.fill(); }
-    const L = [];
-    for (let y = 104; y > 24; y -= 6) {
-      const t = (104 - y) / 80, half = 78 * (1 - t * 0.62), cx = 150 + t * 8;
-      for (let x = cx - half; x <= cx + half; x += 10 + r() * 4) L.push([x, y + (r() - 0.5) * 4, (9 + r() * 6) * (1 - t * 0.25)]);
-    }
-    for (const [x, y, rad] of L) { cg.fillStyle = '#4e586c'; cg.beginPath(); cg.arc(x + 3, y + 3, rad, 0, 7); cg.fill(); }
-    cg.fillStyle = vsGrad(cg, 70, 0, 236, 0, [[0, '#f4e2c6'], [0.42, '#cfcac6'], [1, '#76839a']]);
-    for (const [x, y, rad] of L) { cg.beginPath(); cg.arc(x, y, rad * 0.95, 0, 7); cg.fill(); }
-    // the underside darkens towards the base, where the rain hangs
-    cg.globalCompositeOperation = 'source-atop';
-    cg.fillStyle = vsGrad(cg, 0, 60, 0, 116, [[0, 'rgba(30,36,52,0)'], [0.7, 'rgba(30,36,52,0.55)'], [1, 'rgba(24,28,40,0.9)']]); cg.fillRect(0, 0, W, H);
-    g.drawImage(cc, 0, 0, W, H);
-    for (let i = 0; i < 320; i++) { g.globalAlpha = 0.18 + r() * 0.2; g.fillStyle = '#9aaabb'; const x = 90 + r() * 130, y = 106 + r() * 26; g.fillRect(x - (y - 106) * 0.2, y, 0.5, 4); }
-    g.globalAlpha = 1;
-    g.strokeStyle = '#fffbd0'; g.lineWidth = 1.1; g.beginPath(); { let x = 176, y = 108; g.moveTo(x, y); while (y < 128) { x += (r() - 0.6) * 7; y += 3 + r() * 3; g.lineTo(x, y); } } g.stroke(); vsGlow(g, 174, 116, 20, '#e0e8ff', 0.45);
-    // green hills and the town
-    vsRidge(g, 7, 118, 6, 38, 14, '#3a6a4a', H);
-    vsRidge(g, 8, 132, 8, 46, 17, '#4a8a4a', H);
-    const roofs = ['#c8503a', '#4a8ac0', '#c8503a', '#e0a820', '#4a8ac0'];
-    for (let k = 0; k < 8; k++) vsHouse(g, 10 + k * 30 + (k % 2) * 6, 140 + (k % 3) * 6, 16, 8, '#f2eee4', roofs[k % 5], { stilts: 4, veranda: true, roofH: 5, lit: '#ffe08a' });
-    g.fillStyle = vsGrad(g, 0, 156, 0, H, [[0, '#5a9a42'], [1, '#2e5a2a']]); g.fillRect(0, 156, W, H - 156);
-    vsGrain(g, r, 600, 158, H, ['#7ab85a', '#2a4a22'], 0.6, 0.6, 2);
-    for (const [x, h, l] of [[14, 70, 6], [36, 54, -4], [244, 64, -8]]) vsPalm(g, x, 196, h, '#6a5a42', '#2a6a3a', l, r);
-    g.fillStyle = 'rgba(160,190,210,0.35)'; g.beginPath(); g.ellipse(150, 178, 30, 3, 0, 0, 7); g.fill();
-    vsVignette(g, 0.4);
-  },
-  // Fernvale: treehouses and rope bridges in the rainforest canopy, light falling through the mist
-  fernvale(g, r) {
-    vsSky(g, [[0, '#a8d8b8'], [1, '#4a8a5a']], 0, H);
-    const layer = (y, col, n, s) => { for (let k = 0; k < n; k++) { g.fillStyle = col; g.beginPath(); g.ellipse(k * W / (n - 1) + (r() - 0.5) * 12, y + r() * 8, s + r() * s * 0.6, s * 0.8, 0, 0, 7); g.fill(); } g.fillRect(0, y, W, H - y); };
-    layer(46, '#8ac0a0', 14, 14); vsHaze(g, 70, 14, '#e8f8f0', 0.5);
-    layer(76, '#5a9a70', 12, 16); vsHaze(g, 100, 12, '#e0f4e8', 0.4);
-    layer(110, '#3a7a4e', 11, 18);
-    // light shafts
-    g.save(); g.globalCompositeOperation = 'screen';
-    for (const x of [70, 120, 190]) { g.fillStyle = vsGrad(g, x, 0, x + 40, H, [[0, 'rgba(255,250,200,0.35)'], [1, 'rgba(255,250,200,0)']]); g.beginPath(); g.moveTo(x, -2); g.lineTo(x + 14, -2); g.lineTo(x + 60, H); g.lineTo(x + 30, H); g.fill(); }
-    g.restore();
-    // great buttressed trunks
-    const trunk = (x, w, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - w * 0.5, -2); g.lineTo(x + w * 0.5, -2); g.lineTo(x + w * 0.6, 160); g.quadraticCurveTo(x + w * 1.4, 180, x + w * 2, H); g.lineTo(x - w * 2, H); g.quadraticCurveTo(x - w * 1.4, 180, x - w * 0.6, 160); g.fill(); g.fillStyle = shade(c, 0.18); g.fillRect(x - w * 0.45, -2, w * 0.25, 170); for (let y = 0; y < 170; y += 6) { g.fillStyle = vsRgba('#1a2a1a', 0.3); g.fillRect(x - w * 0.4 + r() * w * 0.6, y, w * 0.2, 2); } };
-    trunk(40, 14, '#5a4a3a'); trunk(150, 10, '#4a3e30'); trunk(226, 16, '#5a4834');
-    // rope bridges, sagging between the trunks
-    const bridge = (x0, x1, y, sag) => { for (let k = 0; k <= 24; k++) { const t = k / 24, x = lerp(x0, x1, t), yy = y + Math.sin(t * Math.PI) * sag; g.fillStyle = '#a87a4a'; g.fillRect(x - 1, yy, 2.2, 1.4); } g.strokeStyle = '#d8c090'; g.lineWidth = 0.5; for (const dy of [-5, -2.5]) { g.beginPath(); for (let k = 0; k <= 24; k++) { const t = k / 24; g.lineTo(lerp(x0, x1, t), y + dy + Math.sin(t * Math.PI) * sag); } g.stroke(); } };
-    bridge(48, 144, 74, 10); bridge(156, 218, 96, 7);
-    // treehouses on platforms, warm windows
-    const th = (x, y, w, roof) => { g.fillStyle = '#6a4a2a'; g.fillRect(x - 3, y, w + 6, 2); vsHouse(g, x, y, w, 9, '#a8784a', roof, { lit: '#ffd888', roofH: 6 }); g.strokeStyle = '#4a3420'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x - 3, y + 2); g.lineTo(x + w / 2 - 4, y + 12); g.moveTo(x + w + 3, y + 2); g.lineTo(x + w / 2 + 4, y + 12); g.stroke(); };
-    th(28, 70, 22, '#6a8a3a'); th(140, 92, 16, '#a85a3a'); th(214, 60, 22, '#6a8a3a'); th(36, 128, 14, '#a85a3a');
-    // the forest floor and tree ferns up close
-    g.fillStyle = vsGrad(g, 0, 166, 0, H, [[0, '#2e5a32'], [1, '#14301c']]); g.fillRect(0, 166, W, H - 166);
-    const fern = (x, y, h) => { g.strokeStyle = '#3a2a1e'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - h); g.stroke(); for (let k = 0; k < 9; k++) { const a = Math.PI + k / 8 * Math.PI, L = h * 0.8; g.strokeStyle = k % 2 ? '#4a9a3a' : '#6ab84a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + 1, y - h); g.quadraticCurveTo(x + 1 + Math.cos(a) * L * 0.6, y - h + Math.sin(a) * L * 0.6, x + 1 + Math.cos(a) * L, y - h + L * 0.3 * Math.abs(Math.cos(a)) + 4); g.stroke(); } };
-    fern(16, 200, 40); fern(100, 196, 28); fern(196, 200, 36);
-    vsVignette(g, 0.45);
-  },
-  // Elderwood: the hidden town at dusk among the snow gums, the Archive's lamps lit
-  elderwood(g, r) {
-    vsSky(g, [[0, '#18204a'], [0.6, '#5a5a98'], [1, '#e0a0b0']], 0, 110);
-    vsStars(g, r, 70, 60, 0.7);
-    vsPeaks(g, 21, 96, 34, 0.8, '#5a6290', { shadow: '#4a5080', snow: '#dcdcf4', snowShade: '#a0a4cc', line: 82 });
-    vsPeaks(g, 22, 110, 14, 0.9, '#3e4a74');
-    g.fillStyle = vsGrad(g, 0, 112, 0, H, [[0, '#c8d0f0'], [1, '#8890c0']]); g.fillRect(0, 112, W, H - 112);
-    // the Archive: grey stone, an arched window glowing
-    g.fillStyle = '#7a7890'; g.fillRect(96, 92, 50, 34); g.fillStyle = '#5a5870'; g.fillRect(128, 92, 18, 34);
-    g.fillStyle = '#4a3a5a'; g.beginPath(); g.moveTo(92, 92); g.lineTo(121, 76); g.lineTo(150, 92); g.fill(); g.fillStyle = '#eef0ff'; g.beginPath(); g.moveTo(92, 92); g.lineTo(121, 76); g.lineTo(150, 92); g.lineTo(150, 93); g.lineTo(121, 78); g.lineTo(92, 93); g.fill();
-    vsGlow(g, 112, 108, 16, '#ffc870', 0.5); g.fillStyle = '#ffd890'; g.beginPath(); g.moveTo(106, 118); g.lineTo(106, 104); g.arc(112, 104, 6, Math.PI, 0); g.lineTo(118, 118); g.fill(); g.fillStyle = '#7a7890'; g.fillRect(111.5, 98, 1, 20); g.fillRect(106, 110, 12, 1);
-    g.fillStyle = '#5a5870'; g.fillRect(138, 70, 5, 12); for (let k = 0; k < 6; k++) { g.globalAlpha = 0.25 - k * 0.03; g.fillStyle = '#d8d8e8'; g.beginPath(); g.arc(141 + k * 3, 66 - k * 5, 3 + k, 0, 7); g.fill(); } g.globalAlpha = 1;
-    for (const [x, y, rf] of [[40, 122, '#7a4a3a'], [62, 128, '#5a6a4a'], [170, 124, '#7a4a3a'], [196, 130, '#4a5a7a']]) vsHouse(g, x, y, 16, 9, '#a89078', rf, { lit: '#ffcf80', snow: '#f0f4ff', roofH: 7 });
-    g.fillStyle = 'rgba(90,100,160,0.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(r() * W, 150 + r() * 40, 30, 4, 0, 0, 7); g.fill(); }
-    g.fillStyle = '#ffd890'; g.globalAlpha = 0.4; for (let k = 0; k < 10; k++) g.fillRect(118 + k * 2 + r(), 132 + k * 6, 1.4, 0.8); g.globalAlpha = 1;
-    // snow gums, twisted and streaked, snow on their crowns
-    for (const [x, h, l, s] of [[18, 110, 0.12, 1], [236, 120, -0.14, 1], [78, 60, 0.06, 0.6], [206, 54, -0.05, 0.6]])
-      vsGum(g, x, 196, h, { trunk: '#d8d0c8', streak: '#c8884a', leaf: '#3a5a48', hi: '#5a7a60', snow: '#f4f6ff', lean: l, w: h * 0.07 }, r);
-    vsVignette(g, 0.4);
-  },
-  // Mangrove Hollow: stilt houses over the tidal water at sunset, lanterns lit
-  mangrove(g, r) {
-    vsSky(g, [[0, '#2a3468'], [0.55, '#b86a7a'], [1, '#ffb070']], 0, 108);
-    vsSun(g, 170, 100, 9, '#fff0c0', '#ff9a50', 100);
-    for (const [x, y, s] of [[60, 30, 1.1], [200, 50, 0.9]]) vsCloud(g, x, y, s, '#7a4a6a', '#ff9a80', r);
-    // the far mangrove line
-    for (let k = 0; k < 40; k++) { g.fillStyle = '#2a3a2e'; g.beginPath(); g.ellipse(k * 7, 104 - r() * 4, 6 + r() * 4, 5, 0, 0, 7); g.fill(); }
-    g.fillRect(0, 103, W, 3);
-    vsWater(g, r, 106, H, '#8a6a5a', '#2a3a34', 170, '#ffc080', 360);
-    // stilt houses and their boardwalk
-    const homes = [[18, 132, 26, '#7a6a4a'], [62, 124, 22, '#5a7a6a'], [104, 130, 24, '#7a6a4a'], [198, 128, 30, '#5a7a6a']];
-    g.fillStyle = '#5a4430'; g.fillRect(10, 140, 230, 2); for (let x = 12; x < 240; x += 10) g.fillRect(x, 142, 1, 18);
-    for (const [x, y, w, rf] of homes) { vsHouse(g, x, y, w, 12, '#8a6a4a', rf, { stilts: 18, lit: '#ffc860', roofH: 8 }); }
-    for (const [x, y] of [[50, 136], [150, 137], [236, 134]]) { g.fillStyle = '#3a2a1a'; g.fillRect(x, y - 10, 0.8, 10); vsGlow(g, x + 0.4, y - 11, 8, '#ffb040', 0.6); g.fillStyle = '#ffe0a0'; g.fillRect(x - 0.6, y - 12, 2, 2); }
-    // their reflections in the water
-    g.save(); g.globalAlpha = 0.25; g.translate(0, 320); g.scale(1, -1); for (const [x, y, w, rf] of homes) vsHouse(g, x, y + 18, w, 12, '#3a2a20', shade(rf, -0.4), { roofH: 8 }); g.restore();
-    for (const [x, y] of [[50, 160], [150, 162], [236, 158]]) { g.fillStyle = 'rgba(255,190,90,0.35)'; for (let k = 0; k < 6; k++) g.fillRect(x - 2 + r() * 4, y + k * 3, 3 + r() * 3, 0.6); }
-    // a croc slides by: two eyes and a knobbly back
-    g.fillStyle = '#2a3424'; g.beginPath(); g.ellipse(124, 172, 12, 1.6, 0, 0, 7); g.fill(); for (let k = 0; k < 6; k++) g.fillRect(114 + k * 3.5, 170.5, 1.6, 1);
-    g.fillStyle = '#e8d080'; g.fillRect(135, 170.4, 1, 0.8); g.fillRect(137.5, 170.4, 1, 0.8);
-    g.strokeStyle = 'rgba(255,220,160,0.4)'; g.lineWidth = 0.5; g.beginPath(); g.ellipse(126, 173, 18, 2.6, 0, 0, 7); g.stroke();
-    // mangrove roots and leaves framing the bottom corners
-    const roots = (x, dir) => { g.strokeStyle = '#2a2018'; g.lineWidth = 1.4; for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(x, 150); g.quadraticCurveTo(x + dir * (6 + k * 5), 150 - 4, x + dir * (8 + k * 7), H + 2); g.stroke(); } g.fillStyle = '#1e3020'; g.beginPath(); g.ellipse(x + dir * 8, 140, 34, 16, 0, 0, 7); g.fill(); g.fillStyle = '#2e4a2e'; g.beginPath(); g.ellipse(x + dir * 2, 134, 22, 9, 0, 0, 7); g.fill(); };
-    roots(-6, 1); roots(262, -1);
-    vsVignette(g, 0.4);
-  },
-  // Cinder Plains: the volcano glowing over the ash plain and the stone town
-  cinder(g, r) {
-    vsSky(g, [[0, '#1a0e12'], [0.55, '#5a2422'], [1, '#c85a2a']], 0, 126);
-    for (let k = 0; k < 7; k++) vsCloud(g, r() * W, 20 + r() * 30, 1 + r() * 0.6, '#2a1a1a', '#4a2a26', r);
-    // the cone, its crater glowing and lava running down
-    g.fillStyle = '#2a1c1c'; g.beginPath(); g.moveTo(10, 124); g.lineTo(98, 44); g.quadraticCurveTo(112, 40, 126, 44); g.lineTo(214, 124); g.fill();
-    g.fillStyle = '#3e2a26'; g.beginPath(); g.moveTo(112, 42); g.lineTo(126, 44); g.lineTo(214, 124); g.lineTo(150, 124); g.fill();
-    vsGlow(g, 112, 42, 40, '#ff8a30', 0.7);
-    for (let k = 0; k < 14; k++) { g.globalAlpha = 0.7 - k * 0.04; g.fillStyle = k < 3 ? '#8a3a2a' : '#3a2826'; g.beginPath(); g.arc(112 + k * 4 + Math.sin(k) * 6, 36 - k * 6, 6 + k * 2, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-    g.lineCap = 'round';
-    for (const [x0, sx] of [[104, -1], [118, 1], [110, 0.3]]) { g.strokeStyle = '#ff7a2a'; g.lineWidth = 1.4; g.beginPath(); let x = x0, y = 46; g.moveTo(x, y); while (y < 120) { x += sx * (2 + r() * 3) + (r() - 0.5) * 3; y += 4 + r() * 3; g.lineTo(x, y); } g.stroke(); g.strokeStyle = '#ffd070'; g.lineWidth = 0.5; g.stroke(); }
-    // the plain, cracked with glowing seams
-    g.fillStyle = vsGrad(g, 0, 122, 0, H, [[0, '#4a3632'], [1, '#1e1614']]); g.fillRect(0, 122, W, H - 122);
-    for (let i = 0; i < 12; i++) { g.strokeStyle = '#ff6a2a'; g.globalAlpha = 0.7; g.lineWidth = 0.7; g.beginPath(); let x = r() * W, y = 130 + r() * 60; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += 5 + r() * 9; y += (r() - 0.5) * 4; g.lineTo(x, y); } g.stroke(); }
-    g.globalAlpha = 1;
-    // the town: stone houses, red roofs, warm windows
-    for (let k = 0; k < 6; k++) vsHouse(g, 150 + k * 17, 150 + (k % 2) * 6, 14, 8, '#6a5a58', ['#8a3a2a', '#5a5a6a'][k % 2], { lit: '#ffb860', roofH: 5 });
-    for (let k = 0; k < 3; k++) vsHouse(g, 12 + k * 18, 160 + (k % 2) * 5, 14, 8, '#6a5a58', '#8a3a2a', { lit: '#ffb860', roofH: 5 });
-    vsGrain(g, r, 600, 140, H, ['#5a4440', '#2a1e1c', '#8a5a4a'], 0.5);
-    for (const [x, h] of [[100, 40], [236, 50]]) { g.strokeStyle = '#1a1210'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, 194); g.lineTo(x, 194 - h); g.moveTo(x, 194 - h * 0.6); g.lineTo(x - 8, 194 - h * 0.9); g.moveTo(x, 194 - h * 0.7); g.lineTo(x + 7, 194 - h); g.stroke(); }
-    vsVignette(g, 0.45);
-  },
-  // Ashen Heart: the warm crater where the Burn Stone glows, and green shoots in the ash
-  ashenheart(g, r) {
-    vsSky(g, [[0, '#1e1220'], [0.6, '#6a2a2a'], [1, '#d8703a']], 0, 92);
-    vsStars(g, r, 30, 40, 0.4);
-    // smoke drifting up out of the crater
-    for (let k = 0; k < 22; k++) { const t = k / 21; g.globalAlpha = 0.22 * (1 - t); g.fillStyle = '#4a2a2a'; g.beginPath(); g.arc(128 + Math.sin(t * 5) * 14 + t * 30, 90 - t * 90, 10 + t * 26, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-    // the far rim, its inner face lit from the fire below
-    vsPeaks(g, 71, 84, 18, 0.9, '#2a1a1c', { shadow: '#1e1214' });
-    g.fillStyle = vsGrad(g, 0, 84, 0, 132, [[0, 'rgba(255,120,50,0)'], [1, 'rgba(255,120,50,0.45)']]); g.fillRect(0, 84, W, 48);
-    // the crater floor: cooled black plates split by glowing seams
-    g.fillStyle = vsGrad(g, 0, 112, 0, 170, [[0, '#3a2220'], [1, '#1a1010']]); g.beginPath(); g.ellipse(128, 142, 150, 36, 0, 0, 7); g.fill();
-    vsGlow(g, 128, 140, 90, '#ff6a20', 0.45);
-    g.lineCap = 'round';
-    for (let k = 0; k < 16; k++) {
-      const a = (k / 16) * Math.PI * 2 + r() * 0.3; let x = 128, y = 140; const P = [[x, y]];
-      for (let i = 0; i < 6; i++) { x += Math.cos(a) * (8 + r() * 8) + (r() - 0.5) * 6; y += Math.sin(a) * (2 + r() * 3) + (r() - 0.5) * 2; P.push([x, y]); }
-      for (const [w, c] of [[2.4, 'rgba(255,110,40,0.35)'], [1, '#ff8a3a'], [0.4, '#ffe0a0']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); }
-    }
-    // the Burn Stone on a spur of black rock, the air shimmering over it
-    g.fillStyle = '#1e1414'; g.beginPath(); g.moveTo(114, 146); g.lineTo(121, 116); g.lineTo(135, 116); g.lineTo(142, 146); g.fill();
-    g.fillStyle = '#3a2826'; g.beginPath(); g.moveTo(121, 116); g.lineTo(126, 116); g.lineTo(122, 146); g.lineTo(114, 146); g.fill();
-    vsGlow(g, 128, 104, 30, '#ffb040', 0.75);
-    g.fillStyle = '#e8601e'; g.beginPath(); g.moveTo(128, 94); g.lineTo(136, 105); g.lineTo(128, 117); g.lineTo(120, 105); g.fill();
-    g.fillStyle = '#ffb048'; g.beginPath(); g.moveTo(128, 94); g.lineTo(136, 105); g.lineTo(128, 105); g.fill();
-    g.fillStyle = '#fff0b8'; g.beginPath(); g.moveTo(128, 98); g.lineTo(131, 104); g.lineTo(128, 106); g.lineTo(125, 104); g.fill();
-    // the near rim: ash, burnt trunks with new green shoots
-    g.fillStyle = vsGrad(g, 0, 160, 0, H, [[0, '#3a2e2a'], [1, '#1a1412']]); g.beginPath(); g.moveTo(-2, 164); g.quadraticCurveTo(128, 154, 258, 166); g.lineTo(258, H); g.lineTo(-2, H); g.fill();
-    g.strokeStyle = 'rgba(255,140,70,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-2, 164); g.quadraticCurveTo(128, 154, 258, 166); g.stroke();
-    vsGrain(g, r, 400, 160, H, ['#6a5a52', '#24201c'], 0.6);
-    for (let i = 0; i < 40; i++) { const x = r() * W, y = 168 + r() * 24; g.fillStyle = r() < 0.5 ? '#5ab840' : '#8ad870'; g.fillRect(x, y - 2, 0.8, 2); g.fillRect(x + 1, y - 3, 0.8, 3); }
-    const burnt = (x, h) => { g.strokeStyle = '#1a1210'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 196); g.lineTo(x + 2, 196 - h); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 1, 196 - h * 0.6); g.lineTo(x - 10, 196 - h * 0.85); g.moveTo(x + 2, 196 - h * 0.75); g.lineTo(x + 12, 196 - h); g.stroke(); for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#4aa040' : '#8ad070'; g.beginPath(); g.ellipse(x + (r() - 0.3) * 4, 196 - r() * h * 0.8, 2, 1.2, r(), 0, 7); g.fill(); } };
-    burnt(16, 80); burnt(236, 90); burnt(206, 40);
-    vsVignette(g, 0.4);
-  },
-  // Gannet Point: the lighthouse on its headland at sunset, gannets diving, boats at the jetty
-  gannet(g, r) {
-    vsSky(g, [[0, '#2a3a78'], [0.6, '#c87a9a'], [1, '#ffc080']], 0, 110);
-    vsSun(g, 92, 104, 10, '#fff0c0', '#ffa860', 100);
-    for (const [x, y, s] of [[40, 40, 1], [150, 28, 1.2], [214, 56, 0.8]]) vsCloud(g, x, y, s, '#8a5a8a', '#ffb898', r);
-    vsWater(g, r, 108, H, '#c88a8a', '#2a4a7a', 92, '#ffd890', 380);
-    // the headland and cliffs on the right
-    g.fillStyle = '#4a4a3a'; g.beginPath(); g.moveTo(150, H); g.lineTo(160, 120); g.lineTo(182, 96); g.lineTo(258, 88); g.lineTo(258, H); g.fill();
-    g.fillStyle = '#6a6a4a'; g.beginPath(); g.moveTo(182, 96); g.lineTo(258, 88); g.lineTo(258, 98); g.lineTo(190, 104); g.fill();
-    for (let i = 0; i < 10; i++) { g.fillStyle = vsRgba('#2a2a22', 0.5); g.fillRect(160 + r() * 30, 110 + r() * 70, 0.8, 8 + r() * 10); }
-    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1; g.beginPath(); for (let y = 130; y < H; y += 3) g.lineTo(156 - (y - 130) * 0.1 + r() * 2, y); g.stroke();
-    // Gannet Light: white with red bands, the lamp lit and its beam
-    const lx = 222, ly = 90;
-    g.fillStyle = vsGrad(g, lx - 8, 0, lx + 8, 0, [[0, '#fff8f0'], [1, '#c8c0c8']]); g.beginPath(); g.moveTo(lx - 7, ly); g.lineTo(lx - 5, ly - 44); g.lineTo(lx + 5, ly - 44); g.lineTo(lx + 7, ly); g.fill();
-    g.fillStyle = '#c83a3a'; for (const y of [ly - 12, ly - 28]) { g.beginPath(); g.moveTo(lx - 6.6, y); g.lineTo(lx - 6, y - 7); g.lineTo(lx + 6, y - 7); g.lineTo(lx + 6.6, y); g.fill(); }
-    g.fillStyle = '#2a2a3a'; g.fillRect(lx - 7, ly - 46, 14, 2); g.fillRect(lx - 4, ly - 54, 8, 1.5); g.beginPath(); g.moveTo(lx - 5, ly - 54); g.lineTo(lx, ly - 59); g.lineTo(lx + 5, ly - 54); g.fill();
-    vsGlow(g, lx, ly - 50, 26, '#fff4b0', 0.7); g.fillStyle = '#fff8d0'; g.fillRect(lx - 3.5, ly - 52, 7, 6);
-    // the village and the jetty on the left shore
-    g.fillStyle = '#5a6a3a'; g.beginPath(); g.moveTo(-2, 128); g.quadraticCurveTo(30, 116, 70, 124); g.lineTo(80, 134); g.lineTo(-2, 136); g.fill();
-    for (let k = 0; k < 5; k++) vsHouse(g, 2 + k * 13, 126 + (k % 2) * 2, 10, 6, '#f0e8d8', ['#3a6aa8', '#c8503a'][k % 2], { lit: '#ffd890', roofH: 4 });
-    g.fillStyle = '#5a4030'; g.fillRect(40, 134, 50, 1.6); for (let x = 42; x < 90; x += 6) g.fillRect(x, 135, 0.8, 5);
-    for (const [x, c] of [[58, '#e8e0d0'], [76, '#c8503a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x, 139); g.lineTo(x + 10, 139); g.lineTo(x + 8, 142); g.lineTo(x + 2, 142); g.fill(); }
-    // gannets: two gliding, one folded into a dive with its splash
-    const bird = (x, y, s) => { g.strokeStyle = '#f8f8f8'; g.lineWidth = 0.9 * s; g.beginPath(); g.moveTo(x - 6 * s, y - 1.5 * s); g.quadraticCurveTo(x - 2 * s, y - 2.5 * s, x, y); g.quadraticCurveTo(x + 2 * s, y - 2.5 * s, x + 6 * s, y - 1.5 * s); g.stroke(); g.fillStyle = '#1a1a1a'; g.fillRect(x - 6.4 * s, y - 2 * s, 1.4 * s, 1 * s); g.fillRect(x + 5 * s, y - 2 * s, 1.4 * s, 1 * s); };
-    bird(130, 60, 1.2); bird(150, 72, 0.8);
-    g.fillStyle = '#f8f8f8'; g.beginPath(); g.moveTo(120, 110); g.lineTo(122, 96); g.lineTo(124, 110); g.fill(); g.fillStyle = '#e8c070'; g.fillRect(121.4, 109, 1.2, 2);
-    g.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 8; k++) g.fillRect(118 + r() * 8, 112 + r() * 3, 0.8, 0.8);
-    vsVignette(g, 0.35);
-  },
-  // Harbour Heights: the great arch bridge over the harbour at dusk, the city lit up behind
-  harbour(g, r) {
-    vsSky(g, [[0, '#141e46'], [0.55, '#5a4a7a'], [1, '#f0a070']], 0, 112);
-    vsStars(g, r, 40, 40, 0.5);
-    for (let k = 0; k < 26; k++) vsTower(g, 70 + k * 7 + r() * 3, 112, 6 + r() * 4, 12 + r() * 30, '#3a3e5e', '#ffe0a0', r);
-    for (const [x, h, w] of [[96, 46, 10], [132, 58, 12, 'spire'], [176, 40, 10], [210, 50, 11]]) vsTower(g, x, 112, w, h, '#2a2e4a', '#ffd890', r);
-    // the water, lit by the city
-    vsWater(g, r, 112, H, '#3a3a6a', '#0e1430', null, '#ffffff', 160);
-    for (let i = 0; i < 70; i++) { const x = 70 + r() * 180; g.globalAlpha = 0.25 + r() * 0.4; g.fillStyle = r() < 0.7 ? '#ffd890' : '#ff9a70'; g.fillRect(x, 114 + r() * 50, 1.2, 0.6); }
-    g.globalAlpha = 1;
-    // the bridge: a steel arch from pylon to pylon, the deck hung beneath it
-    const ax0 = -40, ax1 = 210, ay = 118, top = 50, deck = 104, mid = (ax0 + ax1) / 2;
-    const archY = (x, lift) => ay - (top + lift) * (1 - Math.pow((x - mid) / ((ax1 - ax0) / 2), 2));
-    g.strokeStyle = '#4a5068'; g.lineWidth = 0.7;
-    for (let x = ax0 + 6; x < ax1 - 4; x += 6) { g.beginPath(); g.moveTo(x, archY(x, 0)); g.lineTo(x + 6, archY(x + 6, -12)); g.moveTo(x, archY(x, -12)); g.lineTo(x, archY(x, 0)); g.stroke(); }
-    g.lineWidth = 2; g.strokeStyle = '#5a6080'; for (const lift of [0, -12]) { g.beginPath(); for (let x = ax0; x <= ax1; x += 2) g.lineTo(x, archY(x, lift)); g.stroke(); }
-    g.strokeStyle = '#2a2e44'; g.lineWidth = 0.5; for (let x = ax0 + 10; x < ax1; x += 8) { const y = archY(x, -12); if (y < deck) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, deck); g.stroke(); } }
-    g.fillStyle = '#3a3e56'; g.fillRect(-2, deck, 230, 3); g.fillStyle = '#ffe0a0'; for (let x = 0; x < 226; x += 5) g.fillRect(x, deck - 0.6, 1, 0.8);
-    g.fillStyle = '#c8b898'; g.fillRect(200, 84, 16, 36); g.fillStyle = '#a89878'; g.fillRect(210, 84, 6, 36); g.fillRect(198, 82, 20, 3);
-    // a ferry, a container ship and the cranes on the far side
-    g.fillStyle = '#2a2a3a'; g.fillRect(222, 104, 34, 6); for (let k = 0; k < 5; k++) { g.fillStyle = ['#c84a3a', '#3a7ac0', '#e0a830'][k % 3]; g.fillRect(224 + k * 6, 100, 5, 4); }
-    g.strokeStyle = '#c86a3a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(240, 104); g.lineTo(240, 78); g.lineTo(256, 78); g.moveTo(240, 80); g.lineTo(230, 84); g.stroke();
-    g.fillStyle = '#e8e0c8'; g.beginPath(); g.moveTo(100, 140); g.lineTo(124, 140); g.lineTo(120, 145); g.lineTo(104, 145); g.fill(); g.fillStyle = '#2a6a3a'; g.fillRect(104, 137, 14, 3); g.fillStyle = '#ffe0a0'; for (let k = 0; k < 6; k++) g.fillRect(106 + k * 2, 138, 1, 1);
-    // the dock in front, with a bollard and lamp
-    g.fillStyle = vsGrad(g, 0, 172, 0, H, [[0, '#4a4a5a'], [1, '#22222e']]); g.fillRect(0, 172, W, 20); g.fillStyle = '#6a6a7a'; g.fillRect(0, 172, W, 1.5);
-    g.fillStyle = '#1e1e28'; g.fillRect(30, 164, 6, 9); g.fillRect(28, 163, 10, 2);
-    g.fillStyle = '#2a2a36'; g.fillRect(226, 128, 2, 45); vsGlow(g, 227, 128, 16, '#ffd890', 0.6); g.fillStyle = '#fff0c0'; g.fillRect(224, 126, 7, 3);
-    vsVignette(g, 0.45);
-  },
-  // Divide Peak: the roof of the Reach, a ring of old stones on the summit above a sea of cloud
   dividepeak(g, r) {
     vsSky(g, [[0, '#120e2a'], [0.5, '#4a3a78'], [1, '#e89a9a']], 0, H);
     vsStars(g, r, 120, 90, 0.9);
@@ -30965,30 +30685,6 @@ const VISTA_PAINT = {
     vsVignette(g, 0.45);
   },
   // the Red Centre: the great red rock at sunset over the spinifex
-  redcentre(g, r) {
-    vsSky(g, [[0, '#24204a'], [0.45, '#7a4a8a'], [0.8, '#e87a6a'], [1, '#ffc080']], 0, 124);
-    vsSun(g, 30, 118, 8, '#fff0c0', '#ff9a50', 110);
-    vsStars(g, r, 30, 30, 0.5);
-    // the domes far off on the left
-    g.fillStyle = '#8a4a6a'; for (const [x, rad] of [[30, 8], [42, 11], [56, 7], [66, 9]]) { g.beginPath(); g.ellipse(x, 124, rad, rad * 1.1, 0, Math.PI, 0); g.fill(); }
-    // the monolith: lit warm on the sunward end, steep gullies, deep violet shade on the far side
-    const rockPath = () => { g.beginPath(); g.moveTo(96, 126); g.lineTo(106, 92); g.quadraticCurveTo(112, 80, 150, 78); g.quadraticCurveTo(204, 78, 218, 88); g.quadraticCurveTo(228, 100, 240, 126); g.closePath(); };
-    rockPath(); g.fillStyle = vsGrad(g, 96, 0, 240, 0, [[0, '#f08a4a'], [0.5, '#c8502e'], [1, '#6a2a3a']]); g.fill();
-    g.save(); rockPath(); g.clip();
-    for (let k = 0; k < 18; k++) { const x = 108 + k * 7 + r() * 3; g.strokeStyle = vsRgba('#5a1a22', 0.45); g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, 78); g.quadraticCurveTo(x + 3, 100, x + (x - 168) * 0.12, 128); g.stroke(); }
-    g.fillStyle = vsRgba('#ffd0a0', 0.35); g.fillRect(96, 78, 200, 3);
-    g.restore();
-    // the plain: red sand, spinifex, desert oaks
-    g.fillStyle = vsGrad(g, 0, 124, 0, H, [[0, '#c8603a'], [1, '#8a3420']]); g.fillRect(0, 124, W, H - 124);
-    vsHaze(g, 126, 6, '#ffb080', 0.5);
-    g.fillStyle = '#e8a06a'; g.beginPath(); g.moveTo(124, 126); g.lineTo(132, 126); g.lineTo(176, H); g.lineTo(110, H); g.fill();
-    vsGrain(g, r, 800, 128, H, ['#a8482a', '#e8905a', '#7a2a1a'], 0.55);
-    for (let i = 0; i < 60; i++) { const y = 130 + Math.pow(r(), 0.7) * 62, x = r() * W; if (Math.abs(x - 140 - (y - 126) * 0.3) < 22 * (y - 120) / 70) continue; vsTuft(g, x, y, 1.5 + (y - 126) * 0.07, '#a8a04a', '#e8d880'); }
-    const oak = (x, y, h) => { g.strokeStyle = '#2a1a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke(); g.fillStyle = '#3a3a2a'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + (r() - 0.5) * 5, y - h * (0.5 + k * 0.12), 2.4, 3.4, 0, 0, 7); g.fill(); } };
-    oak(70, 150, 26); oak(84, 140, 16); oak(214, 160, 32); oak(236, 146, 20);
-    vsVignette(g, 0.38);
-  },
-  // Ancient Gorge: looking down the red gorge, rock art on the shaded wall, a waterhole below
   gorge(g, r) {
     vsSky(g, [[0, '#4a8ad8'], [1, '#c8e0f0']], 0, 80);
     g.fillStyle = vsGrad(g, 0, 80, 0, 140, [[0, '#c88a6a'], [1, '#6a3a30']]); g.fillRect(0, 80, W, 60);
@@ -31023,62 +30719,83 @@ const VISTA_PAINT = {
     vsVignette(g, 0.4);
   },
   // the Snowy Mountains: bright alpine day, ranges of snow, snow gums in front
-  snowy(g, r) {
-    vsSky(g, [[0, '#2a64c0'], [0.7, '#8ec0ee'], [1, '#d8ecfa']], 0, 110);
-    vsSun(g, 46, 24, 6, '#ffffff', '#ffffe8', 60);
-    for (const [x, y, s] of [[150, 24, 1], [220, 40, 0.7]]) vsCloud(g, x, y, s, '#c8d8ec', '#ffffff', r);
-    vsPeaks(g, 51, 86, 52, 0.85, '#6a7cb0', { shadow: '#56689c', snow: '#f4f8ff', snowShade: '#c0d0ec', line: 70, mist: '#e0ecfa' });
-    vsPeaks(g, 53, 114, 30, 1.0, '#4a5c88', { shadow: '#3e4e7a', snow: '#f8faff', snowShade: '#c8d6f0', line: 98 });
-    // rolling snowfields with blue shadows, an alpine hut
-    g.fillStyle = vsGrad(g, 0, 116, 0, H, [[0, '#f4f8ff'], [1, '#c8d8ee']]); g.beginPath(); g.moveTo(-2, H); g.lineTo(-2, 124); g.quadraticCurveTo(80, 108, 150, 122); g.quadraticCurveTo(210, 132, 258, 118); g.lineTo(258, H); g.fill();
-    g.fillStyle = 'rgba(120,150,210,0.3)'; g.beginPath(); g.moveTo(150, 122); g.quadraticCurveTo(210, 132, 258, 118); g.lineTo(258, 140); g.quadraticCurveTo(200, 142, 150, 122); g.fill();
-    vsHouse(g, 170, 128, 14, 7, '#8a5a3a', '#c83a2a', { snow: '#ffffff', roofH: 6, win: '#3a2a20' });
-    g.fillStyle = '#5a6a5a'; for (let k = 0; k < 14; k++) { g.beginPath(); g.ellipse(40 + k * 6 + r() * 4, 120 + r() * 3, 1.4, 3, 0, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(130,160,220,0.45)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(120, H); g.quadraticCurveTo(140, 160, 172, 130); g.stroke();
-    for (const [x, h, l] of [[22, 120, 0.15], [234, 110, -0.18], [70, 50, 0.1]]) vsGum(g, x, 196, h, { trunk: '#e8e0d8', streak: '#d8904a', leaf: '#4a6a50', hi: '#6a8a62', snow: '#ffffff', lean: l, w: h * 0.07 }, r);
-    vsGrain(g, r, 200, 140, H, ['#ffffff', '#b8c8e8'], 0.5);
-    vsVignette(g, 0.22);
-  },
-  // Ranger's Summit: the Council hall at sunrise above the clouds, its banners out
   summit(g, r) {
-    vsSky(g, [[0, '#3a5aa8'], [0.5, '#e8a8a0'], [1, '#ffe0a0']], 0, 140);
-    vsSun(g, 128, 100, 12, '#fffbe0', '#ffd890', 140);
-    g.save(); g.globalCompositeOperation = 'screen'; for (let k = 0; k < 12; k++) { const a = -Math.PI / 2 + (k - 5.5) * 0.18; g.fillStyle = 'rgba(255,240,200,0.08)'; g.beginPath(); g.moveTo(128, 100); g.lineTo(128 + Math.cos(a - 0.04) * 260, 100 + Math.sin(a - 0.04) * 260); g.lineTo(128 + Math.cos(a + 0.04) * 260, 100 + Math.sin(a + 0.04) * 260); g.fill(); } g.restore();
-    for (let k = 0; k < 14; k++) vsCloud(g, k * 20 - 6 + r() * 8, 126 + r() * 14, 1 + r() * 0.6, '#e0b0a8', '#fff0e0', r);
-    vsPeaks(g, 61, 132, 30, 0.8, '#7a7aa8', { shadow: '#64649a', snow: '#fbeef2', snowShade: '#c8b8d8', line: 116 });
-    // the summit plateau and its hall: steps, columns, a pediment with the ranger leaf
-    g.fillStyle = vsGrad(g, 0, 128, 0, H, [[0, '#d8d0d8'], [1, '#8a8098']]); g.beginPath(); g.moveTo(-2, H); g.lineTo(-2, 146); g.quadraticCurveTo(128, 126, 258, 146); g.lineTo(258, H); g.fill();
-    const hx = 78, hy = 138, hw = 100;
-    g.fillStyle = '#c8bca8'; for (let k = 0; k < 4; k++) g.fillRect(hx - 8 + k * 2, hy - k * 2, hw + 16 - k * 4, 2);
-    g.fillStyle = '#e8e0d0'; g.fillRect(hx, hy - 38, hw, 30);
-    for (let k = 0; k < 8; k++) { const cx = hx + 6 + k * 12.5; g.fillStyle = '#f8f4ea'; g.fillRect(cx, hy - 36, 4, 28); g.fillStyle = '#c8bca8'; g.fillRect(cx + 2.6, hy - 36, 1.4, 28); }
-    g.fillStyle = '#d8ccb8'; g.fillRect(hx - 4, hy - 42, hw + 8, 5);
-    g.fillStyle = '#f0e8d8'; g.beginPath(); g.moveTo(hx - 6, hy - 42); g.lineTo(hx + hw / 2, hy - 60); g.lineTo(hx + hw + 6, hy - 42); g.fill(); g.fillStyle = '#c8bca8'; g.beginPath(); g.moveTo(hx + hw / 2, hy - 60); g.lineTo(hx + hw + 6, hy - 42); g.lineTo(hx + hw / 2, hy - 42); g.fill();
-    g.fillStyle = '#4a8a3a'; g.beginPath(); g.ellipse(hx + hw / 2, hy - 48, 3, 5, 0.5, 0, 7); g.fill(); g.fillStyle = '#e8c048'; g.fillRect(hx + hw / 2 - 0.4, hy - 52, 0.8, 8);
-    g.fillStyle = 'rgba(80,60,60,0.25)'; g.fillRect(hx, hy - 8, hw, 2);
-    for (const [x, c] of [[hx - 16, '#2a6a3a'], [hx + hw + 14, '#8a2a2a']]) { g.fillStyle = '#5a5050'; g.fillRect(x, hy - 56, 1, 52); g.fillStyle = c; g.beginPath(); g.moveTo(x + 1, hy - 56); g.quadraticCurveTo(x + 8, hy - 58, x + 15, hy - 55); g.lineTo(x + 14, hy - 48); g.quadraticCurveTo(x + 8, hy - 50, x + 1, hy - 48); g.fill(); g.fillStyle = '#e8c048'; g.beginPath(); g.arc(x + 8, hy - 52, 1.4, 0, 7); g.fill(); }
-    g.fillStyle = '#b8a890'; g.fillRect(hx + hw / 2 - 8, hy, 16, 42);
-    vsGrain(g, r, 300, 144, H, ['#ffffff', '#9a90a8'], 0.4);
+    const tim = '#9a7450', timD = '#6d5137', iron = '#3c5a4c', ironL = '#5c7d6d', glow = '#ffd47a',
+      gran = '#9d9aa6', granD = '#726f7c', snow = '#f2f5fb', steel = '#5a5f68', steelL = '#878d97';
+    vsSky(g, [[0, '#2b4788'], [0.44, '#8878ae'], [0.76, '#e89c7e'], [1, '#ffd8a4']], 0, 152);
+    vsSun(g, 198, 118, 9, '#fffbe8', '#ffc478', 104);
+    for (let k = 0; k < 11; k++) vsCloud(g, k * 26 - 10 + r() * 12, 92 + r() * 28, 0.85 + r() * 0.7, '#a8809c', '#ffd4bc', r);
+    vsPeaks(g, 77, 140, 34, 0.82, '#6c6c96', { shadow: '#59597f', snow: '#efe8f4', snowShade: '#bfb3cf', line: 122 });
+    vsPeaks(g, 23, 150, 18, 0.9, '#53536f', { shadow: '#45455e', snow: '#e2dae9', snowShade: '#aca2bb', line: 136 });
+    vsHaze(g, 144, 14, '#e8bfae', 0.38);
+    // the granite shoulder the station stands on, with snow lying in its hollows
+    g.fillStyle = vsGrad(g, 0, 142, 0, H, [[0, gran], [1, '#5f5d6a']]);
+    g.beginPath(); g.moveTo(-2, H); g.lineTo(-2, 164); g.quadraticCurveTo(64, 146, 126, 152); g.quadraticCurveTo(192, 158, 258, 148); g.lineTo(258, H); g.fill();
+    g.fillStyle = snow;
+    for (const [x, y, w2, h2] of [[8, 170, 46, 5], [72, 166, 36, 4], [152, 168, 50, 5], [214, 158, 38, 4]]) { g.beginPath(); g.ellipse(x + w2 / 2, y, w2 / 2, h2, 0, 0, 7); g.fill(); }
+    // granite tors shouldering out of the snow
+    for (const [x, y, w2, h2] of [[18, 160, 16, 9], [226, 150, 18, 10], [104, 158, 11, 6]]) {
+      g.fillStyle = granD; g.beginPath(); g.ellipse(x, y, w2 / 2, h2 / 2, 0, 0, 7); g.fill();
+      g.fillStyle = '#b4b1bd'; g.beginPath(); g.ellipse(x - w2 * 0.1, y - h2 * 0.18, w2 * 0.32, h2 * 0.26, 0, 0, 7); g.fill();
+    }
+    // the lodge
+    const lx = 46, ly = 152, lw = 98, lh = 24, eave = ly - lh;
+    g.fillStyle = granD; g.fillRect(lx - 3, ly - 5, lw + 6, 7);
+    g.fillStyle = tim; g.fillRect(lx, eave, lw, lh - 3);
+    g.fillStyle = timD; g.fillRect(lx + lw * 0.63, eave, lw * 0.37, lh - 3);
+    g.fillStyle = 'rgba(58,40,26,0.22)'; for (let k = 0; k < 8; k++) g.fillRect(lx + 2, eave + 3 + k * 2.5, lw - 4, 0.6);
+    for (const wx of [lx + 9, lx + 27, lx + 58, lx + 76]) { g.fillStyle = glow; g.fillRect(wx, eave + 7, 11, 9); g.fillStyle = 'rgba(110,74,38,0.55)'; g.fillRect(wx + 5, eave + 7, 1, 9); }
+    // verandah: posts and a rail along the front
+    g.fillStyle = timD; for (let k = 0; k <= 5; k++) g.fillRect(lx + 3 + k * (lw - 6) / 5, eave + 6, 1.6, lh - 9);
+    g.fillRect(lx + 2, eave + 12, lw - 4, 1);
+    // a long corrugated roof, oversailing at both ends
+    g.fillStyle = iron; g.beginPath(); g.moveTo(lx - 9, eave); g.lineTo(lx + 7, eave - 13); g.lineTo(lx + lw - 7, eave - 13); g.lineTo(lx + lw + 9, eave); g.fill();
+    g.strokeStyle = ironL; g.lineWidth = 0.5;
+    for (let k = 0; k <= 26; k++) { const t = k / 26, xa = lerp(lx - 9, lx + lw + 9, t), xb = lerp(lx + 7, lx + lw - 7, t); g.beginPath(); g.moveTo(xa, eave); g.lineTo(xb, eave - 13); g.stroke(); }
+    g.fillStyle = '#2d4639'; g.fillRect(lx - 9, eave - 1, lw + 18, 1.6);
+    // stone chimney, smoke going straight up in the cold
+    g.fillStyle = granD; g.fillRect(lx + 16, eave - 22, 8, 12); g.fillStyle = '#86838f'; g.fillRect(lx + 16, eave - 22, 3, 12);
+    g.fillStyle = 'rgba(226,226,236,0.5)';
+    for (let k = 0; k < 6; k++) { const t = k / 5; g.beginPath(); g.arc(lx + 20 + Math.sin(t * 3) * 4, eave - 26 - t * 18, 2.2 + t * 3, 0, 7); g.fill(); }
+    // the fire-lookout tower: a braced steel frame with a glazed cabin and an aerial
+    const tx = 192, tb = 150, tTop = 96, tw0 = 20, tw1 = 11;
+    const legX = (side, y) => { const t = (tb - y) / (tb - tTop); return tx + side * lerp(tw0, tw1, t) / 2; };
+    g.strokeStyle = steel; g.lineWidth = 1.6;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(legX(sd, tb), tb); g.lineTo(legX(sd, tTop), tTop); g.stroke(); }
+    g.lineWidth = 0.7; g.strokeStyle = steelL;
+    for (let k = 0; k < 5; k++) {
+      const y0 = lerp(tb, tTop, k / 5), y1 = lerp(tb, tTop, (k + 1) / 5);
+      g.beginPath(); g.moveTo(legX(-1, y0), y0); g.lineTo(legX(1, y1), y1); g.moveTo(legX(1, y0), y0); g.lineTo(legX(-1, y1), y1); g.stroke();
+      g.beginPath(); g.moveTo(legX(-1, y1), y1); g.lineTo(legX(1, y1), y1); g.stroke();
+    }
+    g.fillStyle = steel; g.fillRect(tx - 11, tTop - 2, 22, 2.4);
+    g.fillStyle = timD; g.fillRect(tx - 9, tTop - 13, 18, 11);
+    g.fillStyle = glow; g.fillRect(tx - 7, tTop - 11, 14, 6);
+    g.fillStyle = 'rgba(110,74,38,0.5)'; g.fillRect(tx - 1, tTop - 11, 1, 6);
+    g.fillStyle = iron; g.beginPath(); g.moveTo(tx - 12, tTop - 13); g.lineTo(tx, tTop - 19); g.lineTo(tx + 12, tTop - 13); g.fill();
+    g.strokeStyle = steelL; g.lineWidth = 0.6; g.beginPath(); g.moveTo(tx + 5, tTop - 19); g.lineTo(tx + 5, tTop - 30); g.stroke();
+    for (const yy of [tTop - 28, tTop - 25]) { g.beginPath(); g.moveTo(tx + 2, yy); g.lineTo(tx + 8, yy); g.stroke(); }
+    // snow gums on the tops, bent by the weather
+    vsGum(g, 20, 172, 44, { trunk: '#e2d8c4', leaf: '#4e6a52', hi: '#7a9a78', lean: 0.16, w: 3 }, r);
+    vsGum(g, 240, 166, 38, { trunk: '#d8cebc', leaf: '#46624c', hi: '#6e8e6e', lean: -0.2, w: 2.6 }, r);
+    vsGum(g, 118, 178, 26, { trunk: '#e6dcc8', leaf: '#52705a', hi: '#80a07e', lean: 0.1, w: 2.2 }, r);
+    // the Council's flag, and tussock holding on in the snow
+    g.fillStyle = steel; g.fillRect(160, 104, 1.4, 58);
+    g.fillStyle = '#2a6a3a'; g.beginPath(); g.moveTo(161, 104); g.quadraticCurveTo(171, 102, 180, 107); g.lineTo(179, 116); g.quadraticCurveTo(171, 111, 161, 113); g.fill();
+    g.fillStyle = '#1e5230'; g.beginPath(); g.moveTo(161, 109); g.quadraticCurveTo(170, 107, 179.5, 111.5); g.lineTo(179, 116); g.quadraticCurveTo(171, 111, 161, 113); g.fill();
+    g.fillStyle = '#e8c048'; g.beginPath(); g.arc(169, 108, 1.8, 0, 7); g.fill();
+    for (let k = 0; k < 9; k++) vsTuft(g, 10 + r() * 240, 168 + r() * 20, 3 + r() * 3, '#8a8a6a', '#b4b48c');
+    vsGrain(g, r, 240, 150, H, ['#ffffff', '#8e8b99'], 0.35);
     vsVignette(g, 0.3);
   }
 };
 // where each view shows, and its title card
+/* The four reveals: the big town on the way through, the confrontation at the peak, the gorge where
+   the Thylarion waits, and the Council. Sixteen of these meant none of them felt like an event. */
 const CUT_PLACES = {
-  coral: { maps: ['coral'], title: 'Coral Cove', sub: 'HOME OF THE TIDE LODGE' },
-  opal: { maps: ['opal'], title: 'Opal Ridge', sub: 'A MINING TOWN ON THE RED RIDGE' },
   jacaranda: { maps: ['jacaranda'], title: 'Jacaranda City', sub: 'THE BIGGEST CITY IN THE REACH' },
-  thunder: { maps: ['thunder'], title: 'Thunderhead', sub: 'WHERE THE MONSOON STORMS ARE BORN' },
-  fernvale: { maps: ['fernvale'], title: 'Fernvale', sub: 'LIFE UNDER THE CANOPY' },
-  elderwood: { maps: ['elderwood'], title: 'Elderwood', sub: 'A HIDDEN TOWN IN THE SNOW GUMS' },
-  mangrove: { maps: ['mangrove'], title: 'Mangrove Hollow', sub: 'WHERE THE RIVER MEETS THE SEA' },
-  cinder: { maps: ['cinder'], title: 'Cinder Plains', sub: 'FORGED IN FIRE' },
-  ashenheart: { maps: ['ashenheart'], title: 'Ashen Heart', sub: 'THE CRATER OF THE BURN' },
-  gannet: { maps: ['gannet'], title: 'Gannet Point', sub: 'THE LIGHT AT THE EDGE OF THE SEA' },
-  harbour: { maps: ['harbour'], title: 'Harbour Heights', sub: 'THE BUSIEST PORT IN THE REACH' },
   dividepeak: { maps: ['dividepeak'], title: 'Divide Peak', sub: 'THE ROOF OF THE SOUTHERN REACH' },
-  redcentre: { maps: ['route10'], title: 'The Red Centre', sub: 'RED CENTRE TRACK' },
   gorge: { maps: ['gorge'], title: 'Ancient Gorge', sub: 'WHERE THE OLD ROCK ART WATCHES' },
-  snowy: { maps: ['route12', 'summittrack'], title: 'Snowy Mountains', sub: 'THE ALPINE HIGH COUNTRY' },
   summit: { maps: ['summit'], title: 'Ranger\'s Summit', sub: 'HOME OF THE RANGER COUNCIL' }
 };
 const VISTA_OF_MAP = {};
@@ -31095,17 +30812,7 @@ function vistaImage(key) {
 // a little life over the still painting: drifting snow, petals, embers, rain, sparkles
 const VISTA_FX = {
   jacaranda: (t, r) => { ctx.fillStyle = '#c8a0f0'; for (let i = 0; i < 26; i++) { const x = (i * 97 + t * (0.3 + (i % 5) * 0.08)) % (W + 20) - 10, y = (i * 53 + t * (0.4 + (i % 3) * 0.1)) % (H + 10) - 5; ctx.fillRect(x + Math.sin(t / 20 + i) * 3, y, 1.5, 1); } },
-  elderwood: (t) => { ctx.fillStyle = '#f4f6ff'; for (let i = 0; i < 50; i++) { const x = (i * 71 + Math.sin(t / 40 + i) * 6 + t * 0.1) % W, y = (i * 37 + t * (0.25 + (i % 4) * 0.08)) % H; ctx.globalAlpha = 0.5 + (i % 3) * 0.2; ctx.fillRect(x, y, i % 5 ? 1 : 1.5, i % 5 ? 1 : 1.5); } ctx.globalAlpha = 1; },
-  cinder: (t) => { for (let i = 0; i < 30; i++) { const x = (i * 83 + Math.sin(t / 30 + i) * 8) % W, y = H - ((i * 41 + t * (0.3 + (i % 4) * 0.12)) % (H + 20)); ctx.globalAlpha = 0.5 + (i % 3) * 0.2; ctx.fillStyle = i % 3 ? '#ff8a3a' : '#ffd070'; ctx.fillRect(x, y, 1, 1); } ctx.globalAlpha = 1; },
-  thunder: (t) => { ctx.fillStyle = 'rgba(190,210,230,0.45)'; for (let i = 0; i < 60; i++) { const x = (i * 61 + t * 1.2) % W, y = (i * 29 + t * 5) % H; ctx.fillRect(x, y, 0.6, 5); } const f = t % 170; if (f < 6 && f !== 2) { ctx.fillStyle = `rgba(230,240,255,${0.35 - f * 0.05})`; ctx.fillRect(0, 0, W, H); } },
-  coral: (t) => { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; for (let i = 0; i < 3; i++) { const x = ((t * 0.3 + i * 90) % (W + 40)) - 20, y = 40 + i * 12 + Math.sin(t / 25 + i) * 4, w = 3 + Math.sin(t / 6 + i) * 1.5; ctx.beginPath(); ctx.moveTo(x - 4, y - w * 0.5); ctx.quadraticCurveTo(x - 1.5, y - w, x, y); ctx.quadraticCurveTo(x + 1.5, y - w, x + 4, y - w * 0.5); ctx.stroke(); } },
-  gannet: (t) => { const a = (Math.sin(t / 50) * 0.5 + 0.5); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,244,190,${0.12 + 0.1 * a})`; ctx.beginPath(); ctx.moveTo(222, 40); ctx.lineTo(222 - 120 - a * 60, 22 + a * 18); ctx.lineTo(222 - 120 - a * 60, 50 + a * 18); ctx.fill(); ctx.restore(); },
-  snowy: (t) => { ctx.fillStyle = '#ffffff'; for (let i = 0; i < 24; i++) { const x = (i * 71 + t * 0.4) % W, y = (i * 37 + t * 0.3) % H; ctx.globalAlpha = 0.6; ctx.fillRect(x, y, 1, 1); } ctx.globalAlpha = 1; },
-  dividepeak: (t) => { ctx.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) { const x = W - ((i * 53 + t * (1.4 + (i % 4) * 0.3)) % (W + 20)), y = (i * 31 + Math.sin(t / 20 + i) * 4) % H; ctx.globalAlpha = 0.4 + (i % 3) * 0.15; ctx.fillRect(x, y, 2, 0.7); } ctx.globalAlpha = 1; },
-  ashenheart: (t) => { for (let i = 0; i < 24; i++) { const x = 128 + Math.sin(i * 2.3 + t / 30) * (20 + (i % 6) * 14), y = 140 - ((i * 23 + t * (0.35 + (i % 3) * 0.1)) % 150); ctx.globalAlpha = 0.5 + (i % 3) * 0.2; ctx.fillStyle = i % 3 ? '#ff9a3a' : '#ffe080'; ctx.fillRect(x, y, 1, 1); } ctx.globalAlpha = 1; },
-  opal: (t) => { for (let i = 0; i < 6; i++) { const k = (Math.floor(t / 14) + i * 7) % 26, x = 20 + (k * 37) % 220, y = 94 + (k * 13) % 26, a = Math.sin((t % 14) / 14 * Math.PI); ctx.globalAlpha = a * 0.9; ctx.fillStyle = ['#7af0e0', '#ff9ac0', '#b0ff90'][i % 3]; ctx.fillRect(x - 1, y, 3, 0.6); ctx.fillRect(x, y - 1, 0.6, 3); } ctx.globalAlpha = 1; },
-  harbour: (t) => { for (let i = 0; i < 14; i++) { const on = Math.sin(t / 18 + i * 1.7) > 0.6; if (!on) continue; ctx.fillStyle = '#fff0c0'; ctx.globalAlpha = 0.8; ctx.fillRect(80 + (i * 37) % 170, 70 + (i * 19) % 40, 1, 1); } ctx.globalAlpha = 1; },
-  fernvale: (t) => { for (let i = 0; i < 20; i++) { const x = 60 + (i * 41) % 170 + Math.sin(t / 40 + i) * 6, y = (i * 29 + t * 0.15) % H; ctx.globalAlpha = 0.4 + 0.3 * Math.sin(t / 15 + i); ctx.fillStyle = '#fffad0'; ctx.fillRect(x, y, 0.8, 0.8); } ctx.globalAlpha = 1; }
+  dividepeak: (t) => { ctx.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) { const x = W - ((i * 53 + t * (1.4 + (i % 4) * 0.3)) % (W + 20)), y = (i * 31 + Math.sin(t / 20 + i) * 4) % H; ctx.globalAlpha = 0.4 + (i % 3) * 0.15; ctx.fillRect(x, y, 2, 0.7); } ctx.globalAlpha = 1; }
 };
 
 /* --- the reveal itself ------------------------------------------------------------------- */
@@ -33162,10 +32869,19 @@ World.draw = function () {
     }
   }
   const objs = [], lamps = [];
-  for (let ty = y0; ty <= y0 + 13; ty++) for (let tx = x0; tx <= x0 + 16; tx++) {
+  /* Scenery is anchored to a tile but drawn from that anchor outwards: the tallest object in the game
+     reaches 33px above its anchor and 14px to either side. So a tree whose trunk is still off the bottom
+     of the screen already has its canopy on it, and one anchored a column to the left reaches into view.
+     Collecting only the tiles that are themselves visible made those pop in a frame or two late as you
+     walked towards a map edge. The ring one tile wider is walked for its scenery, but only the tiles
+     actually on screen pay for a tile blit. */
+  for (let ty = y0 - 1; ty <= y0 + 14; ty++) for (let tx = x0 - 1; tx <= x0 + 17; tx++) {
     const sx = tx * 16 - camX, sy = ty * 16 - camY, i = idx(tx, ty);
     let e = i >= 0 ? WC.ent[i] : null;
     if (!e) { e = waEntry(S, this, tx, ty); if (i >= 0) WC.ent[i] = e; }
+    if (e.obj) objs.push([tx, ty, e]);
+    if (e.lamp) lamps.push([sx, sy]);
+    if (ty < y0 || ty > y0 + 13 || tx < x0 || tx > x0 + 16) continue;
     let img;
     {
       const fr = e.frames === 4 ? wf : e.frames === 2 ? (slow + (e.ph || 0)) & 1 : 0;
@@ -33173,8 +32889,6 @@ World.draw = function () {
     }
     ctx.drawImage(img, sx, sy);
     if (e.tips) ctx.drawImage(e.tips, sx, sy - 4);
-    if (e.obj) objs.push([tx, ty, e]);
-    if (e.lamp) lamps.push([sx, sy]);
     // the starter Wildlings' charms still sit on the lab table until they're taken
     if (S.kind === 'in' && this.grid[ty] && this.grid[ty][tx] === 'O') { const sp = STARTERS[tx - 4]; if (sp && !G.taken[sp]) ctx.drawImage(itemIcon('charm'), sx, sy - 1); }
   }
